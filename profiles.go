@@ -7,13 +7,25 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strings"
 )
 
-var profileName = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$")
-var githubLogin = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$")
+func validProfileName(s string) bool { return len(s) <= 64 && validName(s, "_.-") }
+func validLogin(s string) bool       { return len(s) <= 100 && validName(s, "_-") }
+
+func validName(s, punctuation string) bool {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9' {
+			continue
+		}
+		if i == 0 || strings.IndexByte(punctuation, c) < 0 {
+			return false
+		}
+	}
+	return s != ""
+}
 
 func profileDir() (string, error) {
 	base := os.Getenv("XDG_CONFIG_HOME")
@@ -31,7 +43,7 @@ func profileDir() (string, error) {
 }
 
 func profileLogin(name string) (string, error) {
-	if !profileName.MatchString(name) {
+	if !validProfileName(name) {
 		return "", fmt.Errorf("invalid profile name %q", name)
 	}
 	m, err := readProfiles(name)
@@ -65,7 +77,7 @@ func readProfiles(only string) (map[string]string, error) {
 		if (only != "" && name != only) || strings.HasPrefix(name, ".") {
 			continue
 		}
-		if !profileName.MatchString(name) || !entry.Type().IsRegular() {
+		if !validProfileName(name) || !entry.Type().IsRegular() {
 			return nil, fmt.Errorf("invalid profile file %q", name)
 		}
 		data, err := os.ReadFile(filepath.Join(dir, name))
@@ -73,7 +85,7 @@ func readProfiles(only string) (map[string]string, error) {
 			return nil, err
 		}
 		login := strings.TrimSuffix(string(data), "\n")
-		if !githubLogin.MatchString(login) {
+		if !validLogin(login) {
 			return nil, fmt.Errorf("invalid login in profile %q", name)
 		}
 		result[name] = login
@@ -81,8 +93,26 @@ func readProfiles(only string) (map[string]string, error) {
 	return result, nil
 }
 
+func checkAvailable(name string) error {
+	if !validProfileName(name) {
+		return errors.New("invalid profile name")
+	}
+	dir, err := profileDir()
+	if err != nil {
+		return err
+	}
+	_, err = os.Lstat(filepath.Join(dir, name))
+	if err == nil {
+		return fmt.Errorf("profile %q already exists", name)
+	}
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	return err
+}
+
 func addProfile(name, login string) error {
-	if !profileName.MatchString(name) || !githubLogin.MatchString(login) {
+	if !validProfileName(name) || !validLogin(login) {
 		return errors.New("invalid profile name or GitHub login")
 	}
 	dir, err := profileDir()
@@ -160,7 +190,7 @@ func readAlias(path string) (string, error) {
 		return "", err
 	}
 	name := strings.TrimSuffix(string(data), "\n")
-	if !profileName.MatchString(name) {
+	if !validProfileName(name) {
 		return "", fmt.Errorf("invalid profile file %s", path)
 	}
 	return name, nil

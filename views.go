@@ -2,9 +2,22 @@ package main
 
 import (
 	"errors"
+	"net/url"
 	"strconv"
 	"strings"
 )
+
+func validID(s string) bool {
+	id, err := strconv.ParseUint(s, 10, 64)
+	return err == nil && id > 0
+}
+
+func detailID(args []string) string {
+	if len(args) == 3 && args[0] == "ci" && args[2] == "--json" && validID(args[1]) {
+		return args[1]
+	}
+	return ""
+}
 
 func view(args []string) ([]string, error) {
 	a := args
@@ -21,12 +34,9 @@ func view(args []string) ([]string, error) {
 	if len(a) == 0 {
 		return fields([]string{"pr", "status"}, "number,title,url,reviewDecision,statusCheckRollup"), nil
 	}
-	var id uint64
-	if len(a) == 2 {
-		id, _ = strconv.ParseUint(a[1], 10, 64)
-	}
+	hasID := len(a) == 2 && validID(a[1])
 	switch {
-	case a[0] == "pr" && id > 0:
+	case a[0] == "pr" && hasID:
 		cmd := []string{"pr", "view", a[1], "--json", "number,title,url,state,additions,deletions,changedFiles,mergeable,mergeStateStatus,reviewDecision,latestReviews,statusCheckRollup"}
 		if !json {
 			cmd = append(cmd, "--jq", `"#\(.number) \(.title) [\(.state)]", .url,
@@ -43,13 +53,14 @@ func view(args []string) ([]string, error) {
 		if err != nil || branch == "" {
 			return nil, errors.New("ci needs a checked-out branch; try plusgh run list")
 		}
-		return fields([]string{"run", "list", "--branch", branch}, "databaseId,workflowName,displayTitle,status,conclusion,url"), nil
-	case a[0] == "ci" && id > 0:
-		cmd := []string{"run", "view", a[1]}
 		if json {
-			return fields(cmd, "databaseId,workflowName,status,conclusion,url,jobs"), nil
+			// The runs endpoint includes the workflow name, so no workflow lookup is needed.
+			endpoint := "repos/{owner}/{repo}/actions/runs?per_page=20&exclude_pull_requests=true&branch=" + url.QueryEscape(branch)
+			return []string{"api", endpoint, "--jq", `.workflow_runs | map({databaseId:.id,workflowName:(.name // ""),displayTitle:(.display_title // ""),status,conclusion:(.conclusion // ""),url:.html_url})`}, nil
 		}
-		return append(cmd, "--log-failed"), nil
+		return []string{"run", "list", "--branch", branch}, nil
+	case a[0] == "ci" && hasID && !json:
+		return []string{"run", "view", a[1], "--log-failed"}, nil
 	case a[0] == "ci":
 		return nil, errors.New("usage: plusgh ci [RUN_ID] [--json]")
 	case a[0] == "mine" && len(a) == 1:

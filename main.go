@@ -87,11 +87,14 @@ func profile(args []string) error {
 		return nil
 	}
 	if (len(args) == 2 || len(args) == 3) && args[0] == "add" {
+		if err := checkAvailable(args[1]); err != nil {
+			return err
+		}
 		login := ""
 		if len(args) == 3 {
 			login = args[2]
-			if login == "" {
-				return errors.New("empty login")
+			if !validLogin(login) {
+				return errors.New("invalid GitHub login")
 			}
 		}
 		t, err := account(login)
@@ -203,10 +206,11 @@ func run(args []string) error {
 		fmt.Printf("%s → github.com/%s\n", name, login)
 		return nil
 	}
+	id := detailID(args)
 	doctor := len(args) == 1 && args[0] == "doctor"
 	if len(args) > 0 && args[0] == "--" {
 		args = args[1:]
-	} else {
+	} else if id == "" {
 		args, err = view(args)
 		if err != nil {
 			return err
@@ -218,6 +222,9 @@ func run(args []string) error {
 	token, err := account(login)
 	if err != nil {
 		return err
+	}
+	if id != "" {
+		return writeRunDetail(os.Stdout, id, token)
 	}
 	if doctor {
 		actual, err := identity(token)

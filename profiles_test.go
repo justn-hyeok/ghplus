@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -130,5 +131,22 @@ func TestGitCommandHonorsOverrides(t *testing.T) {
 				t.Fatalf("ignored %s: %s", key, got)
 			}
 		})
+	}
+}
+
+func TestProfileAndLoginNames(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		profile, login bool
+	}{
+		{"", false, false}, {"A", true, true}, {"0aZ-_", true, true}, {"a.b", true, false},
+		{".a", false, false}, {"-a", false, false}, {"_a", false, false}, {"a/b", false, false},
+		{"a한", false, false}, {"a\n", false, false},
+		{strings.Repeat("a", 64), true, true}, {strings.Repeat("a", 65), false, true},
+		{strings.Repeat("a", 100), false, true}, {strings.Repeat("a", 101), false, false},
+	} {
+		if validProfileName(tc.name) != tc.profile || validLogin(tc.name) != tc.login {
+			t.Errorf("unexpected validation for %q", tc.name)
+		}
 	}
 }

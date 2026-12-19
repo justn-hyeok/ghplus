@@ -98,3 +98,25 @@ esac`
 		}
 	}
 }
+
+func TestRejectBeforeAuthentication(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("PATH", dir)
+	marker := filepath.Join(dir, "called")
+	t.Setenv("PLUSGH_MARKER", marker)
+	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte("#!/bin/sh\n: > \"$PLUSGH_MARKER\"\nexit 1\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := addProfile("existing", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	for _, input := range []string{"add existing", "add ../bad", "add new bad.login"} {
+		if err := profile(strings.Fields(input)); err == nil {
+			t.Fatal(input)
+		}
+	}
+	if _, err := os.Stat(marker); !os.IsNotExist(err) {
+		t.Fatal("gh invoked for invalid profile")
+	}
+}
