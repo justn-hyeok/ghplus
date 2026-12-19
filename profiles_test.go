@@ -37,10 +37,31 @@ func TestProfileBinding(t *testing.T) {
 	if err = addProfile("other", "bar"); err != nil {
 		t.Fatal(err)
 	}
+	if err = os.WriteFile(".plusgh", []byte("home\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	if err = bind("home"); err != nil {
 		t.Fatal(err)
 	}
 	if err = exec.Command("git", "check-ignore", "-q", ".plusgh").Run(); err != nil {
+		t.Error("existing .plusgh not ignored", err)
+	}
+	trust := filepath.Join(".git", "plusgh-profile")
+	before, err := os.Stat(trust)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = bind("home"); err != nil {
+		t.Fatal(err)
+	}
+	if after, err := os.Stat(trust); err != nil || !os.SameFile(before, after) {
+		t.Fatal("rewrote unchanged binding", err)
+	}
+	dir, err := profileDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "broken"), []byte("bad login"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	if err = bind("other"); err != nil {
@@ -63,5 +84,51 @@ func TestProfileBinding(t *testing.T) {
 	}
 	if err = bind("home"); err == nil {
 		t.Fatal("symlink accepted")
+	}
+}
+
+func TestProfileLogin(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	if err := addProfile("Home", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	dir, err := profileDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Symlink("Home", filepath.Join(dir, "link")); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := profileLogin("Home"); err != nil || got != "alice" {
+		t.Fatal(got, err)
+	}
+	for _, name := range []string{"", "home", "../Home", "link"} {
+		if _, err := profileLogin(name); err == nil {
+			t.Errorf("accepted %q", name)
+		}
+	}
+	if _, err = profiles(); err == nil {
+		t.Error("list accepted symlink")
+	}
+}
+
+func TestGitCommandHonorsOverrides(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "git")
+	if err := os.WriteFile(path, []byte("#!/bin/sh\nexit 0\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+	if got := gitCommand("version").Path; got != path {
+		t.Fatalf("ignored PATH: %s", got)
+	}
+	t.Setenv("PATH", "/usr/bin")
+	for _, key := range []string{"DEVELOPER_DIR", "TOOLCHAINS"} {
+		t.Run(key, func(t *testing.T) {
+			t.Setenv(key, "custom")
+			if got := gitCommand("version").Path; got != exec.Command("git").Path {
+				t.Fatalf("ignored %s: %s", key, got)
+			}
+		})
 	}
 }

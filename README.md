@@ -22,7 +22,7 @@ Inside a Git checkout:
     plusgh use work
     plusgh --profile personal mine
 
-The override lasts for one command. Use it outside a checkout too. Without a binding or override, plusgh stops before running gh.
+The override lasts for one command. Use it outside a checkout too. Version, help, gh config list and gh config get work without a binding or login. Other GitHub operations require a binding or an explicit profile.
 
 ## Shortcuts
 
@@ -34,14 +34,15 @@ The override lasts for one command. Use it outside a checkout too. Without a bin
 | plusgh ci 123456 | Failed step logs. With --json, run and job details |
 | plusgh mine | Open PRs authored by the selected account |
 | plusgh inbox | First page of unread notifications |
+| plusgh whoami | Show the locally configured profile and login, even offline |
 | plusgh doctor | Verify account and API access, show gh path |
 
 Append --json to a dashboard or query shortcut. Other commands pass through, e.g. plusgh pr list. Use plusgh -- pr status to bypass shortcuts. Run gh auth directly to manage sign-ins.
 
 ## Scope
 
-Aliases live under $XDG_CONFIG_HOME/plusgh/profiles (default ~/.config/plusgh/profiles). Each file contains only a login. The .plusgh file contains one alias. A matching confirmation in the worktree Git directory is required. New bindings are locally ignored by Git. Run plusgh use NAME to confirm an existing matching file.
+Aliases live under $XDG_CONFIG_HOME/plusgh/profiles (default ~/.config/plusgh/profiles). Each file contains only a login. The .plusgh file contains one alias. A matching confirmation in the worktree Git directory is required. Each init or use ensures /.plusgh is listed in Git’s local info/exclude. Already tracked files remain tracked. Run plusgh use NAME to confirm an existing matching file.
 
-Authentication storage stays with gh. The selected login supplies GH_TOKEN to the child process, replacing ambient credentials. Only run trusted gh extensions and aliases. Git author identity, SSH keys and Git transport credentials are separate. Check plusgh whoami before publishing. A valid login does not guarantee write access.
+Authentication storage stays with gh. The selected login supplies GH_TOKEN to the child process, replacing ambient credentials. Only run trusted gh extensions and aliases. Git author identity, SSH keys and Git transport credentials are separate. Run plusgh doctor before publishing to verify that the configured account is still authenticated. A valid login does not guarantee write access.
 
 Run go test ./... and go vet ./... to verify changes.

@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 )
 
@@ -29,7 +30,23 @@ func profileDir() (string, error) {
 	return filepath.Join(base, "plusgh", "profiles"), nil
 }
 
-func profiles() (map[string]string, error) {
+func profileLogin(name string) (string, error) {
+	if !profileName.MatchString(name) {
+		return "", fmt.Errorf("invalid profile name %q", name)
+	}
+	m, err := readProfiles(name)
+	if err != nil {
+		return "", err
+	}
+	if m[name] == "" {
+		return "", fmt.Errorf("unknown profile %q; run plusgh profile list", name)
+	}
+	return m[name], nil
+}
+
+func profiles() (map[string]string, error) { return readProfiles("") }
+
+func readProfiles(only string) (map[string]string, error) {
 	result := map[string]string{}
 	dir, err := profileDir()
 	if err != nil {
@@ -44,7 +61,8 @@ func profiles() (map[string]string, error) {
 	}
 	for _, entry := range entries {
 		name := entry.Name()
-		if strings.HasPrefix(name, ".") {
+		// Match the exact spelling even on case-insensitive filesystems.
+		if (only != "" && name != only) || strings.HasPrefix(name, ".") {
 			continue
 		}
 		if !profileName.MatchString(name) || !entry.Type().IsRegular() {
@@ -97,22 +115,33 @@ func saveAlias(path, value string, replace bool) error {
 	return os.Link(f.Name(), path)
 }
 
-func repoPaths() (root, gitDir string, err error) {
-	cmd := exec.Command("git", "rev-parse", "--show-toplevel", "--absolute-git-dir")
+func gitCommand(args ...string) *exec.Cmd {
+	cmd := exec.Command("git", args...)
+	// Skip Apple's launcher only when the default toolchain is selected.
+	if runtime.GOOS == "darwin" && cmd.Path == "/usr/bin/git" && os.Getenv("DEVELOPER_DIR") == "" && os.Getenv("TOOLCHAINS") == "" {
+		if path, err := exec.LookPath("/var/db/xcode_select_link/usr/bin/git"); err == nil {
+			cmd.Path = path
+		}
+	}
+	return cmd
+}
+
+func repoPaths() (root, gitDir, exclude string, err error) {
+	cmd := gitCommand("rev-parse", "--show-toplevel", "--absolute-git-dir", "--git-path", "info/exclude")
 	cmd.Env = append(os.Environ(), "LC_ALL=C")
 	data, err := cmd.Output()
 	if err != nil {
 		var e *exec.ExitError
 		if errors.As(err, &e) && bytes.Contains(e.Stderr, []byte("not a git repository")) {
-			return "", "", nil
+			return "", "", "", nil
 		}
-		return "", "", fmt.Errorf("cannot locate Git repository: %w", err)
+		return "", "", "", fmt.Errorf("cannot locate Git repository: %w", err)
 	}
 	paths := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
-	if len(paths) != 2 {
-		return "", "", errors.New("invalid Git paths")
+	if len(paths) != 3 || paths[2] == "" {
+		return "", "", "", errors.New("invalid Git paths")
 	}
-	return paths[0], paths[1], nil
+	return paths[0], paths[1], paths[2], nil
 }
 
 func readAlias(path string) (string, error) {
@@ -138,7 +167,7 @@ func readAlias(path string) (string, error) {
 }
 
 func bound() (string, error) {
-	root, dir, err := repoPaths()
+	root, dir, _, err := repoPaths()
 	if err != nil || root == "" {
 		return "", err
 	}
@@ -157,14 +186,10 @@ func bound() (string, error) {
 }
 
 func bind(name string) error {
-	all, err := profiles()
-	if err != nil {
+	if _, err := profileLogin(name); err != nil {
 		return err
 	}
-	if all[name] == "" {
-		return fmt.Errorf("unknown profile %q", name)
-	}
-	root, dir, err := repoPaths()
+	root, dir, exclude, err := repoPaths()
 	if err != nil {
 		return err
 	}
@@ -184,27 +209,22 @@ func bind(name string) error {
 	if old != "" && old != name && old != trusted {
 		return errors.New("refusing to replace unrelated .plusgh")
 	}
+	if err = excludeBinding(exclude); err != nil {
+		return err
+	}
 	if old != name {
-		if err = excludeBinding(root); err != nil {
-			return err
-		}
 		if err = saveAlias(path, name, old != ""); err != nil {
 			return err
 		}
 	}
+	if trusted == name {
+		return nil
+	}
 	return saveAlias(trust, name, true)
 }
 
-func excludeBinding(root string) error {
-	data, err := exec.Command("git", "-C", root, "rev-parse", "--git-path", "info/exclude").Output()
-	if err != nil {
-		return err
-	}
-	path := strings.TrimSuffix(string(data), "\n")
-	if !filepath.IsAbs(path) {
-		path = filepath.Join(root, path)
-	}
-	if err = os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+func excludeBinding(path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err
 	}
 	if info, err := os.Lstat(path); err == nil && !info.Mode().IsRegular() {

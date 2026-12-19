@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"os/exec"
 	"strconv"
 	"strings"
 )
@@ -39,7 +38,7 @@ func view(args []string) ([]string, error) {
 		}
 		return cmd, nil
 	case a[0] == "ci" && len(a) == 1:
-		out, err := exec.Command("git", "branch", "--show-current").Output()
+		out, err := gitCommand("branch", "--show-current").Output()
 		branch := strings.TrimSpace(string(out))
 		if err != nil || branch == "" {
 			return nil, errors.New("ci needs a checked-out branch; try plusgh run list")
