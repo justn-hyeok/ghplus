@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"sort"
 	"strings"
 	"syscall"
 )
@@ -36,7 +35,9 @@ func main() {
 
 func gh(args ...string) *exec.Cmd {
 	c := exec.Command("gh", args...)
-	for _, s := range os.Environ() {
+	env := os.Environ()
+	c.Env = make([]string, 0, len(env)+2)
+	for _, s := range env {
 		key, _, _ := strings.Cut(s, "=")
 		switch key {
 		case "GH_TOKEN", "GITHUB_TOKEN", "GH_HOST", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN":
@@ -49,20 +50,19 @@ func gh(args ...string) *exec.Cmd {
 }
 
 func account(login string) (string, error) {
-	args := []string{"auth", "token", "--hostname", "github.com"}
-	if login != "" {
-		args = append(args, "--user", login)
-	}
-	b, err := gh(args...).Output()
-	if err != nil || strings.TrimSpace(string(b)) == "" {
+	b, err := gh("auth", "token", "--hostname", "github.com", "--user", login).Output()
+	token := strings.TrimSpace(string(b))
+	if err != nil || token == "" {
 		return "", errors.New("no saved github.com login available for this account; check gh auth status")
 	}
-	return strings.TrimSpace(string(b)), nil
+	return token, nil
 }
 
 func identity(token string) (string, error) {
-	c := gh("api", "user", "--jq", ".login")
-	c.Env = append(c.Env, "GH_TOKEN="+token)
+	c := gh("api", "user", "--hostname", "github.com", "--jq", ".login")
+	if token != "" {
+		c.Env = append(c.Env, "GH_TOKEN="+token)
+	}
 	b, err := c.Output()
 	if err != nil || len(strings.TrimSpace(string(b))) == 0 {
 		return "", errors.New("cannot verify GitHub login; check authentication and network")
@@ -72,36 +72,30 @@ func identity(token string) (string, error) {
 
 func profile(args []string) error {
 	if len(args) == 1 && args[0] == "list" {
-		m, err := profiles()
+		list, err := profiles()
 		if err != nil {
 			return err
 		}
-		var names []string
-		for n := range m {
-			names = append(names, n)
-		}
-		sort.Strings(names)
-		for _, n := range names {
-			fmt.Printf("%s\t%s\n", n, m[n])
-		}
-		return nil
+		_, err = os.Stdout.WriteString(list)
+		return err
 	}
 	if (len(args) == 2 || len(args) == 3) && args[0] == "add" {
 		if err := checkAvailable(args[1]); err != nil {
 			return err
 		}
-		login := ""
+		var login, token string
 		if len(args) == 3 {
 			login = args[2]
 			if !validLogin(login) {
 				return errors.New("invalid GitHub login")
 			}
+			var err error
+			token, err = account(login)
+			if err != nil {
+				return err
+			}
 		}
-		t, err := account(login)
-		if err != nil {
-			return err
-		}
-		actual, err := identity(t)
+		actual, err := identity(token)
 		if err != nil {
 			return err
 		}
@@ -117,14 +111,31 @@ func profile(args []string) error {
 	return errors.New("usage: ghplus profile add NAME [LOGIN] | profile list")
 }
 
+func localGH(args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+	switch args[0] {
+	case "version", "--version":
+		return len(args) == 1
+	case "completion":
+		return true
+	case "alias":
+		return len(args) == 2 && args[1] == "list"
+	case "config":
+		return len(args) >= 2 && (args[1] == "get" || args[1] == "list")
+	}
+	return false
+}
+
 func infoCommand(args []string) []string {
 	if len(args) == 0 {
 		return nil
 	}
-	if args[0] == "help" || (len(args) == 1 && (args[0] == "version" || args[0] == "--version")) {
-		return args
+	if args[0] == "--" && localGH(args[1:]) {
+		return args[1:]
 	}
-	if len(args) >= 2 && args[0] == "config" && (args[1] == "get" || args[1] == "list") {
+	if args[0] == "help" || localGH(args) {
 		return args
 	}
 	last := args[len(args)-1]
@@ -188,9 +199,14 @@ func run(args []string) error {
 			return nil
 		}
 	}
+	var branch string
 	if name == "" {
+		var lookup *string
+		if len(args) > 0 && args[0] == "ci" && (len(args) == 1 || len(args) == 2 && args[1] == "--json") {
+			lookup = &branch
+		}
 		var err error
-		name, err = bound()
+		name, err = bound(lookup)
 		if err != nil {
 			return err
 		}
@@ -211,7 +227,7 @@ func run(args []string) error {
 	if len(args) > 0 && args[0] == "--" {
 		args = args[1:]
 	} else if id == "" {
-		args, err = view(args)
+		args, err = view(args, branch)
 		if err != nil {
 			return err
 		}

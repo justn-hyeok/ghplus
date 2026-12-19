@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 )
 
@@ -46,51 +48,79 @@ func profileLogin(name string) (string, error) {
 	if !validProfileName(name) {
 		return "", fmt.Errorf("invalid profile name %q", name)
 	}
-	m, err := readProfiles(name)
+	dir, err := profileDir()
 	if err != nil {
 		return "", err
 	}
-	if m[name] == "" {
-		return "", fmt.Errorf("unknown profile %q; run ghplus profile list", name)
+	f, err := os.Open(dir)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return "", err
 	}
-	return m[name], nil
+	if err == nil {
+		defer f.Close()
+		// Match exact spelling on case-insensitive filesystems without sorting all aliases.
+		for {
+			names, err := f.Readdirnames(64)
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				return "", err
+			}
+			if slices.Contains(names, name) {
+				path := filepath.Join(dir, name)
+				info, err := os.Lstat(path)
+				if err != nil {
+					return "", err
+				}
+				return readLogin(path, info.Mode())
+			}
+		}
+	}
+	return "", fmt.Errorf("unknown profile %q; run ghplus profile list", name)
 }
 
-func profiles() (map[string]string, error) { return readProfiles("") }
+func readLogin(path string, mode os.FileMode) (string, error) {
+	name := filepath.Base(path)
+	if !validProfileName(name) || !mode.IsRegular() {
+		return "", fmt.Errorf("invalid profile file %q", name)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	login := strings.TrimSuffix(string(data), "\n")
+	if !validLogin(login) {
+		return "", fmt.Errorf("invalid login in profile %q", name)
+	}
+	return login, nil
+}
 
-func readProfiles(only string) (map[string]string, error) {
-	result := map[string]string{}
+func profiles() (string, error) {
 	dir, err := profileDir()
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 	entries, err := os.ReadDir(dir)
 	if errors.Is(err, os.ErrNotExist) {
-		return result, nil
+		return "", nil
 	}
 	if err != nil {
-		return nil, err
+		return "", err
 	}
+	var result strings.Builder
 	for _, entry := range entries {
 		name := entry.Name()
-		// Match the exact spelling even on case-insensitive filesystems.
-		if (only != "" && name != only) || strings.HasPrefix(name, ".") {
+		if strings.HasPrefix(name, ".") {
 			continue
 		}
-		if !validProfileName(name) || !entry.Type().IsRegular() {
-			return nil, fmt.Errorf("invalid profile file %q", name)
-		}
-		data, err := os.ReadFile(filepath.Join(dir, name))
+		login, err := readLogin(filepath.Join(dir, name), entry.Type())
 		if err != nil {
-			return nil, err
+			return "", err
 		}
-		login := strings.TrimSuffix(string(data), "\n")
-		if !validLogin(login) {
-			return nil, fmt.Errorf("invalid login in profile %q", name)
-		}
-		result[name] = login
+		result.WriteString(name + "\t" + login + "\n")
 	}
-	return result, nil
+	return result.String(), nil
 }
 
 func checkAvailable(name string) error {
@@ -156,8 +186,11 @@ func gitCommand(args ...string) *exec.Cmd {
 	return cmd
 }
 
-func repoPaths() (root, gitDir, exclude string, err error) {
+func repoPaths(branch *string) (root, gitDir, exclude string, err error) {
 	cmd := gitCommand("rev-parse", "--show-toplevel", "--absolute-git-dir", "--git-path", "info/exclude")
+	if branch != nil {
+		cmd.Args = append(cmd.Args, "--symbolic-full-name", "--verify", "--quiet", "HEAD")
+	}
 	cmd.Env = append(os.Environ(), "LC_ALL=C")
 	data, err := cmd.Output()
 	if err != nil {
@@ -165,9 +198,19 @@ func repoPaths() (root, gitDir, exclude string, err error) {
 		if errors.As(err, &e) && bytes.Contains(e.Stderr, []byte("not a git repository")) {
 			return "", "", "", nil
 		}
-		return "", "", "", fmt.Errorf("cannot locate Git repository: %w", err)
+		// An unborn HEAD still prints the paths, then --verify --quiet exits 1.
+		if branch == nil || e == nil || e.ExitCode() != 1 {
+			return "", "", "", fmt.Errorf("cannot locate Git repository: %w", err)
+		}
+		branch = nil
 	}
 	paths := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+	if branch != nil && len(paths) == 4 {
+		if short, ok := strings.CutPrefix(paths[3], "refs/heads/"); ok {
+			*branch = short
+		}
+		paths = paths[:3]
+	}
 	if len(paths) != 3 || paths[2] == "" {
 		return "", "", "", errors.New("invalid Git paths")
 	}
@@ -196,8 +239,8 @@ func readAlias(path string) (string, error) {
 	return name, nil
 }
 
-func bound() (string, error) {
-	root, dir, _, err := repoPaths()
+func bound(branch *string) (string, error) {
+	root, dir, _, err := repoPaths(branch)
 	if err != nil || root == "" {
 		return "", err
 	}
@@ -219,7 +262,7 @@ func bind(name string) error {
 	if _, err := profileLogin(name); err != nil {
 		return err
 	}
-	root, dir, exclude, err := repoPaths()
+	root, dir, exclude, err := repoPaths(nil)
 	if err != nil {
 		return err
 	}

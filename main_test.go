@@ -71,13 +71,19 @@ func TestLocalCommands(t *testing.T) {
 	}
 	fake := `#!/bin/sh
 case "$1" in
-  help|version|--version|config) echo "$@" ;;
+  help|version|--version|config|alias|completion) echo "$@" ;;
   *) exit 3 ;;
 esac`
 	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte(fake), 0700); err != nil {
 		t.Fatal(err)
 	}
 	for input, want := range map[string]string{
+		"-- version":                  "version",
+		"-- alias list":               "alias list",
+		"alias list":                  "alias list",
+		"alias set custom status":     "",
+		"completion -s zsh":           "completion -s zsh",
+		"-- api user":                 "",
 		"config list":                 "config list",
 		"config get editor":           "config get editor",
 		"config set editor vim":       "",
@@ -118,5 +124,27 @@ func TestRejectBeforeAuthentication(t *testing.T) {
 	}
 	if _, err := os.Stat(marker); !os.IsNotExist(err) {
 		t.Fatal("gh invoked for invalid profile")
+	}
+}
+
+func TestRegisterActiveLogin(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("PATH", dir)
+	t.Setenv("GH_TOKEN", "ambient")
+	t.Setenv("GITHUB_TOKEN", "ambient")
+	fake := `#!/bin/sh
+ test "$1 $2" = "api user" && test -z "$GH_TOKEN$GITHUB_TOKEN" && echo alice`
+	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte(fake), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := profile([]string{"add", "test"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := profileLogin("test"); err != nil || got != "alice" {
+		t.Fatal(got, err)
+	}
+	if err := profile([]string{"add", "other", "bob"}); err == nil {
+		t.Fatal("fell back to active login")
 	}
 }

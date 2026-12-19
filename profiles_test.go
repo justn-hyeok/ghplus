@@ -20,7 +20,7 @@ func TestProfileBinding(t *testing.T) {
 	if err = os.Chdir(root); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := bound(); err != nil || got != "" {
+	if got, err := bound(nil); err != nil || got != "" {
 		t.Fatal(got, err)
 	}
 	if err = exec.Command("git", "init", "-q").Run(); err != nil {
@@ -68,13 +68,13 @@ func TestProfileBinding(t *testing.T) {
 	if err = bind("other"); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := bound(); err != nil || got != "other" {
+	if got, err := bound(nil); err != nil || got != "other" {
 		t.Fatal(got, err)
 	}
 	if err = os.WriteFile(".ghplus", []byte("home\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := bound(); err == nil {
+	if _, err := bound(nil); err == nil {
 		t.Fatal("unconfirmed binding accepted")
 	}
 	if err = os.Remove(".ghplus"); err != nil {
@@ -97,6 +97,12 @@ func TestProfileLogin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := addProfile("Alice", "bob"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := profiles(); err != nil || got != "Alice\tbob\nHome\talice\n" {
+		t.Fatal(got, err)
+	}
 	if err = os.Symlink("Home", filepath.Join(dir, "link")); err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +114,7 @@ func TestProfileLogin(t *testing.T) {
 			t.Errorf("accepted %q", name)
 		}
 	}
-	if _, err = profiles(); err == nil {
+	if got, err := profiles(); err == nil || got != "" {
 		t.Error("list accepted symlink")
 	}
 }

@@ -22,7 +22,7 @@ Inside a Git checkout:
     ghplus use work
     ghplus --profile personal mine
 
-The override lasts for one command. Use it outside a checkout too. Version, help, gh config list and gh config get work without a binding or login. Other GitHub operations require a binding or an explicit profile.
+The override lasts for one command. Use it outside a checkout too. Version, help, completion, alias list, config list and config get work without a binding or login. Other GitHub operations require a binding or an explicit profile.
 
 ## Shortcuts
 

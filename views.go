@@ -19,7 +19,7 @@ func detailID(args []string) string {
 	return ""
 }
 
-func view(args []string) ([]string, error) {
+func view(args []string, branch string) ([]string, error) {
 	a := args
 	json := len(a) > 0 && a[len(a)-1] == "--json"
 	if json {
@@ -48,10 +48,12 @@ func view(args []string) ([]string, error) {
 		}
 		return cmd, nil
 	case a[0] == "ci" && len(a) == 1:
-		out, err := gitCommand("branch", "--show-current").Output()
-		branch := strings.TrimSpace(string(out))
-		if err != nil || branch == "" {
-			return nil, errors.New("ci needs a checked-out branch; try ghplus run list")
+		if branch == "" {
+			out, err := gitCommand("branch", "--show-current").Output()
+			branch = strings.TrimSpace(string(out))
+			if err != nil || branch == "" {
+				return nil, errors.New("ci needs a checked-out branch; try ghplus run list")
+			}
 		}
 		if json {
 			// The runs endpoint includes the workflow name, so no workflow lookup is needed.
