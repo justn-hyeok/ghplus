@@ -46,12 +46,16 @@ func profileLogin(name string) (string, error) {
 }
 
 func bindingLogin(name string, legacy bool) (string, error) {
-	if !validProfileName(name) {
-		return "", fmt.Errorf("invalid profile name %q", name)
-	}
 	dir, err := profileDir()
 	if err != nil {
 		return "", err
+	}
+	return lookupLogin(dir, name, legacy)
+}
+
+func lookupLogin(dir, name string, legacy bool) (string, error) {
+	if !validProfileName(name) {
+		return "", fmt.Errorf("invalid profile name %q", name)
 	}
 	f, err := os.Open(dir)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -179,7 +183,17 @@ func saveAlias(path, value string, replace bool) error {
 		return err
 	}
 	defer os.Remove(f.Name())
-	_, err = f.WriteString(value + "\n")
+	return publishAlias(f, path, value, replace)
+}
+
+type aliasFile interface {
+	io.StringWriter
+	io.Closer
+	Name() string
+}
+
+func publishAlias(f aliasFile, path, value string, replace bool) error {
+	_, err := f.WriteString(value + "\n")
 	closeErr := f.Close()
 	if err != nil {
 		return err

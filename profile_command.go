@@ -59,15 +59,15 @@ func profile(args []string) error {
 }
 
 func changeProfile(old, next string) error {
-	login, err := profileLogin(old)
+	dir, err := profileDir()
+	if err != nil {
+		return err
+	}
+	login, err := lookupLogin(dir, old, false)
 	if err != nil {
 		return err
 	}
 	current, err := localBindingName()
-	if err != nil {
-		return err
-	}
-	dir, err := profileDir()
 	if err != nil {
 		return err
 	}
