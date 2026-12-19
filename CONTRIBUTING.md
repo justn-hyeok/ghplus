@@ -37,3 +37,11 @@ Keep each pull request focused. For a bug, include a regression test with a temp
 Format changed Go files with gofmt. Push the branch to your fork and open a pull request against main. Include the user-visible change, the checks you ran and any impact on existing profiles. Be respectful and review the change, not the person.
 
 Contributions are accepted under the [MIT license](LICENSE). Report security issues [privately](SECURITY.md).
+
+## Rehearse a release
+
+Run `bash .github/scripts/package.sh "" "$(mktemp -d)/dist"` with Go, Git, jq, tar and shasum. The script prints the build revision and verifies checksums for macOS and Linux on arm64 and amd64. Pull requests and manual CI runs also build the archives and run the Linux binary. Neither can publish.
+
+For maintainers, update `Version` in `internal/agent/schema.go` and the README download example together. Merge to main and check CI before pushing a stable `vX.Y.Z` tag on that commit. **Pushing the tag publishes a release.** Both test jobs and packaging must pass. CI checks the schema version, main history, remote tag target and latest release before creating release notes and attaching the four archives and `SHA256SUMS`. Inspect any existing draft before retrying a failed upload.
+
+The [Homebrew tap](https://github.com/justn-hyeok/homebrew-tap#updating-the-formula) checks for releases twice an hour. Its maintainers can also run the sync manually.

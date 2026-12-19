@@ -2,7 +2,7 @@
 
 Run GitHub CLI with a different GitHub.com login per checkout. Each command runs with its own account, so two terminals can use different profiles at the same time.
 
-**Actively developed.** See the [latest release](https://github.com/justn-hyeok/ghplus/releases/latest) for downloads and checksums. [Contributions](CONTRIBUTING.md) are welcome.
+**Actively developed.** See the [latest release](https://github.com/justn-hyeok/ghplus/releases/latest) for downloads and checksums. [Report a bug](https://github.com/justn-hyeok/ghplus/issues/new/choose) or [run your first local test](CONTRIBUTING.md#run-locally).
 
 ## Set up with an AI agent
 
