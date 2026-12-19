@@ -17,6 +17,20 @@ result with ghplus whoami and ghplus doctor.
 
 ## Install
 
+### Homebrew
+
+```sh
+brew install justn-hyeok/tap/ghplus
+```
+
+The [Homebrew tap](https://github.com/justn-hyeok/homebrew-tap) builds a pinned pre-release snapshot and installs both `ghplus` and `ghp`. Homebrew may install or upgrade Go and GitHub CLI. Run `ghplus --help`, then [set up your first checkout](#first-checkout).
+
+If you previously installed from source, check `type -a ghplus ghp`. To run the Homebrew copy directly, use `"$(brew --prefix)/bin/ghplus" --help`.
+
+To upgrade, run `brew update` followed by `brew upgrade justn-hyeok/tap/ghplus`.
+
+### Build from source
+
 Requires macOS or Linux, Git, Go 1.23+ and a recent `gh` that supports `gh auth token --user`. To build from source, run the following commands.
 
     git clone https://github.com/justn-hyeok/ghplus.git
@@ -24,11 +38,11 @@ Requires macOS or Linux, Git, Go 1.23+ and a recent `gh` that supports `gh auth 
     mkdir -p ~/.local/bin
     go build -o ~/.local/bin/ghplus .
 
-For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
+Put `~/.local/bin` on your `PATH`. For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
 
 ## First checkout
 
-Put `~/.local/bin` on your `PATH`. Run `gh auth login` if you have not yet signed in to GitHub.com. Register the current login or name a login already saved by `gh`.
+Run `gh auth login` if you have not yet signed in to GitHub.com. Register the current login or name a login already saved by `gh`.
 
     ghplus profile add personal
     ghplus profile add work your-work-login  # optional, requires a second saved login
@@ -105,7 +119,9 @@ Authentication storage stays with `gh`. The selected login supplies `GH_TOKEN` t
 
 Run `ghplus unbind` in each checkout where you want to clear the selection. Remove aliases with `ghplus profile remove NAME` if desired. Neither step logs you out of `gh`.
 
-For the installation above, remove the optional shortcut only if it points to `ghplus`.
+For Homebrew, run `brew uninstall ghplus`. This removes both commands and leaves your profiles intact.
+
+For a source installation, remove the optional shortcut only if it points to `ghplus`.
 
     [ "$(readlink ~/.local/bin/ghp)" != ghplus ] || rm ~/.local/bin/ghp
     rm ~/.local/bin/ghplus

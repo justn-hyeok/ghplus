@@ -11,7 +11,7 @@ Run `git -C "$checkout" rev-parse --show-toplevel` and remember the result. Each
 ## Check the tools
 
 1. Check `git --version`, `gh --version` and `gh auth token --help`. GitHub CLI must support `--user`. Never run a command that prints a credential or ask the user to paste one.
-2. If `ghplus --help` works, reuse it. Otherwise follow [Install](https://github.com/justn-hyeok/ghplus#install) on macOS or Linux with Go 1.23+. Build from the official ghplus source in a separate directory. Keep existing binaries and aliases intact. If needed, add `$HOME/.local/bin` to the current shell's `PATH`.
+2. If `ghplus --help` works, reuse it. Otherwise, on macOS or Linux with Homebrew, run `brew install justn-hyeok/tap/ghplus`. This provides both `ghplus` and `ghp` and may upgrade dependencies. If Homebrew is unavailable, follow [Build from source](https://github.com/justn-hyeok/ghplus#build-from-source) in a separate directory using Go 1.23+. Preserve existing binaries and aliases. Verify `command -v ghplus` and `ghplus --help` before continuing.
 3. Check saved logins with `gh auth status --hostname github.com --json hosts --jq '.hosts["github.com"][] | [.login, .state] | @tsv'`. If the requested login is missing or invalid, let the user complete `gh auth login --hostname github.com` or reauthentication, then check again. Never switch the global active account to select a checkout.
 
 ## Configure and verify
