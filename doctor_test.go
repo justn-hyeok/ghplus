@@ -44,6 +44,10 @@ test "$1 $2" = "var GIT_AUTHOR_IDENT" && echo "Test <$AUTHOR> 123 +0000"`,
 			t.Errorf("expected %s", want)
 		}
 	}
+	t.Setenv("AUTHOR", "42+alice@users.noreply.github.com")
+	if got := authorCheck(githubUser{Login: "alice"}, "alice"); !strings.HasPrefix(got, "unknown") {
+		t.Fatal("matched a numeric noreply address without verifying the ID")
+	}
 	t.Setenv("AUTHOR", "me@example.org")
 	if got := authorCheck(githubUser{Login: "bob"}, "bob"); !strings.HasPrefix(got, "unknown") {
 		t.Fatal("expected unknown when email access denied")

@@ -7,6 +7,7 @@ import (
 
 func TestCommand(t *testing.T) {
 	for input, want := range map[string]action{
+		"version": offline, "completion -s zsh": offline, "-- version": offline, "--": forward,
 		"--help": showHelp, "pr 42 --help": showHelp, "help ci": showHelp, "pr list --help": offline,
 		"profile rename a b": manage, "profile remove a": manage, "unbind": detach, "init a": attach, "use b": attach,
 		"doctor --all": diagnoseAll, "--profile a doctor": diagnose,

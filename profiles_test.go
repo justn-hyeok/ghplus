@@ -183,3 +183,77 @@ func TestProfileAndLoginNames(t *testing.T) {
 		}
 	}
 }
+
+func TestConfigFailures(t *testing.T) {
+	dir := t.TempDir()
+	blocked := filepath.Join(dir, "not-a-directory")
+	if err := os.WriteFile(blocked, []byte("keep"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, base := range []string{"relative", blocked} {
+		t.Setenv("XDG_CONFIG_HOME", base)
+		if err := checkAvailable("home"); err == nil {
+			t.Fatal("invalid storage accepted")
+		}
+		if err := addProfile("home", "alice"); err == nil {
+			t.Fatal("wrote to invalid storage")
+		}
+		if _, err := profileLogin("home"); err == nil {
+			t.Fatal("read from invalid storage")
+		}
+		if err := run([]string{"profile", "list"}); err == nil {
+			t.Fatal("reported an empty list for inaccessible storage")
+		}
+		if err := run([]string{"doctor", "--all"}); err == nil {
+			t.Fatal("reported healthy profiles for inaccessible storage")
+		}
+	}
+	if data, err := os.ReadFile(blocked); err != nil || string(data) != "keep" {
+		t.Fatal("changed unrelated file")
+	}
+	t.Setenv("XDG_CONFIG_HOME", "")
+	t.Setenv("HOME", "")
+	if _, err := profileDir(); err == nil {
+		t.Fatal("resolved a profile directory without a home")
+	}
+}
+
+func TestDamagedProfiles(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	if err := addProfile("good", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	dir, err := profileDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	write := func(name string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("v1\tbad login\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(".ghplus-pending")
+	if list, err := profiles(); err != nil || list != "good\talice\n" {
+		t.Fatal(list, err)
+	}
+	write("other")
+	if list, err := profiles(); err == nil || list != "" {
+		t.Fatal("partial list", list, err)
+	}
+	if got, err := profileLogin("good"); err != nil || got != "alice" {
+		t.Fatal(got, err)
+	}
+}
+
+func TestInvalidBindingRecords(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ghplus-profile")
+	for _, value := range []string{"", "../work", "work\t", "work\tbad login", "home\nwork", "home\t" + strings.Repeat("a", 170)} {
+		if err := os.WriteFile(path, []byte(value), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := readBinding(path); err == nil {
+			t.Errorf("accepted %q", value)
+		}
+	}
+}
