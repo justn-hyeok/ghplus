@@ -1,4 +1,4 @@
-package main
+package profile
 
 import (
 	"errors"
@@ -7,43 +7,6 @@ import (
 	"syscall"
 	"testing"
 )
-
-func TestExecFailure(t *testing.T) {
-	dir := t.TempDir()
-	t.Setenv("PATH", dir)
-	t.Setenv("XDG_CONFIG_HOME", dir)
-	if err := addProfile("home", "alice"); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte("#!/bin/sh\necho dummy\n"), 0700); err != nil {
-		t.Fatal(err)
-	}
-	// A NUL makes exec fail without replacing the test process.
-	if err := run([]string{"--profile", "home", "api", "bad\x00arg"}); !errors.Is(err, syscall.EINVAL) {
-		t.Fatal(err)
-	}
-}
-
-func TestConcurrentRegistration(t *testing.T) {
-	dir := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", dir)
-	t.Setenv("PATH", dir)
-	if err := addProfile("existing", "eve"); err != nil {
-		t.Fatal(err)
-	}
-	fake := `#!/bin/sh
-echo bob > "$XDG_CONFIG_HOME/ghplus/profiles/home"
-echo '{"login":"alice"}'`
-	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte(fake), 0700); err != nil {
-		t.Fatal(err)
-	}
-	if err := profile([]string{"add", "home"}); !errors.Is(err, os.ErrExist) {
-		t.Fatal(err)
-	}
-	if got, err := profileLogin("home"); err != nil || got != "bob" {
-		t.Fatal(got, err)
-	}
-}
 
 func TestInvalidStorage(t *testing.T) {
 	dir := t.TempDir()
@@ -58,14 +21,14 @@ func TestInvalidStorage(t *testing.T) {
 	if err := os.WriteFile(path, nil, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := profileLogin("home"); !errors.Is(err, syscall.ENOTDIR) {
+	if _, err := Login("home"); !errors.Is(err, syscall.ENOTDIR) {
 		t.Fatal(err)
 	}
 	if _, _, err := readBinding(filepath.Join(path, "binding")); !errors.Is(err, syscall.ENOTDIR) {
 		t.Fatal(err)
 	}
 	t.Setenv("XDG_CONFIG_HOME", "relative")
-	if err := changeProfile("home", ""); err == nil {
+	if err := Change("home", ""); err == nil {
 		t.Fatal("accepted relative config directory")
 	}
 }
@@ -77,7 +40,7 @@ func TestStoragePermissions(t *testing.T) {
 	base := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", base)
 	t.Setenv("PATH", base)
-	if err := addProfile("home", "alice"); err != nil {
+	if err := Add("home", "alice"); err != nil {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(base, "ghplus", "profiles")
@@ -88,7 +51,7 @@ func TestStoragePermissions(t *testing.T) {
 	if _, _, err := readBinding(path); !errors.Is(err, os.ErrPermission) {
 		t.Fatal(err)
 	}
-	if _, err := profileLogin("home"); !errors.Is(err, os.ErrPermission) {
+	if _, err := Login("home"); !errors.Is(err, os.ErrPermission) {
 		t.Fatal(err)
 	}
 	if err := os.Chmod(path, 0600); err != nil {
@@ -98,7 +61,7 @@ func TestStoragePermissions(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer os.Chmod(dir, 0700)
-	if _, err := profileLogin("home"); !errors.Is(err, os.ErrPermission) {
+	if _, err := Login("home"); !errors.Is(err, os.ErrPermission) {
 		t.Fatal(err)
 	}
 	if err := os.Chmod(dir, 0500); err != nil {
@@ -107,10 +70,10 @@ func TestStoragePermissions(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(base, "git"), []byte("#!/bin/sh\necho not a git repository >&2\nexit 128\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := changeProfile("home", ""); !errors.Is(err, os.ErrPermission) {
+	if err := Change("home", ""); !errors.Is(err, os.ErrPermission) {
 		t.Fatal(err)
 	}
-	if got, err := profileLogin("home"); err != nil || got != "alice" {
+	if got, err := Login("home"); err != nil || got != "alice" {
 		t.Fatal(got, err)
 	}
 }

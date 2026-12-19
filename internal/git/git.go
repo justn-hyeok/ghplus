@@ -1,4 +1,4 @@
-package main
+package git
 
 import (
 	"bytes"
@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func gitCommand(args ...string) *exec.Cmd {
+func Command(args ...string) *exec.Cmd {
 	cmd := exec.Command("git", args...)
 	cmd.Path = gitExecutable(runtime.GOOS, cmd.Path, "/var/db/xcode_select_link/usr/bin/git")
 	return cmd
@@ -26,8 +26,8 @@ func gitExecutable(goos, path, developerGit string) string {
 	return path
 }
 
-func repoPaths(branch *string) (root, gitDir string, err error) {
-	cmd := gitCommand("rev-parse", "--show-toplevel", "--absolute-git-dir")
+func RepoPaths(branch *string) (root, gitDir string, err error) {
+	cmd := Command("rev-parse", "--show-toplevel", "--absolute-git-dir")
 	if branch != nil {
 		cmd.Args = append(cmd.Args, "--symbolic-full-name", "--verify", "--quiet", "HEAD")
 	}

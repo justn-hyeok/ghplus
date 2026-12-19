@@ -1,4 +1,4 @@
-package main
+package cli
 
 import (
 	"os"
@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"ghplus/internal/profile"
 )
 
 func TestView(t *testing.T) {
@@ -66,10 +68,10 @@ printf '%s\n' "$ROOT" "$ROOT" refs/heads/fix/ci`
 	t.Setenv("ROOT", dir)
 	var branch string
 	t.Setenv("XDG_CONFIG_HOME", dir)
-	if err := addProfile("home", "alice"); err != nil {
+	if err := profile.Add("home", "alice"); err != nil {
 		t.Fatal(err)
 	}
-	if name, _, err := resolveBinding(&branch); err != nil || name != "home" {
+	if name, _, err := profile.ResolveBinding(&branch); err != nil || name != "home" {
 		t.Fatal(name, err)
 	}
 	got, err := branchView(branch, false)

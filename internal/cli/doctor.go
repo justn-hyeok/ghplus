@@ -1,10 +1,14 @@
-package main
+package cli
 
 import (
 	"errors"
 	"fmt"
 	"os/exec"
 	"strings"
+
+	"ghplus/internal/gh"
+	"ghplus/internal/git"
+	"ghplus/internal/profile"
 )
 
 func verifiedAccount(login string) (githubUser, string, error) {
@@ -36,7 +40,7 @@ func doctor(name, login string) error {
 }
 
 func authorCheck(user githubUser, token string) string {
-	ident, err := gitCommand("var", "GIT_AUTHOR_IDENT").Output()
+	ident, err := git.Command("var", "GIT_AUTHOR_IDENT").Output()
 	_, rest, ok := strings.Cut(string(ident), "<")
 	email, _, closed := strings.Cut(rest, ">")
 	if err != nil || !ok || !closed || email == "" {
@@ -60,7 +64,7 @@ func authorCheck(user githubUser, token string) string {
 	if strings.EqualFold(email, user.Email) {
 		return "matches the selected GitHub profile email"
 	}
-	cmd := gh("api", "user/emails", "--hostname", "github.com", "--paginate", "--jq", ".[] | select(.verified == true) | .email")
+	cmd := gh.Command("api", "user/emails", "--hostname", "github.com", "--paginate", "--jq", ".[] | select(.verified == true) | .email")
 	cmd.Env = append(cmd.Env, "GH_TOKEN="+token)
 	data, err := cmd.Output()
 	if err != nil || len(strings.TrimSpace(string(data))) == 0 {
@@ -76,7 +80,7 @@ func authorCheck(user githubUser, token string) string {
 
 func doctorAll() error {
 	total, failed := 0, 0
-	err := eachProfile(func(name, login string, err error) error {
+	err := profile.Each(func(name, login string, err error) error {
 		total++
 		if err == nil {
 			_, _, err = verifiedAccount(login)

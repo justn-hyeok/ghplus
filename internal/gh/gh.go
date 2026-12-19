@@ -1,4 +1,4 @@
-package main
+package gh
 
 import (
 	"os"
@@ -7,7 +7,7 @@ import (
 	"syscall"
 )
 
-func gh(args ...string) *exec.Cmd {
+func Command(args ...string) *exec.Cmd {
 	c := exec.Command("gh", args...)
 	env := os.Environ()
 	c.Env = make([]string, 0, len(env)+2)
@@ -23,8 +23,8 @@ func gh(args ...string) *exec.Cmd {
 	return c
 }
 
-func execGH(args []string, token string) error {
-	c := gh(args...)
+func Exec(args []string, token string) error {
+	c := Command(args...)
 	if c.Err != nil {
 		return c.Err
 	}

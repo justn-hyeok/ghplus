@@ -1,4 +1,4 @@
-package main
+package profile
 
 import (
 	"fmt"
@@ -27,7 +27,7 @@ func BenchmarkProfileLogin(b *testing.B) {
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				if login, err := profileLogin(target); err != nil || login != "alice" {
+				if login, err := Login(target); err != nil || login != "alice" {
 					b.Fatal(login, err)
 				}
 			}

@@ -1,4 +1,4 @@
-package main
+package cli
 
 import (
 	"errors"
@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"ghplus/internal/profile"
 )
 
 // Exercise the CLI against a real checkout without using the developer's gh login.
@@ -45,12 +47,12 @@ func TestCheckoutCommands(t *testing.T) {
 	defer func() { os.Stdout = original }()
 	check := func(input, want string) {
 		t.Helper()
-		err := run(strings.Fields(input))
+		err := Run(strings.Fields(input))
 		if want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
 			t.Fatalf("%s: got %v, expected %q", input, err, want)
 		}
 	}
-	if err := run([]string{"--version"}); !errors.Is(err, exec.ErrNotFound) {
+	if err := Run([]string{"--version"}); !errors.Is(err, exec.ErrNotFound) {
 		t.Fatal("missing gh:", err)
 	}
 	check("profile list", "")
@@ -58,7 +60,7 @@ func TestCheckoutCommands(t *testing.T) {
 	check("profile remove missing", "unknown profile")
 	check("use missing", "unknown profile")
 	check("unbind", "inside a Git repository")
-	if err := addProfile("home", "alice"); err != nil {
+	if err := profile.Add("home", "alice"); err != nil {
 		t.Fatal(err)
 	}
 	check("init home", "inside a Git repository")
@@ -92,7 +94,7 @@ esac`
 	}
 	check("profile add other bob", "login mismatch")
 	check("profile add bad broken", "cannot verify")
-	if got, err := profiles(); err != nil || got != "private\talice\n" {
+	if got, err := profile.List(); err != nil || got != "private\talice\n" {
 		t.Fatal(got, err)
 	}
 	t.Setenv("GIT_AUTHOR_NAME", "Example")
@@ -113,7 +115,7 @@ esac`
 		t.Error("doctor printed the author address")
 	}
 	check("profile remove private", "")
-	if err := addProfile("broken", "broken"); err != nil {
+	if err := profile.Add("broken", "broken"); err != nil {
 		t.Fatal(err)
 	}
 	check("--profile broken doctor", "cannot verify")
@@ -123,7 +125,7 @@ esac`
 func TestInvalidCommands(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	for _, input := range []string{"unbind extra", "init", "use a b", "whoami extra", "profile rename a", "profile remove"} {
-		if err := run(strings.Fields(input)); err == nil || !strings.Contains(err.Error(), "usage:") {
+		if err := Run(strings.Fields(input)); err == nil || !strings.Contains(err.Error(), "usage:") {
 			t.Errorf("%s: %v", input, err)
 		}
 	}
@@ -133,7 +135,7 @@ func TestGitDiscoveryFailures(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("PATH", dir)
-	if err := addProfile("work", "alice"); err != nil {
+	if err := profile.Add("work", "alice"); err != nil {
 		t.Fatal(err)
 	}
 	// A truncated rev-parse response must not be mistaken for a usable checkout.
@@ -141,17 +143,17 @@ func TestGitDiscoveryFailures(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, input := range []string{"init work", "unbind", "profile remove work"} {
-		if err := run(strings.Fields(input)); err == nil || !strings.Contains(err.Error(), "invalid Git paths") {
+		if err := Run(strings.Fields(input)); err == nil || !strings.Contains(err.Error(), "invalid Git paths") {
 			t.Errorf("%s: %v", input, err)
 		}
 	}
-	if got, err := profileLogin("work"); err != nil || got != "alice" {
+	if got, err := profile.Login("work"); err != nil || got != "alice" {
 		t.Fatal("lost profile after Git error", got, err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "git"), []byte("#!/bin/sh\nexit 0\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := run([]string{"--profile", "work", "ci"}); err == nil || !strings.Contains(err.Error(), "checked-out branch") {
+	if err := Run([]string{"--profile", "work", "ci"}); err == nil || !strings.Contains(err.Error(), "checked-out branch") {
 		t.Fatal("missing branch", err)
 	}
 }

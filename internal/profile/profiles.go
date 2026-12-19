@@ -1,4 +1,4 @@
-package main
+package profile
 
 import (
 	"errors"
@@ -10,8 +10,8 @@ import (
 	"strings"
 )
 
-func validProfileName(s string) bool { return len(s) <= 64 && validName(s, "_.-") }
-func validLogin(s string) bool       { return len(s) <= 100 && validName(s, "_-") }
+func ValidName(s string) bool  { return len(s) <= 64 && validName(s, "_.-") }
+func ValidLogin(s string) bool { return len(s) <= 100 && validName(s, "_-") }
 
 func validName(s, punctuation string) bool {
 	for i := 0; i < len(s); i++ {
@@ -41,7 +41,7 @@ func profileDir() (string, error) {
 	return filepath.Join(base, "ghplus", "profiles"), nil
 }
 
-func profileLogin(name string) (string, error) {
+func Login(name string) (string, error) {
 	return bindingLogin(name, false)
 }
 
@@ -54,7 +54,7 @@ func bindingLogin(name string, legacy bool) (string, error) {
 }
 
 func lookupLogin(dir, name string, legacy bool) (string, error) {
-	if !validProfileName(name) {
+	if !ValidName(name) {
 		return "", fmt.Errorf("invalid profile name %q", name)
 	}
 	f, err := os.Open(dir)
@@ -87,7 +87,7 @@ func lookupLogin(dir, name string, legacy bool) (string, error) {
 
 func readLogin(path string, mode os.FileMode, legacy bool) (string, error) {
 	name := filepath.Base(path)
-	if !validProfileName(name) || !mode.IsRegular() {
+	if !ValidName(name) || !mode.IsRegular() {
 		return "", fmt.Errorf("invalid profile file %q", name)
 	}
 	data, err := os.ReadFile(path)
@@ -99,13 +99,13 @@ func readLogin(path string, mode os.FileMode, legacy bool) (string, error) {
 	if legacy && versioned {
 		return "", fmt.Errorf("confirm this account with ghplus use %s", name)
 	}
-	if !validLogin(login) {
+	if !ValidLogin(login) {
 		return "", fmt.Errorf("invalid login in profile %q", name)
 	}
 	return login, nil
 }
 
-func eachProfile(visit func(name, login string, err error) error) error {
+func Each(visit func(name, login string, err error) error) error {
 	dir, err := profileDir()
 	if err != nil {
 		return err
@@ -130,9 +130,9 @@ func eachProfile(visit func(name, login string, err error) error) error {
 	return nil
 }
 
-func profiles() (string, error) {
+func List() (string, error) {
 	var result strings.Builder
-	err := eachProfile(func(name, login string, err error) error {
+	err := Each(func(name, login string, err error) error {
 		if err != nil {
 			return err
 		}
@@ -145,8 +145,8 @@ func profiles() (string, error) {
 	return result.String(), nil
 }
 
-func checkAvailable(name string) error {
-	if !validProfileName(name) {
+func CheckAvailable(name string) error {
+	if !ValidName(name) {
 		return errors.New("invalid profile name")
 	}
 	dir, err := profileDir()
@@ -163,8 +163,8 @@ func checkAvailable(name string) error {
 	return err
 }
 
-func addProfile(name, login string) error {
-	if !validProfileName(name) || !validLogin(login) {
+func Add(name, login string) error {
+	if !ValidName(name) || !ValidLogin(login) {
 		return errors.New("invalid profile name or GitHub login")
 	}
 	dir, err := profileDir()

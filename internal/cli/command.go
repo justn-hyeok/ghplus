@@ -1,11 +1,11 @@
-package main
+package cli
 
 import (
 	"errors"
 	"strings"
 )
 
-const help = `ghplus — use a GitHub.com account per repository
+const Help = `ghplus — use a GitHub.com account per repository
 
   ghplus profile add NAME [LOGIN]   Register an existing gh login (default: active)
   ghplus profile rename OLD NEW     Rename a saved profile

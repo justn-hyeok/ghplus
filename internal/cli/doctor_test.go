@@ -1,10 +1,12 @@
-package main
+package cli
 
 import (
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"ghplus/internal/profile"
 )
 
 func TestDoctor(t *testing.T) {
@@ -59,7 +61,7 @@ test "$1 $2" = "var GIT_AUTHOR_IDENT" && echo "Test <$AUTHOR> 123 +0000"`,
 		t.Fatal("accepted different GitHub login")
 	}
 	for alias, login := range map[string]string{"first": "wrong", "second": "bob", "third": "wrong"} {
-		if err := addProfile(alias, login); err != nil {
+		if err := profile.Add(alias, login); err != nil {
 			t.Fatal(err)
 		}
 	}

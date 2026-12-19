@@ -1,4 +1,4 @@
-package main
+package gh
 
 import (
 	"bytes"
@@ -15,10 +15,10 @@ def common: {name,status,conclusion:(.conclusion // ""),
 .jobs | map(common + {databaseId:.id,url:.html_url,
   steps:((.steps // []) | map(common + {number}))})`
 
-func writeRunDetail(out io.Writer, id, token string) error {
+func WriteRunDetail(out io.Writer, id, token string) error {
 	path := "repos/{owner}/{repo}/actions/runs/" + id
 	fetch := func(args ...string) ([]byte, error) {
-		c := gh(args...)
+		c := Command(args...)
 		c.Env = append(c.Env, "GH_TOKEN="+token)
 		c.Stderr = os.Stderr
 		return c.Output()

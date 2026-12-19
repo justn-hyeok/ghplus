@@ -1,10 +1,12 @@
-package main
+package cli
 
 import (
 	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"ghplus/internal/profile"
 )
 
 func TestProfileLifecycle(t *testing.T) {
@@ -27,54 +29,54 @@ func TestProfileLifecycle(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	must(addProfile("home", "alice"))
-	must(addProfile("work", "bob"))
+	must(profile.Add("home", "alice"))
+	must(profile.Add("work", "bob"))
 	for _, r := range repos {
 		cd(r)
 		must(exec.Command("git", "init", "-q").Run())
-		must(bind("home"))
+		must(profile.Bind("home"))
 	}
 	for _, newName := range []string{"work", "", "../other"} {
-		if profile([]string{"rename", "home", newName}) == nil {
+		if profileCommand([]string{"rename", "home", newName}) == nil {
 			t.Fatal("accepted invalid rename", newName)
 		}
 	}
-	must(profile([]string{"rename", "home", "private"}))
-	name, login, err := resolveBinding(nil)
+	must(profileCommand([]string{"rename", "home", "private"}))
+	name, login, err := profile.ResolveBinding(nil)
 	if err != nil || name != "private" || login != "alice" {
 		t.Fatal(name, login, err)
 	}
-	if _, err := profileLogin("home"); err == nil {
+	if _, err := profile.Login("home"); err == nil {
 		t.Fatal("old name still present")
 	}
-	must(addProfile("home", "bob"))
+	must(profile.Add("home", "bob"))
 	cd(repos[0])
-	if _, _, err := resolveBinding(nil); err == nil {
+	if _, _, err := profile.ResolveBinding(nil); err == nil {
 		t.Fatal("accepted a different login under a reused name")
 	}
-	if err := profile([]string{"rename", "home", "moved"}); err == nil {
+	if err := profileCommand([]string{"rename", "home", "moved"}); err == nil {
 		t.Fatal("renamed a profile with a mismatched login")
 	}
-	if got, err := profileLogin("home"); err != nil || got != "bob" {
+	if got, err := profile.Login("home"); err != nil || got != "bob" {
 		t.Fatal("changed original profile", got, err)
 	}
-	if _, err := profileLogin("moved"); err == nil {
+	if _, err := profile.Login("moved"); err == nil {
 		t.Fatal("created alias on failed rename")
 	}
 	must(os.WriteFile(filepath.Join(".git", "ghplus-profile"), []byte("home\n"), 0600))
 	must(os.WriteFile(".ghplus", []byte("home\n"), 0600))
-	if _, _, err := resolveBinding(nil); err == nil {
+	if _, _, err := profile.ResolveBinding(nil); err == nil {
 		t.Fatal("reused alias accepted by legacy trust")
 	}
 	cd(repos[1])
-	must(profile([]string{"remove", "private"}))
-	if _, err := profileLogin("private"); err == nil {
+	must(profileCommand([]string{"remove", "private"}))
+	if _, err := profile.Login("private"); err == nil {
 		t.Fatal("profile not removed")
 	}
-	if got, err := localBindingName(); err != nil || got != "" {
+	if got, _, err := profile.ResolveBinding(nil); err != nil || got != "" {
 		t.Fatal(got, err)
 	}
-	if got, err := profileLogin("work"); err != nil || got != "bob" {
+	if got, err := profile.Login("work"); err != nil || got != "bob" {
 		t.Fatal(got, err)
 	}
 }
@@ -83,7 +85,7 @@ func TestRenameRollback(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("PATH", dir)
-	if err := addProfile("old", "alice"); err != nil {
+	if err := profile.Add("old", "alice"); err != nil {
 		t.Fatal(err)
 	}
 	record := filepath.Join(dir, "ghplus-profile")
@@ -98,13 +100,13 @@ printf '%s\n' "$root" "$root"`
 	if err := os.WriteFile(filepath.Join(dir, "git"), []byte(git), 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := run([]string{"profile", "rename", "old", "new"}); err == nil {
+	if err := Run([]string{"profile", "rename", "old", "new"}); err == nil {
 		t.Fatal("accepted failed rebind")
 	}
-	if list, err := profiles(); err != nil || list != "old\talice\n" {
+	if list, err := profile.List(); err != nil || list != "old\talice\n" {
 		t.Fatal(list, err)
 	}
-	if name, login, err := resolveBinding(nil); err != nil || name != "old" || login != "alice" {
+	if name, login, err := profile.ResolveBinding(nil); err != nil || name != "old" || login != "alice" {
 		t.Fatal(name, login, err)
 	}
 }

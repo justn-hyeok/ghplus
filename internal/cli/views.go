@@ -1,10 +1,12 @@
-package main
+package cli
 
 import (
 	"errors"
 	"net/url"
 	"strconv"
 	"strings"
+
+	"ghplus/internal/git"
 )
 
 func validID(s string) bool {
@@ -64,7 +66,7 @@ func shortcut(c command) (command, error) {
 
 func branchView(branch string, json bool) ([]string, error) {
 	if branch == "" {
-		out, err := gitCommand("branch", "--show-current").Output()
+		out, err := git.Command("branch", "--show-current").Output()
 		branch = strings.TrimSpace(string(out))
 		if err != nil || branch == "" {
 			return nil, errors.New("ci needs a checked-out branch; try ghplus run list")

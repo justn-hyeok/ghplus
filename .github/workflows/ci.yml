@@ -38,6 +38,12 @@ jobs:
       - run: go vet ./...
       - name: Test and check statement coverage
         run: |
-          go test -race -shuffle=on -count=1 -coverprofile="$RUNNER_TEMP/coverage.out" ./...
-          awk 'NR > 1 && $2 > 0 && $3 == 0 { print "Uncovered", $1; missed++ }
-               END { exit (NR < 2 || missed > 0) }' "$RUNNER_TEMP/coverage.out"
+          profile="$RUNNER_TEMP/coverage.out"
+          go test -race -shuffle=on -count=1 -coverpkg=./... -coverprofile="$profile" ./...
+          go tool cover -func="$profile" | tail -1
+          # Each test binary reports its own counts for shared packages.
+          awk 'NR > 1 && $2 > 0 { hits[$1] += $3; seen = 1 }
+               END {
+                 for (block in hits) if (!hits[block]) { print "Uncovered", block; missed++ }
+                 exit (!seen || missed > 0)
+               }' "$profile"

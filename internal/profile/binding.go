@@ -1,4 +1,4 @@
-package main
+package profile
 
 import (
 	"errors"
@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"ghplus/internal/git"
 )
 
 func readBinding(path string) (name, login string, err error) {
@@ -24,14 +26,14 @@ func readBinding(path string) (name, login string, err error) {
 		return "", "", err
 	}
 	name, login, pinned := strings.Cut(strings.TrimSuffix(string(data), "\n"), "\t")
-	if !validProfileName(name) || (pinned && !validLogin(login)) {
+	if !ValidName(name) || (pinned && !ValidLogin(login)) {
 		return "", "", fmt.Errorf("invalid binding file %s", path)
 	}
 	return name, login, nil
 }
 
 func localBindingName() (string, error) {
-	_, dir, err := repoPaths(nil)
+	_, dir, err := git.RepoPaths(nil)
 	if err != nil || dir == "" {
 		return "", err
 	}
@@ -40,7 +42,7 @@ func localBindingName() (string, error) {
 }
 
 func binding(branch *string) (string, string, error) {
-	root, dir, err := repoPaths(branch)
+	root, dir, err := git.RepoPaths(branch)
 	if err != nil || root == "" {
 		return "", "", err
 	}
@@ -59,7 +61,7 @@ func binding(branch *string) (string, string, error) {
 	return name, "", nil
 }
 
-func resolveBinding(branch *string) (string, string, error) {
+func ResolveBinding(branch *string) (string, string, error) {
 	name, pinned, err := binding(branch)
 	if err != nil || name == "" {
 		return "", "", err
@@ -74,12 +76,12 @@ func resolveBinding(branch *string) (string, string, error) {
 	return name, login, nil
 }
 
-func bind(name string) error {
-	login, err := profileLogin(name)
+func Bind(name string) error {
+	login, err := Login(name)
 	if err != nil {
 		return err
 	}
-	_, dir, err := repoPaths(nil)
+	_, dir, err := git.RepoPaths(nil)
 	if err != nil {
 		return err
 	}
@@ -97,8 +99,8 @@ func bind(name string) error {
 	return saveAlias(path, name+"\t"+login, old != "")
 }
 
-func unbind() error {
-	_, dir, err := repoPaths(nil)
+func Unbind() error {
+	_, dir, err := git.RepoPaths(nil)
 	if err != nil {
 		return err
 	}

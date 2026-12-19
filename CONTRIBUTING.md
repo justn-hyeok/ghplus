@@ -11,18 +11,23 @@ Fork the repository and clone your fork. Use macOS or Linux with Git and Go 1.23
     ./ghplus --help
     gofmt -l .
     go vet ./...
-    go test -race -shuffle=on -cover ./...
+    go test -race -shuffle=on -coverpkg=./... -coverprofile=coverage.out ./...
+    go tool cover -func=coverage.out
 
-Run as an ordinary user so file permission tests run. For parser changes, try a short fuzz run too.
+Use the total from `go tool cover` for the combined result. CI checks that every statement runs in at least one test binary. Run as an ordinary user so file permission tests run. For parser changes, try a short fuzz run too.
 
-    go test -run '^$' -fuzz '^FuzzCommand$' -fuzztime=10s
-    go test -run '^$' -fuzz '^FuzzNames$' -fuzztime=10s
+    go test -run '^$' -fuzz '^FuzzCommand$' -fuzztime=10s ./internal/cli
+    go test -run '^$' -fuzz '^FuzzNames$' -fuzztime=10s ./internal/profile
 
 ## Find the right code
 
-- For command routing, start in `command.go` and add cases in `command_test.go`. Keep literal forwarding with `--` working.
-- For shortcuts, see `views.go` and `detail.go`. Check both human and JSON output.
-- For account selection, see `profiles.go`, `binding.go` and `gh.go`. Keep credentials scoped to one invocation. A cloned repository must never select a login on its own.
+- `main.go` runs the CLI and reports errors. Its subprocess tests live in `main_test.go`.
+- [internal/cli](internal/cli) parses commands, expands shortcuts and coordinates account checks. Keep literal forwarding with `--` working.
+- [internal/profile](internal/profile) stores aliases and worktree bindings. A cloned repository must never select a login on its own.
+- [internal/git](internal/git) selects Git and discovers the checkout and branch.
+- [internal/gh](internal/gh) isolates gh processes and assembles CI run details. Keep credentials scoped to one invocation.
+
+Keep tests next to the code they exercise.
 
 ## Submit a change
 
