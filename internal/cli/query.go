@@ -52,7 +52,11 @@ func errorDetail(err error) object {
 		code = "LOGIN_MISMATCH"
 	case errors.Is(err, errAuth):
 		code = "AUTH_REQUIRED"
-	case errors.Is(err, errRepo):
+	case errors.Is(err, profile.ErrNoPin):
+		code = "PROFILE_NOT_PINNED"
+	case errors.Is(err, profile.ErrAmbiguous):
+		code = "PROFILE_AMBIGUOUS"
+	case errors.Is(err, errRepo), errors.Is(err, profile.ErrNoRepo):
 		code = "NOT_IN_REPOSITORY"
 	case errors.Is(err, errRate):
 		code = "RATE_LIMITED"
@@ -117,7 +121,7 @@ func query(c command) (any, error) {
 		return agent.Schema(strings.Join(c.args, " "))
 	case listProfiles, diagnoseAll:
 		return profilesJSON(c.action == diagnoseAll)
-	case inspect:
+	case inspect, statusView:
 		return contextQuery(c)
 	}
 	login, branch, err := c.resolve()
@@ -132,7 +136,8 @@ func query(c command) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		return object{"profile": c.name, "login": login, "authenticated": true, "gitAuthor": authorCheck(user, token)}, nil
+		message, status := authorCheck(user, token)
+		return object{"profile": c.name, "login": login, "authenticated": true, "gitAuthor": message, "gitAuthorStatus": status}, nil
 	case branchRuns:
 		c.args, err = branchView(branch, true)
 		if err != nil {

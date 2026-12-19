@@ -126,6 +126,9 @@ func TestAgentQueries(t *testing.T) {
  *) echo '[]' ;;
  esac`)
 	check("context --json", `"number":42`, false)
+	check("status --local --json", `"gitAuthor":null`, false)
+	check("status --json", `"gitAuthor":"matches`, false)
+	check("schema doctor --fix", `"readOnly":false`, false)
 	check("doctor --json", "matches", false)
 	check("doctor --all --json", "authenticated", false)
 	check("pr 42 --compact", "demo", false)

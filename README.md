@@ -144,6 +144,20 @@ Run one command for your agent. Each installs the embedded [SKILL.md](internal/a
 
 Restart your agent if it loads skills at startup. Repeating an identical installation is safe. A different file is preserved. Review it before manually replacing or removing it. Uninstalling the binary leaves skills intact.
 
+### Select and check a profile without prompts (source builds after v0.2.0)
+
+Use `ghp schema switch` to check support. For one command, use `ghp --profile work status --json`. To persist a requested change, review the target login first.
+
+    ghp switch work --dry-run --json
+    ghp switch work --json
+    ghp status --json
+
+`switch` updates only the current checkout. It does not contact GitHub. The result includes `profile`, `login`, `dryRun`, `wouldChange` and `changed`. A previous binding adds `previousProfile` and, when pinned, `previousLogin`. A preview always returns `changed: false`. Repeating the same switch is safe.
+
+`status --json` combines `context` with the Git author check from `doctor --json`. Branch on `gitAuthorStatus` (`match`, `mismatch` or `unknown`). This does not verify push or SSH credentials. Use `status --local` to skip network access and return null for unchecked fields. Plain `ghp status` still runs GitHub CLI's status command.
+
+If a profile was renamed from another checkout, preview `ghp doctor --fix --dry-run --json`. Apply the repair with `ghp doctor --fix --json` only when requested. Both commands use the same result fields as `switch`. Repair preserves a working binding and only reconnects a stale alias when exactly one profile matches the pinned login. It never trusts a shared hint or changes Git author settings. On `PROFILE_NOT_PINNED`, `PROFILE_NOT_FOUND` or `PROFILE_AMBIGUOUS`, inspect `ghp profile list --json` and confirm the intended account.
+
 ### Get context and reduce output
 
 ```sh
@@ -196,11 +210,11 @@ Start `ghplus mcp` from the target checkout using a client that supports stdio. 
 }
 ```
 
-Use `["--profile", "work", "mcp"]` to pin a profile for a session. Individual calls cannot override the profile. The server exposes nine queries over newline-delimited JSON-RPC. It does not open a network listener.
+Use `["--profile", "work", "mcp"]` to pin a profile for a session. Individual calls cannot override the profile. The server exposes read-only queries over newline-delimited JSON-RPC. It does not open a network listener.
 
 | Tool | Inputs |
 | --- | --- |
-| `ghplus_context` | Optional `local` boolean |
+| `ghplus_context`, `ghplus_status` (source builds after v0.2.0) | Optional `local` boolean |
 | `ghplus_pr` | Positive integer `number`, optional `compact` boolean |
 | `ghplus_ci` | Optional positive integer `runId`. With an ID, choose `summary` or `failed-only` |
 | `ghplus_dashboard`, `ghplus_mine`, `ghplus_inbox` | None |

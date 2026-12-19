@@ -23,7 +23,7 @@ func FuzzCommand(f *testing.F) {
 			t.Fatalf("lost profile: %+v", c)
 		}
 		switch c.action {
-		case manage, attach, detach, diagnoseAll:
+		case manage, attach, detach, diagnoseAll, repair, importLogins:
 			t.Fatalf("unexpected global action: %+v", c)
 		case forward:
 			if len(c.args) > 0 && c.args[0] == "auth" {

@@ -34,48 +34,49 @@ func doctor(name, login string) error {
 	fmt.Printf("%s → github.com/%s\n", name, login)
 	path, _ := exec.LookPath("gh")
 	fmt.Println("gh:", path, "· authenticated · API reachable")
-	fmt.Println("Git author:", authorCheck(user, token))
+	message, _ := authorCheck(user, token)
+	fmt.Println("Git author:", message)
 	fmt.Println("Git push and SSH use separate credentials. Their identity was not checked.")
 	return nil
 }
 
-func authorCheck(user githubUser, token string) string {
+func authorCheck(user githubUser, token string) (message, status string) {
 	ident, err := git.Command("var", "GIT_AUTHOR_IDENT").Output()
 	_, rest, ok := strings.Cut(string(ident), "<")
 	email, _, closed := strings.Cut(rest, ">")
 	if err != nil || !ok || !closed || email == "" {
-		return "unknown (Git author unavailable)"
+		return "unknown (Git author unavailable)", "unknown"
 	}
 	const domain = "@users.noreply.github.com"
 	const match = "matches the selected GitHub account"
 	const unknown = "unknown (GitHub email verification unavailable)"
 	if strings.EqualFold(email, user.Login+domain) {
-		return match
+		return match, "match"
 	}
 	if strings.HasSuffix(strings.ToLower(email), domain) {
 		if user.ID <= 0 {
-			return unknown
+			return unknown, "unknown"
 		}
 		if strings.EqualFold(email, fmt.Sprintf("%d+%s%s", user.ID, user.Login, domain)) {
-			return match
+			return match, "match"
 		}
-		return "warning: differs from the selected GitHub noreply address"
+		return "warning: differs from the selected GitHub noreply address", "mismatch"
 	}
 	if strings.EqualFold(email, user.Email) {
-		return "matches the selected GitHub profile email"
+		return "matches the selected GitHub profile email", "match"
 	}
 	cmd := gh.Command("api", "user/emails", "--hostname", "github.com", "--paginate", "--jq", ".[] | select(.verified == true) | .email")
 	cmd.Env = append(cmd.Env, "GH_TOKEN="+token)
 	data, err := cmd.Output()
 	if err != nil || len(strings.TrimSpace(string(data))) == 0 {
-		return unknown
+		return unknown, "unknown"
 	}
 	for _, verified := range strings.Fields(string(data)) {
 		if strings.EqualFold(email, verified) {
-			return match
+			return match, "match"
 		}
 	}
-	return "warning: not among the selected account's verified GitHub emails"
+	return "warning: not among the selected account's verified GitHub emails", "mismatch"
 }
 
 func doctorAll() error {

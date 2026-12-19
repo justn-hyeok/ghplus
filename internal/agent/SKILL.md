@@ -9,6 +9,10 @@ Run commands in the target checkout. Prefer `ghplus` if `ghp` is an unrelated al
 2. If the profile is missing, inspect `ghp profile list --json`. Ask which login to use when ambiguous. Use `ghp --profile NAME whoami --json` for a one-time choice. Persist with `ghp use NAME` only if requested. Never switch the global GitHub CLI account or read credentials.
 3. Run `ghp doctor --json` before publishing. Git author warnings are separate from authentication. Git push and SSH identities are not verified. Get authorization for writes.
 
+When supported, use `ghp status --json` for context and `gitAuthorStatus` in one call. Treat `mismatch` as a warning and `unknown` as unverified. Plain `ghp status` invokes GitHub CLI.
+
+For a requested persistent switch, preview `ghp switch NAME --dry-run --json`. Check the target login before running `ghp switch NAME --json`. For a stale alias, preview `ghp doctor --fix --dry-run --json`. Only apply `ghp doctor --fix --json` for an authorized repair to the same pinned login. Stop on ambiguous or missing pins. Confirm the result with `ghp whoami --json`.
+
 For bulk setup, check `ghp schema profile import` for support and preview with `ghp profile import --dry-run --json`. Only run `ghp profile import --json` when the user wants all eligible logins registered. Inspect each status before choosing a profile.
 
 ## Choose a small response

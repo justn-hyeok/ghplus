@@ -31,6 +31,9 @@ func contextQuery(c command) (any, error) {
 	if len(m) > 0 {
 		result["repository"] = m[1]
 	}
+	if c.action == statusView {
+		result["gitAuthor"], result["gitAuthorStatus"] = nil, nil
+	}
 	if c.local {
 		return result, nil
 	}
@@ -40,7 +43,7 @@ func contextQuery(c command) (any, error) {
 	if branch == "" {
 		return nil, errors.New("context needs a checked-out branch")
 	}
-	_, token, err := verifiedAccount(login)
+	user, token, err := verifiedAccount(login)
 	if err != nil {
 		return nil, err
 	}
@@ -81,6 +84,9 @@ func contextQuery(c command) (any, error) {
 			return nil, err
 		}
 		ci["failedJobs"] = count
+	}
+	if c.action == statusView {
+		result["gitAuthor"], result["gitAuthorStatus"] = authorCheck(user, token)
 	}
 	result["authenticated"], result["pullRequest"], result["ci"] = true, pr, ci
 	return result, nil

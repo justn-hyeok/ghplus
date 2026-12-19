@@ -20,6 +20,26 @@ func Run(args []string) error {
 	if c.action == importLogins {
 		return importProfiles(len(c.args) > 0, c.json)
 	}
+	if c.action == attach || c.action == repair {
+		var result profile.BindingChange
+		if c.action == repair {
+			result, err = profile.Repair(c.dryRun)
+		} else {
+			result, err = profile.Switch(c.args[0], c.dryRun)
+		}
+		if err != nil {
+			return err
+		}
+		if c.json {
+			return json.NewEncoder(os.Stdout).Encode(result)
+		}
+		if c.dryRun {
+			fmt.Printf("Preview: %s → %s\n", result.Profile, result.Login)
+		} else {
+			fmt.Println("Bound to", result.Profile)
+		}
+		return nil
+	}
 	if c.json {
 		result, err := query(c)
 		if err != nil {
@@ -54,12 +74,6 @@ func Run(args []string) error {
 		return gh.Exec(c.args, "")
 	case manage:
 		return profileCommand(c.args)
-	case attach:
-		if err := profile.Bind(c.args[0]); err != nil {
-			return err
-		}
-		fmt.Println("Bound to", c.args[0])
-		return nil
 	case detach:
 		if err := profile.Unbind(); err != nil {
 			return err

@@ -4,6 +4,8 @@ import (
 	"errors"
 	"slices"
 	"strings"
+
+	"ghplus/internal/profile"
 )
 
 const Help = `ghplus — use a GitHub.com account per repository
@@ -14,6 +16,9 @@ const Help = `ghplus — use a GitHub.com account per repository
   ghplus profile remove NAME        Remove a local alias without logging out
   ghplus profile list               Show aliases and logins
   ghplus init NAME | use NAME       Bind this checkout to a profile
+  ghplus switch NAME [--dry-run] [--json]  Select a checkout profile
+  ghplus doctor --fix [--dry-run] [--json]  Repair a renamed alias by pinned login
+  ghplus status --json [--local]    Checkout context and Git author check
   ghplus unbind                     Clear this checkout’s local binding
   ghplus whoami                     Show local profile and login (offline)
   ghplus doctor [--all]             Check Git identity or verify all profiles
@@ -82,6 +87,8 @@ const (
 	manage
 	importLogins
 	attach
+	repair
+	statusView
 	detach
 	who
 	diagnose
@@ -101,6 +108,7 @@ type command struct {
 	args       []string
 	json       bool
 	local      bool
+	dryRun     bool
 	summary    bool
 	failedOnly bool
 	compact    bool
@@ -141,17 +149,29 @@ func parseCommand(args []string) (command, error) {
 			return c, errors.New("usage: ghplus mcp")
 		}
 		c.action = serve
-	case "context":
+	case "context", "status":
+		if args[0] == "status" && !slices.Contains(args, "--json") && !slices.Contains(args, "--local") {
+			return c, nil
+		}
 		c.action, c.json = inspect, true
+		if args[0] == "status" {
+			c.action = statusView
+		}
 		for _, flag := range args[1:] {
 			if flag == "--local" {
 				c.local = true
 			} else if flag != "--json" {
-				return c, errors.New("usage: ghplus context [--local] [--json]")
+				return c, errors.New("usage: ghplus " + args[0] + " [--local] [--json]")
 			}
 		}
 	case "--":
 		c.args = args[1:]
+	case "switch":
+		if len(args) < 2 || !profile.ValidName(args[1]) {
+			return c, errors.New("usage: ghplus switch NAME [--dry-run] [--json]")
+		}
+		c.action, c.args = attach, args[1:2]
+		return bindingFlags(c, args[2:])
 	case "profile", "init", "use", "unbind":
 		if c.name != "" {
 			return c, errors.New("--profile cannot change profiles or checkout bindings")
@@ -185,6 +205,10 @@ func parseCommand(args []string) (command, error) {
 			c.action = attach
 		}
 	case "doctor":
+		if i := slices.Index(args, "--fix"); i >= 0 {
+			c.action = repair
+			return bindingFlags(c, slices.Delete(slices.Clone(args), i, i+1)[1:])
+		}
 		if i := slices.Index(args, "--json"); i >= 0 {
 			c.json = true
 			args = slices.Delete(slices.Clone(args), i, i+1)
@@ -214,10 +238,27 @@ func parseCommand(args []string) (command, error) {
 
 func isShortcut(args []string) bool {
 	switch args[0] {
-	case "context", "agent", "mcp", "schema", "profile", "init", "use", "unbind", "whoami", "doctor", "ci", "mine", "inbox":
+	case "switch", "context", "agent", "mcp", "schema", "profile", "init", "use", "unbind", "whoami", "doctor", "ci", "mine", "inbox":
 		return true
 	case "pr":
 		return len(args) > 1 && validID(args[1])
 	}
 	return false
+}
+
+func bindingFlags(c command, flags []string) (command, error) {
+	if c.name != "" {
+		return c, errors.New("--profile cannot change checkout bindings")
+	}
+	for _, flag := range flags {
+		switch {
+		case flag == "--json" && !c.json:
+			c.json = true
+		case flag == "--dry-run" && !c.dryRun:
+			c.dryRun = true
+		default:
+			return c, errors.New("expected optional --dry-run and --json flags")
+		}
+	}
+	return c, nil
 }

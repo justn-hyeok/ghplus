@@ -42,19 +42,19 @@ test "$1 $2" = "var GIT_AUTHOR_IDENT" && echo "Test <$AUTHOR> 123 +0000"`,
 		"":                                  "unknown",
 	} {
 		t.Setenv("AUTHOR", email)
-		if got := authorCheck(githubUser{Login: "alice", ID: 42}, "alice"); !strings.HasPrefix(got, want) || strings.Contains(got, "@") {
+		if got, status := authorCheck(githubUser{Login: "alice", ID: 42}, "alice"); status != map[string]string{"matches": "match", "warning": "mismatch", "unknown": "unknown"}[want] || !strings.HasPrefix(got, want) || strings.Contains(got, "@") {
 			t.Errorf("expected %s", want)
 		}
 	}
 	t.Setenv("AUTHOR", "42+alice@users.noreply.github.com")
-	if got := authorCheck(githubUser{Login: "alice"}, "alice"); !strings.HasPrefix(got, "unknown") {
+	if got, _ := authorCheck(githubUser{Login: "alice"}, "alice"); !strings.HasPrefix(got, "unknown") {
 		t.Fatal("matched a numeric noreply address without verifying the ID")
 	}
 	t.Setenv("AUTHOR", "me@example.org")
-	if got := authorCheck(githubUser{Login: "bob"}, "bob"); !strings.HasPrefix(got, "unknown") {
+	if got, _ := authorCheck(githubUser{Login: "bob"}, "bob"); !strings.HasPrefix(got, "unknown") {
 		t.Fatal("expected unknown when email access denied")
 	}
-	if got := authorCheck(githubUser{Login: "bob", Email: "me@example.org"}, "bob"); !strings.HasPrefix(got, "matches") {
+	if got, _ := authorCheck(githubUser{Login: "bob", Email: "me@example.org"}, "bob"); !strings.HasPrefix(got, "matches") {
 		t.Fatal(got)
 	}
 	if err := doctor("first", "wrong"); err == nil {

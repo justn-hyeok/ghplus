@@ -22,6 +22,9 @@ type Spec struct {
 var commands = []Spec{
 	{"dashboard", "PR dashboard (no arguments)", nil, []string{"--json"}, true, true, true},
 	{"context", "Checkout, profile, current PR and latest CI. --local skips authentication and network access.", nil, []string{"--local", "--json"}, true, true, true},
+	{"status", "Checkout context with Git author check. Use --json or --local.", nil, []string{"--json", "--local"}, true, true, true},
+	{"switch", "Select a checkout profile", []Argument{{"name", "string", true}}, []string{"--dry-run", "--json"}, false, false, true},
+	{"doctor --fix", "Repair an alias using the pinned login", nil, []string{"--dry-run", "--json"}, false, false, true},
 	{"whoami", "Selected profile and login", nil, []string{"--json"}, true, false, true},
 	{"doctor", "Check account and Git author, or all registered logins", nil, []string{"--json", "--all"}, true, true, true},
 	{"profile list", "Registered profile aliases and logins", nil, []string{"--json"}, true, false, true},

@@ -76,27 +76,91 @@ func ResolveBinding(branch *string) (string, string, error) {
 	return name, login, nil
 }
 
+var ErrNoRepo = errors.New("run inside a Git repository")
+var ErrNoPin = errors.New("no pinned login to repair; select a profile explicitly")
+var ErrAmbiguous = errors.New("multiple aliases match the pinned login; select one explicitly")
+
+type BindingChange struct {
+	Previous      string `json:"previousProfile,omitempty"`
+	PreviousLogin string `json:"previousLogin,omitempty"`
+	WouldChange   bool   `json:"wouldChange"`
+	Profile       string `json:"profile"`
+	Login         string `json:"login"`
+	DryRun        bool   `json:"dryRun"`
+	Changed       bool   `json:"changed"`
+}
+
 func Bind(name string) error {
+	_, err := Switch(name, false)
+	return err
+}
+
+func Switch(name string, dryRun bool) (BindingChange, error) {
 	login, err := Login(name)
 	if err != nil {
-		return err
+		return BindingChange{}, err
 	}
+	return updateBinding(BindingChange{Profile: name, Login: login, DryRun: dryRun})
+}
+
+func Repair(dryRun bool) (BindingChange, error) {
+	return updateBinding(BindingChange{DryRun: dryRun})
+}
+
+func updateBinding(change BindingChange) (BindingChange, error) {
 	_, dir, err := git.RepoPaths(nil)
 	if err != nil {
-		return err
+		return change, err
 	}
 	if dir == "" {
-		return errors.New("run inside a Git repository")
+		return change, ErrNoRepo
 	}
 	path := filepath.Join(dir, "ghplus-profile")
 	old, pinned, err := readBinding(path)
 	if err != nil {
+		return change, err
+	}
+	change.Previous, change.PreviousLogin = old, pinned
+	if change.Profile == "" {
+		if pinned == "" {
+			return change, ErrNoPin
+		}
+		change.Profile, change.Login, err = matchingAlias(old, pinned)
+		if err != nil {
+			return change, err
+		}
+	}
+	change.WouldChange = old != change.Profile || pinned != change.Login
+	if !change.DryRun && change.WouldChange {
+		err = saveAlias(path, change.Profile+"\t"+change.Login, old != "")
+		change.Changed = err == nil
+	}
+	return change, err
+}
+
+// Never infer an account from a repository hint or the active gh login.
+func matchingAlias(old, pinned string) (string, string, error) {
+	login, err := Login(old)
+	if err == nil && strings.EqualFold(login, pinned) {
+		return old, login, nil
+	}
+	if err != nil && !errors.Is(err, ErrNotFound) {
+		return "", "", err
+	}
+	var match string
+	err = Each(func(name, current string, err error) error {
+		if strings.EqualFold(current, pinned) {
+			if match != "" {
+				return ErrAmbiguous
+			}
+			match, login = name, current
+		}
 		return err
+	})
+	if err == nil && match == "" {
+		err = fmt.Errorf("%w for pinned login %q", ErrNotFound, pinned)
 	}
-	if name == old && login == pinned {
-		return nil
-	}
-	return saveAlias(path, name+"\t"+login, old != "")
+	return match, login, err
 }
 
 func Unbind() error {
@@ -105,7 +169,7 @@ func Unbind() error {
 		return err
 	}
 	if dir == "" {
-		return errors.New("run inside a Git repository")
+		return ErrNoRepo
 	}
 	path := filepath.Join(dir, "ghplus-profile")
 	old, _, err := readBinding(path)
