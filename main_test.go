@@ -9,7 +9,7 @@ import (
 )
 
 func TestConcurrentProfiles(t *testing.T) {
-	if os.Getenv("PLUSGH_TEST_CHILD") == "1" {
+	if os.Getenv("GHPLUS_TEST_CHILD") == "1" {
 		if err := run([]string{"--profile", os.Getenv("TEST_ALIAS"), "api", "user"}); err != nil {
 			t.Fatal(err)
 		}
@@ -40,7 +40,7 @@ esac`
 	for alias, login := range map[string]string{"one": "alice", "two": "bob"} {
 		go func() {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestConcurrentProfiles$")
-			cmd.Env = append(os.Environ(), "PLUSGH_TEST_CHILD=1", "TEST_ALIAS="+alias)
+			cmd.Env = append(os.Environ(), "GHPLUS_TEST_CHILD=1", "TEST_ALIAS="+alias)
 			b, err := cmd.Output()
 			done <- err == nil && string(b) == login
 		}()
@@ -52,7 +52,7 @@ esac`
 }
 
 func TestLocalCommands(t *testing.T) {
-	if os.Getenv("PLUSGH_LOCAL_CHILD") == "1" {
+	if os.Getenv("GHPLUS_LOCAL_CHILD") == "1" {
 		for i, arg := range os.Args {
 			if arg == "--" {
 				os.Args = os.Args[i:]
@@ -65,7 +65,7 @@ func TestLocalCommands(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("PATH", dir)
-	t.Setenv("PLUSGH_LOCAL_CHILD", "1")
+	t.Setenv("GHPLUS_LOCAL_CHILD", "1")
 	if err := addProfile("one", "alice"); err != nil {
 		t.Fatal(err)
 	}
@@ -104,8 +104,8 @@ func TestRejectBeforeAuthentication(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("PATH", dir)
 	marker := filepath.Join(dir, "called")
-	t.Setenv("PLUSGH_MARKER", marker)
-	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte("#!/bin/sh\n: > \"$PLUSGH_MARKER\"\nexit 1\n"), 0700); err != nil {
+	t.Setenv("GHPLUS_MARKER", marker)
+	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte("#!/bin/sh\n: > \"$GHPLUS_MARKER\"\nexit 1\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
 	if err := addProfile("existing", "alice"); err != nil {

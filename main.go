@@ -10,14 +10,14 @@ import (
 	"syscall"
 )
 
-const help = `plusgh — use a GitHub.com account per repository
+const help = `ghplus — use a GitHub.com account per repository
 
-  plusgh profile add NAME [LOGIN]   Register an existing gh login (default: active)
-  plusgh profile list               Show aliases and logins
-  plusgh init NAME | use NAME       Bind this checkout to a profile
-  plusgh whoami                     Show local profile and login (offline)
-  plusgh doctor                     Verify the login with GitHub
-  plusgh [--profile NAME] [COMMAND] Override the checkout for one command
+  ghplus profile add NAME [LOGIN]   Register an existing gh login (default: active)
+  ghplus profile list               Show aliases and logins
+  ghplus init NAME | use NAME       Bind this checkout to a profile
+  ghplus whoami                     Show local profile and login (offline)
+  ghplus doctor                     Verify the login with GitHub
+  ghplus [--profile NAME] [COMMAND] Override the checkout for one command
 
   (no command)   PR dashboard
   pr NUMBER      PR overview
@@ -29,7 +29,7 @@ Other commands go to gh. Use -- to bypass shortcuts.`
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, "plusgh:", err)
+		fmt.Fprintln(os.Stderr, "ghplus:", err)
 		os.Exit(1)
 	}
 }
@@ -114,7 +114,7 @@ func profile(args []string) error {
 		fmt.Printf("%s → %s\n", args[1], actual)
 		return nil
 	}
-	return errors.New("usage: plusgh profile add NAME [LOGIN] | profile list")
+	return errors.New("usage: ghplus profile add NAME [LOGIN] | profile list")
 }
 
 func infoCommand(args []string) []string {
@@ -179,7 +179,7 @@ func run(args []string) error {
 			return profile(args[1:])
 		case "init", "use":
 			if len(args) != 2 {
-				return errors.New("usage: plusgh use NAME")
+				return errors.New("usage: ghplus use NAME")
 			}
 			if err := bind(args[1]); err != nil {
 				return err
@@ -196,7 +196,7 @@ func run(args []string) error {
 		}
 	}
 	if name == "" {
-		return errors.New("no profile selected; run plusgh init NAME or pass --profile NAME")
+		return errors.New("no profile selected; run ghplus init NAME or pass --profile NAME")
 	}
 	login, err := profileLogin(name)
 	if err != nil {

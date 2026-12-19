@@ -38,16 +38,16 @@ func TestProfileBinding(t *testing.T) {
 	if err = addProfile("other", "bar"); err != nil {
 		t.Fatal(err)
 	}
-	if err = os.WriteFile(".plusgh", []byte("home\n"), 0600); err != nil {
+	if err = os.WriteFile(".ghplus", []byte("home\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	if err = bind("home"); err != nil {
 		t.Fatal(err)
 	}
-	if err = exec.Command("git", "check-ignore", "-q", ".plusgh").Run(); err != nil {
-		t.Error("existing .plusgh not ignored", err)
+	if err = exec.Command("git", "check-ignore", "-q", ".ghplus").Run(); err != nil {
+		t.Error("existing .ghplus not ignored", err)
 	}
-	trust := filepath.Join(".git", "plusgh-profile")
+	trust := filepath.Join(".git", "ghplus-profile")
 	before, err := os.Stat(trust)
 	if err != nil {
 		t.Fatal(err)
@@ -71,16 +71,16 @@ func TestProfileBinding(t *testing.T) {
 	if got, err := bound(); err != nil || got != "other" {
 		t.Fatal(got, err)
 	}
-	if err = os.WriteFile(".plusgh", []byte("home\n"), 0600); err != nil {
+	if err = os.WriteFile(".ghplus", []byte("home\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := bound(); err == nil {
 		t.Fatal("unconfirmed binding accepted")
 	}
-	if err = os.Remove(".plusgh"); err != nil {
+	if err = os.Remove(".ghplus"); err != nil {
 		t.Fatal(err)
 	}
-	if err = os.Symlink(".git/config", ".plusgh"); err != nil {
+	if err = os.Symlink(".git/config", ".ghplus"); err != nil {
 		t.Fatal(err)
 	}
 	if err = bind("home"); err == nil {

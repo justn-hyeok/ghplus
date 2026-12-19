@@ -39,7 +39,7 @@ func profileDir() (string, error) {
 	if !filepath.IsAbs(base) {
 		return "", errors.New("profile directory must be absolute")
 	}
-	return filepath.Join(base, "plusgh", "profiles"), nil
+	return filepath.Join(base, "ghplus", "profiles"), nil
 }
 
 func profileLogin(name string) (string, error) {
@@ -51,7 +51,7 @@ func profileLogin(name string) (string, error) {
 		return "", err
 	}
 	if m[name] == "" {
-		return "", fmt.Errorf("unknown profile %q; run plusgh profile list", name)
+		return "", fmt.Errorf("unknown profile %q; run ghplus profile list", name)
 	}
 	return m[name], nil
 }
@@ -126,7 +126,7 @@ func addProfile(name, login string) error {
 }
 
 func saveAlias(path, value string, replace bool) error {
-	f, err := os.CreateTemp(filepath.Dir(path), ".plusgh-*")
+	f, err := os.CreateTemp(filepath.Dir(path), ".ghplus-*")
 	if err != nil {
 		return err
 	}
@@ -201,16 +201,16 @@ func bound() (string, error) {
 	if err != nil || root == "" {
 		return "", err
 	}
-	name, err := readAlias(filepath.Join(root, ".plusgh"))
+	name, err := readAlias(filepath.Join(root, ".ghplus"))
 	if err != nil {
 		return "", err
 	}
-	trusted, err := readAlias(filepath.Join(dir, "plusgh-profile"))
+	trusted, err := readAlias(filepath.Join(dir, "ghplus-profile"))
 	if err != nil {
 		return "", err
 	}
 	if name != trusted {
-		return "", errors.New("unconfirmed .plusgh binding, run plusgh use PROFILE")
+		return "", errors.New("unconfirmed .ghplus binding, run ghplus use PROFILE")
 	}
 	return name, nil
 }
@@ -226,8 +226,8 @@ func bind(name string) error {
 	if root == "" {
 		return errors.New("run inside a Git repository")
 	}
-	path := filepath.Join(root, ".plusgh")
-	trust := filepath.Join(dir, "plusgh-profile")
+	path := filepath.Join(root, ".ghplus")
+	trust := filepath.Join(dir, "ghplus-profile")
 	old, err := readAlias(path)
 	if err != nil {
 		return err
@@ -237,7 +237,7 @@ func bind(name string) error {
 		return err
 	}
 	if old != "" && old != name && old != trusted {
-		return errors.New("refusing to replace unrelated .plusgh")
+		return errors.New("refusing to replace unrelated .ghplus")
 	}
 	if err = excludeBinding(exclude); err != nil {
 		return err
@@ -264,14 +264,14 @@ func excludeBinding(path string) error {
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	if strings.Contains("\n"+string(existing)+"\n", "\n/.plusgh\n") {
+	if strings.Contains("\n"+string(existing)+"\n", "\n/.ghplus\n") {
 		return nil
 	}
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
 	if err != nil {
 		return err
 	}
-	_, err = f.WriteString("\n/.plusgh\n")
+	_, err = f.WriteString("\n/.ghplus\n")
 	closeErr := f.Close()
 	if err != nil {
 		return err

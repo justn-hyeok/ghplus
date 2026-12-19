@@ -51,7 +51,7 @@ func view(args []string) ([]string, error) {
 		out, err := gitCommand("branch", "--show-current").Output()
 		branch := strings.TrimSpace(string(out))
 		if err != nil || branch == "" {
-			return nil, errors.New("ci needs a checked-out branch; try plusgh run list")
+			return nil, errors.New("ci needs a checked-out branch; try ghplus run list")
 		}
 		if json {
 			// The runs endpoint includes the workflow name, so no workflow lookup is needed.
@@ -62,7 +62,7 @@ func view(args []string) ([]string, error) {
 	case a[0] == "ci" && hasID && !json:
 		return []string{"run", "view", a[1], "--log-failed"}, nil
 	case a[0] == "ci":
-		return nil, errors.New("usage: plusgh ci [RUN_ID] [--json]")
+		return nil, errors.New("usage: ghplus ci [RUN_ID] [--json]")
 	case a[0] == "mine" && len(a) == 1:
 		return fields([]string{"search", "prs", "--author=@me", "--state=open"}, "repository,number,title,url,updatedAt"), nil
 	case a[0] == "inbox" && len(a) == 1:
