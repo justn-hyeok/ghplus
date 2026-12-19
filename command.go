@@ -1,0 +1,163 @@
+package main
+
+import (
+	"errors"
+	"strings"
+)
+
+const help = `ghplus — use a GitHub.com account per repository
+
+  ghplus profile add NAME [LOGIN]   Register an existing gh login (default: active)
+  ghplus profile rename OLD NEW     Rename a saved profile
+  ghplus profile remove NAME        Remove a local alias without logging out
+  ghplus profile list               Show aliases and logins
+  ghplus init NAME | use NAME       Bind this checkout to a profile
+  ghplus unbind                     Clear this checkout’s local binding
+  ghplus whoami                     Show local profile and login (offline)
+  ghplus doctor [--all]             Check Git identity or verify all profiles
+  ghplus [--profile NAME] [COMMAND] Override the checkout for one command
+
+  (no command)   PR dashboard
+  pr NUMBER      PR overview
+  ci [RUN_ID]    Branch runs or failed logs
+  mine | inbox   My PRs or notifications
+
+Add --json to a shortcut for machine-readable output.
+Other commands go to gh. Use -- to bypass shortcuts.`
+
+func localGH(args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+	switch args[0] {
+	case "version", "--version":
+		return len(args) == 1
+	case "completion":
+		return true
+	case "alias":
+		return len(args) == 2 && args[1] == "list"
+	case "config":
+		return len(args) >= 2 && (args[1] == "get" || args[1] == "list")
+	}
+	return false
+}
+
+func infoCommand(args []string) []string {
+	if len(args) == 0 {
+		return nil
+	}
+	if args[0] == "--" && localGH(args[1:]) {
+		return args[1:]
+	}
+	if args[0] == "help" || localGH(args) {
+		return args
+	}
+	last := args[len(args)-1]
+	if last != "-h" && last != "--help" {
+		return nil
+	}
+	// Never forward an arbitrary command without its profile when a flag value looks like help.
+	for _, word := range args[:len(args)-1] {
+		if strings.HasPrefix(word, "-") && !(isShortcut(args) && (word == "--json" || word == "--all")) {
+			return nil
+		}
+	}
+	return append([]string{"help"}, args[:len(args)-1]...)
+}
+
+type action int
+
+const (
+	forward action = iota
+	showHelp
+	offline
+	manage
+	attach
+	detach
+	who
+	diagnose
+	diagnoseAll
+	branchRuns
+	runJobs
+)
+
+type command struct {
+	action action
+	name   string
+	args   []string
+	json   bool
+}
+
+func parseCommand(args []string) (command, error) {
+	var c command
+	if len(args) > 0 && args[0] == "--profile" {
+		if len(args) < 2 || args[1] == "" {
+			return c, errors.New("expected profile name")
+		}
+		c.name, args = args[1], args[2:]
+	}
+	if info := infoCommand(args); info != nil {
+		c.action, c.args = offline, info
+		if info[0] == "help" && (len(info) == 1 || isShortcut(info[1:])) {
+			c.action = showHelp
+		}
+		return c, nil
+	}
+	c.args = args
+	if len(args) == 0 {
+		return shortcut(c)
+	}
+	switch args[0] {
+	case "--":
+		c.args = args[1:]
+	case "profile", "init", "use", "unbind":
+		if c.name != "" {
+			return c, errors.New("--profile cannot change profiles or checkout bindings")
+		}
+		c.args = args[1:]
+		switch args[0] {
+		case "profile":
+			c.action = manage
+		case "unbind":
+			if len(args) != 1 {
+				return c, errors.New("usage: ghplus unbind")
+			}
+			c.action = detach
+		default:
+			if len(args) != 2 {
+				return c, errors.New("usage: ghplus use NAME")
+			}
+			c.action = attach
+		}
+	case "doctor":
+		c.action = diagnose
+		if len(args) == 2 && args[1] == "--all" && c.name == "" {
+			c.action = diagnoseAll
+		} else if len(args) != 1 {
+			return c, errors.New("usage: ghplus doctor [--all]")
+		}
+	case "whoami":
+		if len(args) != 1 {
+			return c, errors.New("usage: ghplus whoami")
+		}
+		c.action = who
+	default:
+		if args[0] != "auth" {
+			return shortcut(c)
+		}
+	}
+	if c.action == forward && len(c.args) > 0 && c.args[0] == "auth" {
+		return c, errors.New("manage authentication directly with gh auth")
+	}
+	return c, nil
+}
+
+func isShortcut(args []string) bool {
+	switch args[0] {
+	case "profile", "init", "use", "unbind", "whoami", "doctor", "ci", "mine", "inbox":
+		return true
+	case "pr":
+		return len(args) > 1 && validID(args[1])
+	}
+	return false
+}

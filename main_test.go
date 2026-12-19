@@ -134,7 +134,7 @@ func TestRegisterActiveLogin(t *testing.T) {
 	t.Setenv("GH_TOKEN", "ambient")
 	t.Setenv("GITHUB_TOKEN", "ambient")
 	fake := `#!/bin/sh
- test "$1 $2" = "api user" && test -z "$GH_TOKEN$GITHUB_TOKEN" && echo alice`
+ test "$1 $2" = "api user" && test -z "$GH_TOKEN$GITHUB_TOKEN" && echo '{"login":"alice"}'`
 	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte(fake), 0700); err != nil {
 		t.Fatal(err)
 	}

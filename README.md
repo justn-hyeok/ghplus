@@ -9,6 +9,8 @@ Requires macOS or Linux, Git, Go 1.23+ and a recent gh with support for gh auth 
     mkdir -p ~/.local/bin
     go build -o ~/.local/bin/ghplus .
 
+For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
+
 Put ~/.local/bin on PATH. Sign in with gh first. Register the current login or name a login already saved by gh.
 
     ghplus profile add personal
@@ -24,6 +26,16 @@ Inside a Git checkout:
 
 The override lasts for one command. Use it outside a checkout too. Version, help, completion, alias list, config list and config get work without a binding or login. Other GitHub operations require a binding or an explicit profile.
 
+## Manage profiles and checkouts
+
+    ghplus profile rename work office
+    ghplus profile remove office
+    ghplus unbind
+
+Rename and remove operate on local aliases. Rename updates the current checkout if it uses that alias. Remove clears its current binding and leaves GitHub CLI signed in. Other checkouts keep their local records. Run `ghplus use NAME` in each affected checkout to select the intended account. Reusing an alias with a different login requires confirmation there.
+
+Use `ghplus unbind` to clear just this checkout. Use `ghplus --profile NAME` for a one-time override.
+
 ## Shortcuts
 
 | Command | Result |
@@ -35,13 +47,20 @@ The override lasts for one command. Use it outside a checkout too. Version, help
 | ghplus mine | Open PRs authored by the selected account |
 | ghplus inbox | First page of unread notifications |
 | ghplus whoami | Show the locally configured profile and login, even offline |
-| ghplus doctor | Verify account and API access, show gh path |
+| ghplus doctor | Verify login and compare the effective Git author with the selected GitHub account |
+| ghplus doctor --all | Check each registered login, returning a failure if any check fails |
 
 Append --json to a dashboard or query shortcut. Other commands pass through, e.g. ghplus pr list. Use ghplus -- pr status to bypass shortcuts. Run gh auth directly to manage sign-ins.
 
 ## Scope
 
-Aliases live under $XDG_CONFIG_HOME/ghplus/profiles (default ~/.config/ghplus/profiles). Each file contains only a login. The .ghplus file contains one alias. A matching confirmation in the worktree Git directory is required. Each init or use ensures /.ghplus is listed in Git’s local info/exclude. Already tracked files remain tracked. Run ghplus use NAME to confirm an existing matching file.
+Profile records under `$XDG_CONFIG_HOME/ghplus/profiles` (default `~/.config/ghplus/profiles`) store a login and format marker. Each checkout keeps its alias and expected login in the file shown by `git rev-parse --git-path ghplus-profile`. The local record works independently in linked worktrees.
+
+An optional `.ghplus` at the repository root can suggest a profile name. A clone cannot activate it. Confirm your own selection with `ghplus use NAME`. This command leaves the working tree, tracked files and Git ignore rules untouched.
+
+Existing alias-only records still work with their original login files if the hint is absent or matches. Run `ghplus use NAME` once to pin the login. A changed hint cannot override that choice.
+
+`doctor` checks Git’s effective author email against GitHub noreply addresses, the account profile email and, when necessary and available, verified account emails. It reports a warning or an unknown result without displaying addresses. Git author warnings do not fail authentication. `doctor --all` checks logins only.
 
 Authentication storage stays with gh. The selected login supplies GH_TOKEN to the child process, replacing ambient credentials. Only run trusted gh extensions and aliases. Git author identity, SSH keys and Git transport credentials are separate. Run ghplus doctor before publishing to verify that the configured account is still authenticated. A valid login does not guarantee write access.
 

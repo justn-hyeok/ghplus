@@ -20,7 +20,7 @@ func TestProfileBinding(t *testing.T) {
 	if err = os.Chdir(root); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := bound(nil); err != nil || got != "" {
+	if got, _, err := resolveBinding(nil); err != nil || got != "" {
 		t.Fatal(got, err)
 	}
 	if err = exec.Command("git", "init", "-q").Run(); err != nil {
@@ -38,53 +38,80 @@ func TestProfileBinding(t *testing.T) {
 	if err = addProfile("other", "bar"); err != nil {
 		t.Fatal(err)
 	}
-	if err = os.WriteFile(".ghplus", []byte("home\n"), 0600); err != nil {
-		t.Fatal(err)
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
-	if err = bind("home"); err != nil {
-		t.Fatal(err)
-	}
-	if err = exec.Command("git", "check-ignore", "-q", ".ghplus").Run(); err != nil {
-		t.Error("existing .ghplus not ignored", err)
+	check := func(name, login string) {
+		t.Helper()
+		got, actual, err := resolveBinding(nil)
+		if err != nil || got != name || actual != login {
+			t.Fatal(got, actual, err)
+		}
 	}
 	trust := filepath.Join(".git", "ghplus-profile")
+	dir, err := profileDir()
+	must(err)
+	must(bind("home"))
+	if _, err := os.Lstat(".ghplus"); !os.IsNotExist(err) {
+		t.Fatal("created a shared hint", err)
+	}
 	before, err := os.Stat(trust)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = bind("home"); err != nil {
-		t.Fatal(err)
-	}
+	must(err)
+	must(bind("home"))
 	if after, err := os.Stat(trust); err != nil || !os.SameFile(before, after) {
 		t.Fatal("rewrote unchanged binding", err)
 	}
-	dir, err := profileDir()
-	if err != nil {
-		t.Fatal(err)
+	check("home", "foo")
+	must(unbind())
+	check("", "")
+	must(os.WriteFile(".ghplus", []byte("home\n"), 0600))
+	if _, _, err := resolveBinding(nil); err == nil {
+		t.Fatal("activated unconfirmed hint")
 	}
-	if err = os.WriteFile(filepath.Join(dir, "broken"), []byte("bad login"), 0600); err != nil {
-		t.Fatal(err)
+	if name, err := localBindingName(); name != "" || err != nil {
+		t.Fatal(name, err)
 	}
-	if err = bind("other"); err != nil {
-		t.Fatal(err)
+	must(exec.Command("git", "add", "-f", ".ghplus").Run())
+	must(os.WriteFile(filepath.Join(dir, "broken"), []byte("bad login"), 0600))
+	must(bind("other"))
+	check("other", "bar")
+	must(unbind())
+	must(exec.Command("git", "diff", "--exit-code", "--", ".ghplus").Run())
+	must(os.WriteFile(filepath.Join(dir, "home"), []byte("foo\n"), 0600))
+	must(os.WriteFile(trust, []byte("home\n"), 0600))
+	check("home", "foo")
+	must(os.WriteFile(".ghplus", []byte("other\n"), 0600))
+	if _, _, err := resolveBinding(nil); err == nil {
+		t.Fatal("accepted conflicting legacy hint")
 	}
-	if got, err := bound(nil); err != nil || got != "other" {
-		t.Fatal(got, err)
+	must(os.Remove(".ghplus"))
+	check("home", "foo")
+	must(bind("home"))
+	must(os.WriteFile(filepath.Join(dir, "home"), []byte("different\n"), 0600))
+	if _, _, err := resolveBinding(nil); err == nil {
+		t.Fatal("accepted a reassigned alias")
 	}
-	if err = os.WriteFile(".ghplus", []byte("home\n"), 0600); err != nil {
-		t.Fatal(err)
+	must(unbind())
+	must(os.Symlink(".git/config", ".ghplus"))
+	if _, _, err := resolveBinding(nil); err == nil {
+		t.Fatal("followed a hint symlink")
 	}
-	if _, err := bound(nil); err == nil {
-		t.Fatal("unconfirmed binding accepted")
+	must(os.Remove(".ghplus"))
+	must(os.Symlink("config", trust))
+	if bind("other") == nil || unbind() == nil {
+		t.Fatal("accepted a binding symlink")
 	}
-	if err = os.Remove(".ghplus"); err != nil {
-		t.Fatal(err)
-	}
-	if err = os.Symlink(".git/config", ".ghplus"); err != nil {
-		t.Fatal(err)
-	}
-	if err = bind("home"); err == nil {
-		t.Fatal("symlink accepted")
+	must(os.Remove(trust))
+	must(os.WriteFile(".gitignore", []byte("/.ghplus\n"), 0600))
+	must(os.WriteFile(".ghplus", []byte("home\n"), 0600))
+	must(bind("other"))
+	check("other", "bar")
+	must(unbind())
+	if data, err := os.ReadFile(".ghplus"); err != nil || string(data) != "home\n" {
+		t.Fatal("changed ignored hint", err)
 	}
 }
 
