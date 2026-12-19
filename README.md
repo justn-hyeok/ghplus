@@ -2,7 +2,7 @@
 
 Run GitHub CLI with a different GitHub.com login per checkout. Each command runs with its own account, so two terminals can use different profiles at the same time.
 
-**Pre-release · actively developed.** Commands and local profile formats may change. [Contributions](CONTRIBUTING.md) are welcome.
+**Actively developed.** See the [latest release](https://github.com/justn-hyeok/ghplus/releases/latest) for downloads and checksums. [Contributions](CONTRIBUTING.md) are welcome.
 
 ## Set up with an AI agent
 
@@ -23,11 +23,24 @@ result with ghplus whoami and ghplus doctor.
 brew install justn-hyeok/tap/ghplus
 ```
 
-The [Homebrew tap](https://github.com/justn-hyeok/homebrew-tap) builds a pinned pre-release snapshot and installs both `ghplus` and `ghp`. Homebrew may install or upgrade Go and GitHub CLI. Run `ghplus --help`, then [set up your first checkout](#first-checkout).
+The [Homebrew tap](https://github.com/justn-hyeok/homebrew-tap) builds the tagged release from source and installs both `ghplus` and `ghp`. Homebrew may install or upgrade Go and GitHub CLI. Run `ghplus --help`, then [set up your first checkout](#first-checkout).
 
 If you previously installed from source, check `type -a ghplus ghp`. To run the Homebrew copy directly, use `"$(brew --prefix)/bin/ghplus" --help`.
 
 To upgrade, run `brew update` followed by `brew upgrade justn-hyeok/tap/ghplus`.
+
+### Download a binary
+
+Download the archive for your OS and CPU from [Releases](https://github.com/justn-hyeok/ghplus/releases/latest) along with `SHA256SUMS`. Choose `darwin` for macOS, `linux` for Linux, `arm64` for Apple Silicon or 64-bit ARM, and `amd64` for Intel or AMD x86-64.
+
+For example, on Apple Silicon, verify the archive before extracting it.
+
+    grep '  ghplus_0.1.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+    tar -xzf ghplus_0.1.0_darwin_arm64.tar.gz
+    mkdir -p ~/.local/bin
+    install -m 755 ghplus_0.1.0_darwin_arm64/ghplus ~/.local/bin/ghplus
+
+The macOS binaries are not notarized. If your Mac blocks the download, use Homebrew or build from source. You still need Git and an authenticated GitHub CLI account.
 
 ### Build from source
 
@@ -121,7 +134,7 @@ Run `ghplus unbind` in each checkout where you want to clear the selection. Remo
 
 For Homebrew, run `brew uninstall ghplus`. This removes both commands and leaves your profiles intact.
 
-For a source installation, remove the optional shortcut only if it points to `ghplus`.
+For a manual installation, remove the optional shortcut only if it points to `ghplus`.
 
     [ "$(readlink ~/.local/bin/ghp)" != ghplus ] || rm ~/.local/bin/ghp
     rm ~/.local/bin/ghplus
