@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"slices"
 	"strings"
 )
 
@@ -22,7 +23,13 @@ const Help = `ghplus — use a GitHub.com account per repository
   ci [RUN_ID]    Branch runs or failed logs
   mine | inbox   My PRs or notifications
 
-Add --json to a shortcut for machine-readable output.
+  context [--local]     Checkout, account, PR and CI as JSON
+  schema [COMMAND]      Inspect machine-readable command definitions
+  agent install [agents|codex|claude]  Install the ghplus skill
+  mcp                   Start the read-only stdio server
+
+Use --json with shortcuts, profile list, whoami or doctor.
+Use pr NUMBER --compact or ci RUN_ID --summary / --failed-only for less output.
 Other commands go to gh. Use -- to bypass shortcuts.`
 
 func localGH(args []string) bool {
@@ -79,13 +86,22 @@ const (
 	diagnoseAll
 	branchRuns
 	runJobs
+	inspect
+	describe
+	installSkill
+	serve
+	listProfiles
 )
 
 type command struct {
-	action action
-	name   string
-	args   []string
-	json   bool
+	action     action
+	name       string
+	args       []string
+	json       bool
+	local      bool
+	summary    bool
+	failedOnly bool
+	compact    bool
 }
 
 func parseCommand(args []string) (command, error) {
@@ -108,6 +124,30 @@ func parseCommand(args []string) (command, error) {
 		return shortcut(c)
 	}
 	switch args[0] {
+	case "schema":
+		c.action, c.json, c.args = describe, true, args[1:]
+		if args[len(args)-1] == "--json" {
+			c.args = args[1 : len(args)-1]
+		}
+	case "agent":
+		if c.name != "" || len(args) < 2 || args[1] != "install" || len(args) > 3 || len(args) == 3 && !slices.Contains([]string{"agents", "codex", "claude"}, args[2]) {
+			return c, errors.New("usage: ghplus agent install [agents|codex|claude]")
+		}
+		c.action, c.args = installSkill, args[2:]
+	case "mcp":
+		if len(args) != 1 {
+			return c, errors.New("usage: ghplus mcp")
+		}
+		c.action = serve
+	case "context":
+		c.action, c.json = inspect, true
+		for _, flag := range args[1:] {
+			if flag == "--local" {
+				c.local = true
+			} else if flag != "--json" {
+				return c, errors.New("usage: ghplus context [--local] [--json]")
+			}
+		}
 	case "--":
 		c.args = args[1:]
 	case "profile", "init", "use", "unbind":
@@ -118,6 +158,9 @@ func parseCommand(args []string) (command, error) {
 		switch args[0] {
 		case "profile":
 			c.action = manage
+			if slices.Equal(c.args, []string{"list", "--json"}) {
+				c.action, c.json = listProfiles, true
+			}
 		case "unbind":
 			if len(args) != 1 {
 				return c, errors.New("usage: ghplus unbind")
@@ -130,6 +173,10 @@ func parseCommand(args []string) (command, error) {
 			c.action = attach
 		}
 	case "doctor":
+		if i := slices.Index(args, "--json"); i >= 0 {
+			c.json = true
+			args = slices.Delete(slices.Clone(args), i, i+1)
+		}
 		c.action = diagnose
 		if len(args) == 2 && args[1] == "--all" && c.name == "" {
 			c.action = diagnoseAll
@@ -137,7 +184,8 @@ func parseCommand(args []string) (command, error) {
 			return c, errors.New("usage: ghplus doctor [--all]")
 		}
 	case "whoami":
-		if len(args) != 1 {
+		c.json = len(args) == 2 && args[1] == "--json"
+		if len(args) != 1 && !c.json {
 			return c, errors.New("usage: ghplus whoami")
 		}
 		c.action = who
@@ -154,7 +202,7 @@ func parseCommand(args []string) (command, error) {
 
 func isShortcut(args []string) bool {
 	switch args[0] {
-	case "profile", "init", "use", "unbind", "whoami", "doctor", "ci", "mine", "inbox":
+	case "context", "agent", "mcp", "schema", "profile", "init", "use", "unbind", "whoami", "doctor", "ci", "mine", "inbox":
 		return true
 	case "pr":
 		return len(args) > 1 && validID(args[1])

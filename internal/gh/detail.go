@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"os"
 )
 
 const jobFields = `
@@ -20,7 +19,6 @@ func WriteRunDetail(out io.Writer, id, token string) error {
 	fetch := func(args ...string) ([]byte, error) {
 		c := Command(args...)
 		c.Env = append(c.Env, "GH_TOKEN="+token)
-		c.Stderr = os.Stderr
 		return c.Output()
 	}
 	var pages []byte

@@ -21,7 +21,7 @@ func verifiedAccount(login string) (githubUser, string, error) {
 		return githubUser{}, "", err
 	}
 	if !strings.EqualFold(actual.Login, login) {
-		return githubUser{}, "", errors.New("GitHub login mismatch")
+		return githubUser{}, "", errMismatch
 	}
 	return actual, token, nil
 }

@@ -10,6 +10,9 @@ import (
 	"strings"
 )
 
+var ErrNotFound = errors.New("unknown profile")
+var ErrMismatch = errors.New("login changed")
+
 func ValidName(s string) bool  { return len(s) <= 64 && validName(s, "_.-") }
 func ValidLogin(s string) bool { return len(s) <= 100 && validName(s, "_-") }
 
@@ -82,7 +85,7 @@ func lookupLogin(dir, name string, legacy bool) (string, error) {
 			}
 		}
 	}
-	return "", fmt.Errorf("unknown profile %q; run ghplus profile list", name)
+	return "", fmt.Errorf("%w %q; run ghplus profile list", ErrNotFound, name)
 }
 
 func readLogin(path string, mode os.FileMode, legacy bool) (string, error) {

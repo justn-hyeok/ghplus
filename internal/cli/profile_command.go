@@ -48,7 +48,7 @@ func profileCommand(args []string) error {
 			return err
 		}
 		if login != "" && !strings.EqualFold(login, user.Login) {
-			return errors.New("GitHub login mismatch")
+			return errMismatch
 		}
 		if err := profile.Add(args[1], user.Login); err != nil {
 			return err

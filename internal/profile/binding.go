@@ -71,7 +71,7 @@ func ResolveBinding(branch *string) (string, string, error) {
 		return "", "", err
 	}
 	if pinned != "" && !strings.EqualFold(pinned, login) {
-		return "", "", fmt.Errorf("login changed for %q; confirm with ghplus use %s", name, name)
+		return "", "", fmt.Errorf("%w for %q; confirm with ghplus use %s", ErrMismatch, name, name)
 	}
 	return name, login, nil
 }

@@ -9,11 +9,15 @@ import (
 	"ghplus/internal/profile"
 )
 
+var errAuth = errors.New("no saved github.com login available for this account; check gh auth status")
+var errMismatch = errors.New("GitHub login mismatch")
+var errVerify = errors.New("cannot verify GitHub login; check authentication and network")
+
 func account(login string) (string, error) {
 	b, err := gh.Command("auth", "token", "--hostname", "github.com", "--user", login).Output()
 	token := strings.TrimSpace(string(b))
 	if err != nil || token == "" {
-		return "", errors.New("no saved github.com login available for this account; check gh auth status")
+		return "", errAuth
 	}
 	return token, nil
 }
@@ -32,7 +36,7 @@ func identity(token string) (githubUser, error) {
 	}
 	b, err := c.Output()
 	if err != nil || json.Unmarshal(b, &user) != nil || !profile.ValidLogin(user.Login) {
-		return githubUser{}, errors.New("cannot verify GitHub login; check authentication and network")
+		return githubUser{}, ghFailure(err, errVerify)
 	}
 	return user, nil
 }

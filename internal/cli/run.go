@@ -1,10 +1,13 @@
 package cli
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 
+	"ghplus/internal/agent"
 	"ghplus/internal/gh"
 	"ghplus/internal/profile"
 )
@@ -14,7 +17,33 @@ func Run(args []string) error {
 	if err != nil {
 		return err
 	}
+	if c.json {
+		result, err := query(c)
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(result)
+	}
 	switch c.action {
+	case installSkill:
+		target := "agents"
+		if len(c.args) > 0 {
+			target = c.args[0]
+		}
+		path, err := agent.Install(target)
+		if err == nil {
+			fmt.Println("Installed", path)
+		}
+		return err
+	case serve:
+		return agent.Serve(os.Stdin, os.Stdout, func(args []string) (any, error) {
+			cmd, err := parseCommand(args)
+			if err == nil {
+				cmd.name = c.name
+				return query(cmd)
+			}
+			return nil, err
+		}, problem)
 	case showHelp:
 		fmt.Println(Help)
 		return nil
@@ -37,21 +66,9 @@ func Run(args []string) error {
 	case diagnoseAll:
 		return doctorAll()
 	}
-	var branch, login string
-	if c.name == "" {
-		var lookup *string
-		if c.action == branchRuns {
-			lookup = &branch
-		}
-		c.name, login, err = profile.ResolveBinding(lookup)
-	} else {
-		login, err = profile.Login(c.name)
-	}
+	login, branch, err := c.resolve()
 	if err != nil {
 		return err
-	}
-	if c.name == "" {
-		return errors.New("no profile selected; run ghplus init NAME or pass --profile NAME")
 	}
 	switch c.action {
 	case who:
@@ -69,8 +86,32 @@ func Run(args []string) error {
 	if err != nil {
 		return err
 	}
-	if c.action == runJobs {
-		return gh.WriteRunDetail(os.Stdout, c.args[1], token)
-	}
 	return gh.Exec(c.args, token)
+}
+
+func (c *command) resolve() (login, branch string, err error) {
+	if c.name != "" {
+		login, err = profile.Login(c.name)
+	} else {
+		var lookup *string
+		if c.action == branchRuns {
+			lookup = &branch
+		}
+		c.name, login, err = profile.ResolveBinding(lookup)
+		if err == nil && c.name == "" {
+			err = errUnbound
+		}
+	}
+	return
+}
+
+var errUnbound = errors.New("no profile selected; run ghplus init NAME or pass --profile NAME")
+
+func ErrorText(args []string, err error) string {
+	c, parseErr := parseCommand(args)
+	if c.json || parseErr != nil && slices.Contains(args, "--json") {
+		data, _ := json.Marshal(problem(err))
+		return string(data)
+	}
+	return "ghplus: " + err.Error()
 }

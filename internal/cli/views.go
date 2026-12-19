@@ -16,6 +16,31 @@ func validID(s string) bool {
 
 func shortcut(c command) (command, error) {
 	a := c.args
+	if len(a) >= 2 && validID(a[1]) && (a[0] == "ci" || a[0] == "pr") {
+		for _, flag := range a[2:] {
+			switch {
+			case flag == "--json":
+			case a[0] == "pr" && flag == "--compact":
+				c.compact = true
+			case a[0] == "ci" && flag == "--failed-only":
+				c.failedOnly = true
+			case a[0] == "ci" && flag == "--summary":
+				c.summary = true
+			default:
+				if a[0] == "pr" {
+					return c, nil
+				}
+				return c, errors.New("usage: ghplus ci RUN_ID [--json] [--failed-only | --summary]")
+			}
+		}
+		if c.compact || c.summary || c.failedOnly {
+			if c.failedOnly && c.summary {
+				return c, errors.New("choose --summary or --failed-only")
+			}
+			a = []string{a[0], a[1], "--json"}
+			c.args = a
+		}
+	}
 	json := len(a) > 0 && a[len(a)-1] == "--json"
 	if json {
 		a = a[:len(a)-1]
@@ -26,6 +51,7 @@ func shortcut(c command) (command, error) {
 		}
 		return command
 	}
+	c.json = json
 	if len(a) == 0 {
 		c.args = fields([]string{"pr", "status"}, "number,title,url,reviewDecision,statusCheckRollup")
 		return c, nil
@@ -34,6 +60,9 @@ func shortcut(c command) (command, error) {
 	switch {
 	case a[0] == "pr" && hasID:
 		cmd := []string{"pr", "view", a[1], "--json", "number,title,url,state,additions,deletions,changedFiles,mergeable,mergeStateStatus,reviewDecision,latestReviews,statusCheckRollup"}
+		if c.compact {
+			cmd[4] = "number,title,url,state,reviewDecision,mergeable,mergeStateStatus"
+		}
 		if !json {
 			cmd = append(cmd, "--jq", `"#\(.number) \(.title) [\(.state)]", .url,
 "\(.changedFiles) files  +\(.additions) -\(.deletions)",
@@ -60,6 +89,8 @@ func shortcut(c command) (command, error) {
 			cmd = append(cmd, "--jq", `.[] | [.repository.full_name,.reason,.subject.title] | @tsv`)
 		}
 		c.args = cmd
+	default:
+		c.json = false
 	}
 	return c, nil
 }
