@@ -1,0 +1,6 @@
+/ghplus
+/ghp
+/.ghplus
+/coverage.out
+*.local.md
+*.local.txt

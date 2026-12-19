@@ -2,26 +2,33 @@
 
 Run GitHub CLI with a different GitHub.com login per checkout. Each command runs with its own account, so two terminals can use different profiles at the same time.
 
-## Start
+**Pre-release · actively developed.** Commands and local profile formats may change. [Contributions](CONTRIBUTING.md) are welcome.
+
+## Install
 
 Requires macOS or Linux, Git, Go 1.23+ and a recent gh with support for gh auth token --user. Install from the source directory with:
 
+    git clone https://github.com/justn-hyeok/ghplus.git
+    cd ghplus
     mkdir -p ~/.local/bin
     go build -o ~/.local/bin/ghplus .
 
 For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
 
-Put ~/.local/bin on PATH. Sign in with gh first. Register the current login or name a login already saved by gh.
+## First checkout
+
+Put `~/.local/bin` on your PATH. Run `gh auth login` if you have not yet signed in to GitHub.com. Register the current login or name a login already saved by gh.
 
     ghplus profile add personal
-    ghplus profile add work your-work-login
+    ghplus profile add work your-work-login  # optional, requires a second saved login
     ghplus profile list
 
 Inside a Git checkout:
 
     ghplus init personal
     ghplus whoami
-    ghplus use work
+    ghplus doctor
+    ghplus use work  # only if you registered work
     ghplus --profile personal mine
 
 The override lasts for one command. Use it outside a checkout too. Version, help, completion, alias list, config list and config get work without a binding or login. Other GitHub operations require a binding or an explicit profile.
@@ -64,4 +71,17 @@ Existing alias-only records still work with their original login files if the hi
 
 Authentication storage stays with gh. The selected login supplies GH_TOKEN to the child process, replacing ambient credentials. Only run trusted gh extensions and aliases. Git author identity, SSH keys and Git transport credentials are separate. Run ghplus doctor before publishing to verify that the configured account is still authenticated. A valid login does not guarantee write access.
 
-Run go test ./... and go vet ./... to verify changes.
+## Uninstall
+
+Run `ghplus unbind` in each checkout where you want to clear the selection. Remove aliases with `ghplus profile remove NAME` if desired. Neither step logs you out of gh.
+
+For the installation above, remove the optional shortcut only if it points to ghplus.
+
+    [ "$(readlink ~/.local/bin/ghp)" != ghplus ] || rm ~/.local/bin/ghp
+    rm ~/.local/bin/ghplus
+
+## Contribute
+
+Start with the [development guide](CONTRIBUTING.md) or [open an issue](https://github.com/justn-hyeok/ghplus/issues/new/choose). Use [private reporting](SECURITY.md) for security concerns.
+
+[MIT license](LICENSE)
