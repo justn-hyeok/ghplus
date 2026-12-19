@@ -4,9 +4,20 @@ Run GitHub CLI with a different GitHub.com login per checkout. Each command runs
 
 **Pre-release · actively developed.** Commands and local profile formats may change. [Contributions](CONTRIBUTING.md) are welcome.
 
+## Set up with an AI agent
+
+Replace the three placeholders and paste this into your coding agent. The [agent guide](AGENTS.md) covers installation, existing profiles and account verification.
+
+```text
+Read https://raw.githubusercontent.com/justn-hyeok/ghplus/main/AGENTS.md
+and set up ghplus for <checkout-path> using profile <alias> and GitHub.com
+login <username>. Ask before replacing a different binding. Verify the
+result with ghplus whoami and ghplus doctor.
+```
+
 ## Install
 
-Requires macOS or Linux, Git, Go 1.23+ and a recent gh with support for gh auth token --user. Install from the source directory with:
+Requires macOS or Linux, Git, Go 1.23+ and a recent `gh` that supports `gh auth token --user`. To build from source, run the following commands.
 
     git clone https://github.com/justn-hyeok/ghplus.git
     cd ghplus
@@ -17,23 +28,30 @@ For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name 
 
 ## First checkout
 
-Put `~/.local/bin` on your PATH. Run `gh auth login` if you have not yet signed in to GitHub.com. Register the current login or name a login already saved by gh.
+Put `~/.local/bin` on your `PATH`. Run `gh auth login` if you have not yet signed in to GitHub.com. Register the current login or name a login already saved by `gh`.
 
     ghplus profile add personal
     ghplus profile add work your-work-login  # optional, requires a second saved login
     ghplus profile list
 
-Inside a Git checkout:
+Switch to the checkout you want to configure, then run the following commands.
 
     ghplus init personal
     ghplus whoami
     ghplus doctor
-    ghplus use work  # only if you registered work
-    ghplus --profile personal mine
 
-The override lasts for one command. Use it outside a checkout too. Version, help, completion, alias list, config list and config get work without a binding or login. Other GitHub operations require a binding or an explicit profile.
+For example, `ghplus doctor` shows the selected login and whether the Git author matches it.
+
+```text
+personal → github.com/alice
+gh: /usr/local/bin/gh · authenticated · API reachable
+Git author: matches the selected GitHub profile email
+Git push and SSH use separate credentials. Their identity was not checked.
+```
 
 ## Manage profiles and checkouts
+
+If you registered `work`, run `ghplus --profile work mine` to list that account’s PRs once, even outside a checkout. Run `ghplus use work` inside a checkout to keep using that profile.
 
     ghplus profile rename work office
     ghplus profile remove office
@@ -41,23 +59,35 @@ The override lasts for one command. Use it outside a checkout too. Version, help
 
 Rename and remove operate on local aliases. Rename updates the current checkout if it uses that alias. Remove clears its current binding and leaves GitHub CLI signed in. Other checkouts keep their local records. Run `ghplus use NAME` in each affected checkout to select the intended account. Reusing an alias with a different login requires confirmation there.
 
-Use `ghplus unbind` to clear just this checkout. Use `ghplus --profile NAME` for a one-time override.
+Local commands such as `ghplus --help`, `ghplus version`, `ghplus completion`, `ghplus alias list`, `ghplus config list` and `ghplus config get` work without a binding or login.
 
 ## Shortcuts
 
 | Command | Result |
 | --- | --- |
-| ghplus | PR status for this repository |
-| ghplus pr 42 | Change size, reviews, checks and merge state |
-| ghplus ci | Recent workflow runs on this branch |
-| ghplus ci 123456 | Failed step logs. With --json, run and job details |
-| ghplus mine | Open PRs authored by the selected account |
-| ghplus inbox | First page of unread notifications |
-| ghplus whoami | Show the locally configured profile and login, even offline |
-| ghplus doctor | Verify login and compare the effective Git author with the selected GitHub account |
-| ghplus doctor --all | Check each registered login, returning a failure if any check fails |
+| `ghplus` | PR status for this repository |
+| `ghplus pr 42` | Change size, reviews, checks and merge state |
+| `ghplus ci` | Recent workflow runs on this branch |
+| `ghplus ci 123456` | Failed step logs. With `--json`, run and job details |
+| `ghplus mine` | Open PRs authored by the selected account |
+| `ghplus inbox` | First page of unread notifications |
+| `ghplus whoami` | Show the locally configured profile and login, even offline |
+| `ghplus doctor` | Verify login and compare the effective Git author with the selected GitHub account |
+| `ghplus doctor --all` | Check each registered login, returning a failure if any check fails |
 
-Append --json to a dashboard or query shortcut. Other commands pass through, e.g. ghplus pr list. Use ghplus -- pr status to bypass shortcuts. Run gh auth directly to manage sign-ins.
+For example, `ghplus pr 42` summarizes the change, reviews and checks in one view.
+
+```text
+#42 Support linked worktrees [OPEN]
+https://github.com/example/project/pull/42
+3 files  +48 -12
+Merge: MERGEABLE / CLEAN
+Review: APPROVED
+  bob: APPROVED
+  test: SUCCESS
+```
+
+Append `--json` to a dashboard or query shortcut. Other commands such as `ghplus pr list` pass through to `gh`. Use `ghplus -- pr status` to bypass shortcuts. Run `gh auth` directly to manage sign-ins.
 
 ## Scope
 
@@ -67,15 +97,15 @@ An optional `.ghplus` at the repository root can suggest a profile name. A clone
 
 Existing alias-only records still work with their original login files if the hint is absent or matches. Run `ghplus use NAME` once to pin the login. A changed hint cannot override that choice.
 
-`doctor` checks Git’s effective author email against GitHub noreply addresses, the account profile email and, when necessary and available, verified account emails. It reports a warning or an unknown result without displaying addresses. Git author warnings do not fail authentication. `doctor --all` checks logins only.
+`ghplus doctor` checks Git’s effective author email against GitHub noreply addresses, the account profile email and, when necessary and available, verified account emails. It reports a warning or an unknown result without displaying addresses. Git author warnings do not fail authentication. `ghplus doctor --all` checks logins only.
 
-Authentication storage stays with gh. The selected login supplies GH_TOKEN to the child process, replacing ambient credentials. Only run trusted gh extensions and aliases. Git author identity, SSH keys and Git transport credentials are separate. Run ghplus doctor before publishing to verify that the configured account is still authenticated. A valid login does not guarantee write access.
+Authentication storage stays with `gh`. The selected login supplies `GH_TOKEN` to the child process, replacing ambient credentials. Only run trusted `gh` extensions and aliases. Git author identity, SSH keys and Git transport credentials are separate. Run `ghplus doctor` before publishing to verify that the configured account is still authenticated. A valid login does not guarantee write access.
 
 ## Uninstall
 
-Run `ghplus unbind` in each checkout where you want to clear the selection. Remove aliases with `ghplus profile remove NAME` if desired. Neither step logs you out of gh.
+Run `ghplus unbind` in each checkout where you want to clear the selection. Remove aliases with `ghplus profile remove NAME` if desired. Neither step logs you out of `gh`.
 
-For the installation above, remove the optional shortcut only if it points to ghplus.
+For the installation above, remove the optional shortcut only if it points to `ghplus`.
 
     [ "$(readlink ~/.local/bin/ghp)" != ghplus ] || rm ~/.local/bin/ghp
     rm ~/.local/bin/ghplus
