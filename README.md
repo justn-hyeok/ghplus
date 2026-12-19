@@ -78,6 +78,18 @@ Git author: matches the selected GitHub profile email
 Git push and SSH use separate credentials. Their identity was not checked.
 ```
 
+### Import saved logins (source builds after v0.2.0)
+
+To use each GitHub.com login as its own profile name, preview the changes first. This requires a version of `gh` that supports `gh auth status --json hosts`.
+
+    ghp profile import --dry-run
+    ghp profile import
+    ghp doctor --all
+
+Import leaves the active GitHub CLI account and checkout bindings alone. Use `ghp use NAME` to select a profile. Existing aliases are preserved. If a disk write fails, earlier additions remain and you can rerun the command.
+
+Add `--json` to either import command for an array of results. Check each `status` even on success. New profiles show `would-import` in previews and `imported` after creation. The command skips registered logins (`existing`), occupied names (`conflict`), and logins too long for an alias (`needs-alias`). Use `ghp profile add NAME LOGIN` to choose a different name. For `unavailable`, check `gh auth status`.
+
 ## Manage profiles and checkouts
 
 If you registered `work`, run `ghplus --profile work mine` to list that account’s PRs once, even outside a checkout. Run `ghplus use work` inside a checkout to keep using that profile.

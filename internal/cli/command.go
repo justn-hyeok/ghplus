@@ -9,6 +9,7 @@ import (
 const Help = `ghplus — use a GitHub.com account per repository
 
   ghplus profile add NAME [LOGIN]   Register an existing gh login (default: active)
+  ghplus profile import [--dry-run] [--json]  Register saved GitHub.com logins
   ghplus profile rename OLD NEW     Rename a saved profile
   ghplus profile remove NAME        Remove a local alias without logging out
   ghplus profile list               Show aliases and logins
@@ -79,6 +80,7 @@ const (
 	showHelp
 	offline
 	manage
+	importLogins
 	attach
 	detach
 	who
@@ -158,7 +160,17 @@ func parseCommand(args []string) (command, error) {
 		switch args[0] {
 		case "profile":
 			c.action = manage
-			if slices.Equal(c.args, []string{"list", "--json"}) {
+			if len(c.args) > 0 && c.args[0] == "import" {
+				c.action = importLogins
+				c.args = c.args[1:]
+				if i := slices.Index(c.args, "--json"); i >= 0 {
+					c.json = true
+					c.args = slices.Delete(slices.Clone(c.args), i, i+1)
+				}
+				if len(c.args) > 0 && !slices.Equal(c.args, []string{"--dry-run"}) {
+					return c, errors.New("usage: ghplus profile import [--dry-run] [--json]")
+				}
+			} else if slices.Equal(c.args, []string{"list", "--json"}) {
 				c.action, c.json = listProfiles, true
 			}
 		case "unbind":

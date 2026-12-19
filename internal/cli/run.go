@@ -17,6 +17,9 @@ func Run(args []string) error {
 	if err != nil {
 		return err
 	}
+	if c.action == importLogins {
+		return importProfiles(len(c.args) > 0, c.json)
+	}
 	if c.json {
 		result, err := query(c)
 		if err != nil {

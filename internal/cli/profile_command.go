@@ -56,7 +56,7 @@ func profileCommand(args []string) error {
 		fmt.Printf("%s → %s\n", args[1], user.Login)
 		return nil
 	}
-	return errors.New("usage: ghplus profile add NAME [LOGIN] | profile list | profile rename OLD NEW | profile remove NAME")
+	return errors.New("usage: ghplus profile add NAME [LOGIN] | profile import [--dry-run] [--json] | profile list | profile rename OLD NEW | profile remove NAME")
 }
 
 func changeProfile(old, next string) error {

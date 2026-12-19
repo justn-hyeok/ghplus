@@ -9,6 +9,8 @@ Run commands in the target checkout. Prefer `ghplus` if `ghp` is an unrelated al
 2. If the profile is missing, inspect `ghp profile list --json`. Ask which login to use when ambiguous. Use `ghp --profile NAME whoami --json` for a one-time choice. Persist with `ghp use NAME` only if requested. Never switch the global GitHub CLI account or read credentials.
 3. Run `ghp doctor --json` before publishing. Git author warnings are separate from authentication. Git push and SSH identities are not verified. Get authorization for writes.
 
+For bulk setup, check `ghp schema profile import` for support and preview with `ghp profile import --dry-run --json`. Only run `ghp profile import --json` when the user wants all eligible logins registered. Inspect each status before choosing a profile.
+
 ## Choose a small response
 
 - Review a PR with `ghp pr 42 --json --compact`. Omit `--compact` for review and check details.

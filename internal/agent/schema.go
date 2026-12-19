@@ -33,6 +33,7 @@ var commands = []Spec{
 	{"agent install", "Install a local agent skill", []Argument{{"target", "string", false}}, nil, false, false, false},
 	{"mcp", "Serve read-only tools over stdio", nil, nil, true, false, false},
 	{"profile add", "Register a saved login", []Argument{{"name", "string", true}, {"login", "string", false}}, nil, false, true, false},
+	{"profile import", "Register saved GitHub.com logins as profiles", nil, []string{"--dry-run", "--json"}, false, true, true},
 	{"profile rename", "Rename a local profile", []Argument{{"old", "string", true}, {"new", "string", true}}, nil, false, false, false},
 	{"profile remove", "Remove a local profile", []Argument{{"name", "string", true}}, nil, false, false, false},
 	{"use", "Bind the checkout (alias: init)", []Argument{{"name", "string", true}}, nil, false, false, false},
