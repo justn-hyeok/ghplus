@@ -22,6 +22,7 @@ Use the total from `go tool cover` for the combined result. CI checks that every
 ## Find the right code
 
 - `main.go` runs the CLI and reports errors. Its subprocess tests live in `main_test.go`.
+- [internal/agent](internal/agent) owns the skill, schema and read-only MCP transport. Keep MCP calls limited to validated queries.
 - [internal/cli](internal/cli) parses commands, expands shortcuts and coordinates account checks. Keep literal forwarding with `--` working.
 - [internal/profile](internal/profile) stores aliases and worktree bindings. A cloned repository must never select a login on its own.
 - [internal/git](internal/git) selects Git and discovers the checkout and branch.

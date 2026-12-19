@@ -26,6 +26,8 @@ Use the confirmed values for `checkout`, `alias` and `login` below. Run each ste
 
 ## Working in a configured checkout
 
+For ghplus 0.2.x, start with `ghplus context --local`. Check the confirmed login and checkout before calling `ghplus context --json`. Discover options with `ghplus schema`. For the reusable [agent skill](internal/agent/SKILL.md), run `ghplus agent install` when the user requests it. The [MCP server](README.md#read-only-mcp-server) offers read-only queries.
+
 Use `ghplus` for GitHub operations and `gh auth` for sign-in management. For structured output, try `ghplus pr 42 --json` or `ghplus ci --json`. If account selection fails, stop instead of retrying with the default `gh` account.
 
 Setup does not authorize publishing, pushing, changing Git identity or editing SSH settings. Git transport and commit authorship are separate from GitHub CLI authentication.

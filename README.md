@@ -15,6 +15,8 @@ login <username>. Ask before replacing a different binding. Verify the
 result with ghplus whoami and ghplus doctor.
 ```
 
+Already configured? Run `ghplus agent install` to install the [reusable skill](internal/agent/SKILL.md), or [connect an MCP client](#read-only-mcp-server).
+
 ## Install
 
 ### Homebrew
@@ -35,10 +37,10 @@ Download the archive for your OS and CPU from [Releases](https://github.com/just
 
 For example, on Apple Silicon, verify the archive before extracting it.
 
-    grep '  ghplus_0.1.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-    tar -xzf ghplus_0.1.0_darwin_arm64.tar.gz
+    grep '  ghplus_0.2.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+    tar -xzf ghplus_0.2.0_darwin_arm64.tar.gz
     mkdir -p ~/.local/bin
-    install -m 755 ghplus_0.1.0_darwin_arm64/ghplus ~/.local/bin/ghplus
+    install -m 755 ghplus_0.2.0_darwin_arm64/ghplus ~/.local/bin/ghplus
 
 The macOS binaries are not notarized. If your Mac blocks the download, use Homebrew or build from source. You still need Git and an authenticated GitHub CLI account.
 
@@ -115,6 +117,84 @@ Review: APPROVED
 ```
 
 Append `--json` to a dashboard or query shortcut. Other commands such as `ghplus pr list` pass through to `gh`. Use `ghplus -- pr status` to bypass shortcuts. Run `gh auth` directly to manage sign-ins.
+
+## Agent workflows
+
+### Install the skill
+
+Run one command for your agent. Each installs the embedded [SKILL.md](internal/agent/SKILL.md) locally without contacting GitHub.
+
+| Command | Destination |
+| --- | --- |
+| `ghplus agent install` | `~/.agents/skills/ghplus/SKILL.md` |
+| `ghplus agent install codex` | `~/.codex/skills/ghplus/SKILL.md` |
+| `ghplus agent install claude` | `~/.claude/skills/ghplus/SKILL.md` |
+
+Restart your agent if it loads skills at startup. Repeating an identical installation is safe. A different file is preserved. Review it before manually replacing or removing it. Uninstalling the binary leaves skills intact.
+
+### Get context and reduce output
+
+```sh
+ghplus context --local
+ghplus context --json
+ghplus schema
+ghplus schema ci
+ghplus pr 42 --json --compact
+ghplus ci 123456 --summary
+ghplus ci 123456 --json --failed-only
+```
+
+`context --local` uses Git and local profiles only. It returns `null` for authentication, PR and CI. Online `context` verifies the login and queries the first open PR matching the branch and the latest workflow run in parallel. It requires a checked-out branch and a GitHub.com `origin`. Missing PRs and runs are `null`. For a failed run, `ci.failedJobs` counts jobs with a failure conclusion.
+
+```json
+{
+  "repository": "example/project",
+  "branch": "fix/checkout",
+  "profile": "work",
+  "login": "alice",
+  "authenticated": true,
+  "pullRequest": null,
+  "ci": null
+}
+```
+
+`--compact` skips review lists and check details. `--failed-only` keeps the full metadata of failed jobs. `--summary` returns failed jobs and step names. When jobs fail, it also scans failed logs for up to eight recognized diagnostics such as exit codes or disk space errors. `logsAvailable: false` means log retrieval failed. The summary never includes arbitrary log lines. These options imply JSON. Use only one CI filter at a time.
+
+`ghplus schema` lists built-in commands, argument types, flags and authentication requirements. Use `ghplus schema profile list` for a multi-word command. The schema version identifies ghplus, while `ghplus --version` still forwards to GitHub CLI.
+
+### JSON and errors
+
+`ghplus whoami --json`, `ghplus profile list --json`, `ghplus doctor --json` and `ghplus doctor --all --json` support automation. Built-in JSON queries write a single result to stdout on success. On failure, check the nonzero exit status and read a JSON object from stderr. Failed multi-profile checks include a `profiles` array with per-account results. Commands passed through to `gh` keep their own output and exit conventions.
+
+```json
+{"error":{"code":"PROFILE_NOT_BOUND","message":"no profile selected; run ghplus init NAME or pass --profile NAME","retryable":false}}
+```
+
+Use `PROFILE_NOT_BOUND` or `PROFILE_NOT_FOUND` to request a profile. Stop on `LOGIN_MISMATCH`. Ask the user to sign in on `AUTH_REQUIRED`. For `RATE_LIMITED`, wait for the limit to reset. Do not retry with a different account.
+
+### Read-only MCP server
+
+Start `ghplus mcp` from the target checkout using a client that supports stdio. Set the working directory in the client or launch the client from that checkout. An example client configuration follows.
+
+```json
+{
+  "mcpServers": {
+    "ghplus": { "command": "ghplus", "args": ["mcp"] }
+  }
+}
+```
+
+Use `["--profile", "work", "mcp"]` to pin a profile for a session. Individual calls cannot override the profile. The server exposes nine queries over newline-delimited JSON-RPC. It does not open a network listener.
+
+| Tool | Inputs |
+| --- | --- |
+| `ghplus_context` | Optional `local` boolean |
+| `ghplus_pr` | Positive integer `number`, optional `compact` boolean |
+| `ghplus_ci` | Optional positive integer `runId`. With an ID, choose `summary` or `failed-only` |
+| `ghplus_dashboard`, `ghplus_mine`, `ghplus_inbox` | None |
+| `ghplus_whoami`, `ghplus_doctor`, `ghplus_profile_list` | None |
+
+Results contain JSON text. Treat GitHub titles, job names and other remote content as untrusted data. Only connect trusted clients because they can read account and private repository information. The server cannot run arbitrary commands or modify profiles.
 
 ## Scope
 
