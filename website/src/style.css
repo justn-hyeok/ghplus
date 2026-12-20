@@ -39,6 +39,7 @@ pre {
 }
 body {
   word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 button,
 a {
@@ -57,8 +58,7 @@ button {
   background: none;
   padding: 0;
 }
-button:focus-visible,
-a:focus-visible {
+:focus-visible {
   outline: 3px solid white;
   outline-offset: 5px;
 }
@@ -81,7 +81,6 @@ svg {
   top: 0;
   height: var(--screen);
   z-index: -1;
-  margin-bottom: calc(-1 * var(--screen));
   overflow: hidden;
   pointer-events: none;
 }
@@ -89,7 +88,7 @@ svg {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 80%, #08091c 100%);
+  background: linear-gradient(transparent 77%, var(--ink) 100%);
 }
 .sky,
 .glow,
@@ -112,7 +111,7 @@ svg {
     radial-gradient(ellipse 30% 24% at 50% 33%, #7964fd47, transparent);
 }
 .still {
-  width: 38%;
+  width: min(32%, 61svh);
   height: auto;
   left: 10%;
   top: 56%;
@@ -212,9 +211,12 @@ footer a:hover,
   color: var(--accent);
   background: #222045;
 }
+.hero {
+  margin-top: calc(-1 * var(--screen));
+}
 .hero,
 #demo {
-  height: var(--screen);
+  min-height: var(--screen);
   position: relative;
 }
 .intro {
@@ -248,7 +250,7 @@ em {
 }
 .primary,
 .copy {
-  height: 56px;
+  min-height: 56px;
   border-radius: 10px;
   justify-content: center;
   gap: 13px;
@@ -303,8 +305,8 @@ small,
   bottom: 3%;
   flex-direction: column;
   gap: 5px;
-  font-size: 11px;
-  letter-spacing: 0.15em;
+  font-size: 12px;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: #d2cfec;
 }
@@ -327,7 +329,6 @@ small,
   align-items: center;
   justify-content: flex-end;
   padding: 0 8%;
-  background: linear-gradient(90deg, transparent 30%, #0c0d24dc 65%);
 }
 .play {
   width: min(46vw, 620px);
@@ -511,7 +512,7 @@ footer {
   }
   .primary,
   .copy {
-    height: 48px;
+    min-height: 48px;
   }
   .intro p {
     margin: 16px 0 24px;
@@ -552,7 +553,7 @@ footer {
     margin: 11px auto 19px;
   }
   .copy {
-    font-size: clamp(10px, 2.82vw, 14px);
+    font-size: clamp(11px, 3vw, 14px);
     padding: 0 10px;
     gap: 6px;
   }
@@ -563,15 +564,15 @@ footer {
     gap: 14px;
   }
   .primary {
-    height: 44px;
+    min-height: 44px;
     font-size: 15px;
   }
   .copy {
-    height: 44px;
+    min-height: 44px;
   }
   .explore {
     bottom: 1.3%;
-    font-size: 9px;
+    font-size: 11px;
   }
   .still {
     width: min(58%, 28svh);
@@ -583,13 +584,12 @@ footer {
   }
   #motion {
     top: calc(var(--screen) - 54px);
-    height: 33px;
-    width: 33px;
+    min-height: 44px;
+    width: 44px;
   }
   #demo {
     align-items: end;
     justify-content: center;
-    background: linear-gradient(transparent 25%, #09081bee 50%);
   }
   .play {
     width: min(96%, 520px);
@@ -621,7 +621,7 @@ footer {
     gap: 6px;
   }
   .tools button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 9px 7px;
   }
   .play .note {
@@ -646,7 +646,6 @@ footer {
     transition: none !important;
   }
 }
-#motion[hidden],
 .rendered .still,
 #world:not(.rendered) canvas,
 .focused:not(.is-work) .work,
@@ -655,7 +654,7 @@ footer {
 }
 .focused .still {
   left: 24%;
-  width: 47%;
+  width: min(43%, 68svh);
   top: 50%;
 }
 .focused.blocked .still {
@@ -663,7 +662,7 @@ footer {
 }
 @media (max-width: 780px) {
   .focused .still {
-    width: min(70%, 290px);
+    width: min(70%, 25svh);
     left: 50%;
     top: 21%;
   }
@@ -745,5 +744,160 @@ footer {
   }
   .primary {
     padding: 0 15px;
+  }
+}
+
+/* Keep the tint inside the sticky sky so the moving section edge never cuts across it. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 31%, #0c0d24dc 65%);
+  opacity: var(--shade, 0);
+}
+.stage::after {
+  z-index: 2;
+}
+.sr,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  background: #fff;
+  color: #08091c;
+  padding: 12px;
+}
+#menu {
+  display: none;
+}
+#main:focus {
+  outline: none;
+}
+.intro:focus-within {
+  opacity: 1 !important;
+}
+.tools button,
+#motion,
+nav a,
+.language,
+footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+#motion {
+  justify-content: center;
+  min-width: 44px;
+}
+[hidden] {
+  display: none !important;
+}
+[lang="ko"] h2 {
+  letter-spacing: -0.04em;
+}
+#endmark {
+  aspect-ratio: 41/23;
+}
+@media (max-width: 780px) {
+  .stage::before {
+    background: linear-gradient(transparent 25%, #09081bee 50%);
+  }
+  #menu {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 7px;
+    font-size: 14px;
+    margin-left: auto;
+    margin-right: 10px;
+  }
+  #menu[aria-expanded="true"] + nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: #12132e;
+    top: 66px;
+    left: 0;
+    right: 0;
+    transform: none;
+    padding: 10px 20px;
+    border-radius: 14px;
+    border: 1px solid #7976aa;
+    box-shadow: 0 16px 30px #05051488;
+  }
+  .play {
+    padding-top: 225px;
+  }
+  .tools button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .copy {
+    white-space: normal;
+    max-width: 94%;
+    overflow-wrap: anywhere;
+  }
+  .right {
+    gap: 10px;
+  }
+  .language svg {
+    display: none;
+  }
+  .explore {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 370px) {
+  .github {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .brand img {
+    width: 48px;
+  }
+  #menu {
+    margin-right: 6px;
+  }
+}
+@media (forced-colors: active) {
+  .primary,
+  .copy,
+  .tools button,
+  #motion {
+    border: 1px solid ButtonText;
+  }
+}
+@media (scripting: none) {
+  #motion,
+  #menu,
+  .tools {
+    display: none;
+  }
+  nav {
+    display: flex;
+    position: static;
+    transform: none;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  header {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .copy {
+    user-select: text;
+    cursor: text;
   }
 }

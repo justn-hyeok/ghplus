@@ -29,7 +29,7 @@ export function mount(
   );
   scene.add(shield);
   const hover = { x: 0, y: 0 };
-  const pose = { shift: 0 };
+  const pose = { shift: Number(state.work) };
   const mark = document.getElementById("mark")!;
   const { mesh, arrange, cells } = makeMark();
   finale(cells, state);
@@ -52,7 +52,7 @@ export function mount(
   const render = () => {
     const mobile = w <= 780;
     const u = progress(),
-      p = u * u * (3 - 2 * u);
+      p = state.paused ? Number(u > 0.5) : u * u * (3 - 2 * u);
     const mix = (a: number, b: number) => a + (b - a) * p;
     let px = 0,
       py = 0,

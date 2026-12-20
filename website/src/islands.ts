@@ -31,14 +31,14 @@ export function buildIsland(city: boolean) {
       const top = dist < 7.3 ? 0 : Math.floor(random() * 3) * 0.32;
       const depth = Math.floor(3.5 + random() * 3 + (9 - dist) * 0.64);
       const coat = 1 + Math.floor(random() * 3);
-      block(i, top - 0.58, j, 1.01, 0.58, 1.01, choose(grass));
+      block(i, top - 0.58, j, 1, 0.58, 1, choose(grass));
       block(
         i,
         top - coat,
         j,
-        1.005,
+        1,
         coat - 0.58,
-        1.005,
+        1,
         city
           ? choose(["#5b4497", "#483386", "#8460cc"])
           : choose(["#40773c", "#406041", "#59843a"]),
@@ -49,6 +49,7 @@ export function buildIsland(city: boolean) {
         if (random() < 0.4) block(i, -depth - 1.8, j, 0.4, 0.4, 0.4, accent);
       }
       if (!city && dist > 5 && random() < 0.46) {
+        if (j >= 3 && (Math.abs(i + 1.5) < 1.5 || (i > 0 && i <= 4 && j <= 6))) continue;
         block(i, top, j, 0.12, 0.5, 0.13, dark);
         block(
           i,
@@ -61,8 +62,8 @@ export function buildIsland(city: boolean) {
         );
       }
     }
-  for (let i = 0; i < 28; i++) {
-    const x = (random() < 0.5 ? -1 : 1) * (7 + random() * 5),
+  for (let i = 0; i < 12; i++) {
+    const x = (random() < 0.5 ? -1 : 1) * (7 + random() * 3),
       y = -random() * 10 - 2,
       z = random() * 4 - 1,
       s = random() * 0.55 + 0.13;
@@ -95,7 +96,7 @@ export function buildIsland(city: boolean) {
       for (const z of [-2.2, 2.6]) block(x, 0, z, 0.35, 4, 0.36, "#754034");
     for (let i = 0; i < 6; i++) {
       block(-1, 3.6 + i * 0.59, 0.2, 7 - i * 1.16, 0.63, 5.7, "#ac5030");
-      block(-1, 3.59 + i * 0.59, 2.72, 6 - i * 1.16, 0.61, 0.22, "#fac48d");
+      block(-1, 3.59 + i * 0.59, 3.02, 6 - i * 1.16, 0.61, 0.22, "#fac48d");
       for (const side of [-1, 1])
         block(
           -1 + side * (3.19 - i * 0.58),
@@ -109,15 +110,15 @@ export function buildIsland(city: boolean) {
     }
     block(-2.7, 4.8, -0.8, 0.91, 2.4, 0.97, "#694554");
     block(-2.7, 7.2, -0.8, 1.2, 0.45, 1.2, "#e1a36d");
-    block(-1, 4.1, 2.9, 1, 1, 0.11, "#71382b");
-    block(-1, 4.24, 2.97, 0.73, 0.7, 0.1, "#ffdf80");
+    block(-1, 4.1, 3.14, 1, 1, 0.11, "#71382b");
+    block(-1, 4.24, 3.21, 0.73, 0.7, 0.1, "#ffdf80");
     block(-1.5, 0, 2.7, 1.33, 2.55, 0.25, "#813e32");
     for (const x of [0.55, -3.02]) {
       block(x, 1.17, 2.7, 1.23, 1.51, 0.16, "#733932");
       block(x, 1.3, 2.8, 0.95, 1.18, 0.08, "#fff083");
       block(x, 1.2, 2.9, 0.13, 1.42, 0.05, "#ad5a36");
     }
-    for (let z = 3; z <= 7; z++) block(-1.5 + Math.sin(z) * 0.4, 0.03, z, 2, 0.13, 0.95, "#edbf75");
+    for (let z = 3; z <= 7; z++) block(-1.5 + Math.sin(z) * 0.4, 0, z, 2, 0.14, 0.9, "#edbf75");
     for (let i = -4; i <= 4; i++) block(i, -0.02, -0.9, 1, 0.14, 1, "#b6623c");
     for (let z = 3; z <= 6; z++) block(4, 0.06, z, 0.23, 1.3, 0.23, "#fff4d0");
     block(4, 0.82, 4.5, 0.3, 0.27, 3.4, "#ffda9d");
@@ -180,10 +181,10 @@ export function buildIsland(city: boolean) {
       if (p !== " ")
         block(
           botX + (x - 5) * 0.34,
-          (11 - y) * 0.34 + 0.16,
+          (11 - y) * 0.34 + (city ? 0.2 : 0),
           botZ,
-          0.345,
-          0.345,
+          0.34,
+          0.34,
           y < 8 ? 1.56 : 1.08,
           colors[p],
         );

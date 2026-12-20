@@ -1,0 +1,142 @@
+---
+const { ko } = Astro.props;
+const t = (en: string, kr: string) => (ko ? kr : en);
+const examples = [
+  {
+    task: t("Use the work account in this repo", "이 저장소에서만 회사 계정 쓰기"),
+    gh: "gh auth switch --user alice-dev",
+    before: t(
+      "Changes the active GitHub.com login for shells sharing this configuration.",
+      "같은 설정을 공유하는 터미널에서 GitHub.com 활성 계정이 바뀝니다.",
+    ),
+    ghp: "ghp use work",
+    after: t(
+      "Bind the saved work profile to this checkout. Other checkouts keep their own selection.",
+      "등록한 work 프로필을 이 체크아웃에 연결합니다. 다른 저장소의 계정은 그대로입니다.",
+    ),
+    result: "Bound to work",
+  },
+  {
+    task: t("Find what blocks a pull request", "PR 머지를 막는 원인 찾기"),
+    gh: "gh pr view 42\ngh pr checks 42",
+    before: t(
+      "Read the PR details and inspect the checks separately.",
+      "PR 상세 내용과 검사 결과를 따로 확인합니다.",
+    ),
+    ghp: "ghp ready 42",
+    after: t(
+      "See blockers and missing evidence together. This command never merges the PR.",
+      "차단 사유와 확인되지 않은 조건을 함께 봅니다. 실제로 PR을 머지하지 않습니다.",
+    ),
+    result: '"status": "blocked",\n"blockers": ["CI_FAILURE"]',
+  },
+  {
+    task: t("Locate a failing CI step", "실패한 CI 단계 찾기"),
+    gh: "gh run view 123456 --log-failed",
+    before: t(
+      "Read the failed steps’ logs for the workflow run.",
+      "워크플로 실행에서 실패한 단계의 로그를 읽습니다.",
+    ),
+    ghp: "ghp ci 123456 --summary",
+    after: t(
+      "Get job names, failed steps and recognized errors in a compact JSON summary.",
+      "실패한 작업과 단계, 감지된 오류를 JSON 요약으로 받습니다.",
+    ),
+    result: '"errors": ["command not found"]',
+  },
+];
+---
+
+<div class="examples">
+  {examples.map((example, i) => (
+    <details name="comparison" open={i === 0}>
+      <summary>{example.task}</summary>
+      <div class="pair">
+        <div>
+          <h3 lang="en">GitHub CLI</h3>
+          <pre><code>{example.gh}</code></pre>
+          <p>{example.before}</p>
+        </div>
+        <div>
+          <h3 lang="en">ghplus</h3>
+          <pre><code>{example.ghp}</code></pre>
+          <p>{example.after}</p>
+          <div class="sample">
+            {i === 0
+              ? t("Example output", "출력 예시")
+              : t("Example JSON excerpt", "JSON 결과 일부")}
+            <pre lang="en"><code>{example.result}</code></pre>
+          </div>
+        </div>
+      </div>
+    </details>
+  ))}
+</div>
+<style>
+  .examples {
+    margin-top: 2.5rem;
+    background: #101129;
+    border: 1px solid #48466a;
+    border-radius: 16px;
+  }
+  details + details {
+    border-top: 1px solid #48466a;
+  }
+  summary {
+    cursor: pointer;
+    font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+    font-weight: 700;
+    padding: 1.25rem clamp(1rem, 3vw, 2.25rem);
+    overflow-wrap: anywhere;
+  }
+  summary::marker {
+    color: var(--green);
+  }
+  summary:hover,
+  details[open] summary {
+    color: var(--green);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    padding: 0 clamp(1rem, 3vw, 2.25rem) 1.5rem;
+  }
+  h3 {
+    font: 500 1rem var(--mono);
+    letter-spacing: normal;
+    color: #e1deff;
+    margin-bottom: 0.7rem;
+  }
+  pre {
+    font-size: clamp(0.85rem, 1.1vw, 1rem);
+    line-height: 1.6;
+    color: #efeaff;
+    background: #08091c;
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .pair > div + div h3,
+  .pair > div + div > pre {
+    color: var(--green);
+  }
+  p {
+    font-size: 1rem;
+    margin: 0.8rem 0 0;
+  }
+  .sample {
+    font-size: 0.9rem;
+    color: #d2cbf6;
+    margin-top: 1rem;
+  }
+  .sample pre {
+    padding: 0.45rem 0 0;
+    background: none;
+  }
+  @media (max-width: 780px) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+</style>

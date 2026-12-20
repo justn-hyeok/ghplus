@@ -1,10 +1,51 @@
 const $ = (id: string) => document.getElementById(id)!;
 const ko = document.documentElement.lang === "ko";
+const language = document.querySelector<HTMLAnchorElement>(".language")!;
+function updateLanguageLink() {
+  const url = new URL(language.href);
+  url.search = location.search;
+  url.searchParams.set("lang", language.hreflang);
+  url.hash = location.hash;
+  language.href = url.href;
+}
+updateLanguageLink();
+addEventListener("hashchange", updateLanguageLink);
+
+const menu = $("menu");
+const nav = $("navigation");
+function toggleMenu(open: boolean) {
+  menu.setAttribute("aria-expanded", String(open));
+}
+menu.onclick = () => toggleMenu(menu.getAttribute("aria-expanded") !== "true");
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    toggleMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener("click", (event) => {
+  if (!menu.contains(event.target as Node)) toggleMenu(false);
+});
+nav.addEventListener("focusout", (event) => {
+  if (!nav.contains(event.relatedTarget as Node) && event.relatedTarget !== menu) toggleMenu(false);
+});
+
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 export const state = { work: false, guard: false, paused: motion.matches };
 const redraw = () => window.dispatchEvent(new Event("scenechange"));
 const world = $("world");
+let started = false;
 function controls() {
+  if (!started && !state.paused) {
+    started = true;
+
+    import("./scene")
+      .then((m) => m.mount(world, state, progress))
+      .catch(() => {
+        $("motion").hidden = true;
+      });
+  }
+
   const label = state.paused
     ? ko
       ? "애니메이션 재생"
@@ -72,10 +113,11 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")
 const intro = document.querySelector<HTMLElement>(".intro")!;
 const mark = $("mark");
 export function progress() {
-  return Math.min(1, Math.max(0, scrollY / $("demo").offsetHeight));
+  return Math.min(1, Math.max(0, scrollY / $("demo").offsetTop));
 }
 function scroll() {
   const p = progress();
+  $("world").parentElement!.style.setProperty("--shade", String(Math.min(1, p * 1.5)));
   mark.style.opacity = String(Math.max(0, 1 - p * 2.6));
   world.classList.toggle("focused", p > 0.5);
   intro.style.opacity = String(Math.max(0, Math.min(1, 1.65 - p * 2.6)));
@@ -83,8 +125,3 @@ function scroll() {
 scroll();
 addEventListener("scroll", scroll, { passive: true });
 addEventListener("resize", scroll);
-import("./scene")
-  .then((m) => m.mount(world, state, progress))
-  .catch(() => {
-    $("motion").hidden = true;
-  });
