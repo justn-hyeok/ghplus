@@ -53,6 +53,21 @@ Contributions are accepted under the [MIT license](LICENSE). Report security iss
 
 Run `bash scripts/package.sh "" "$(mktemp -d)/dist"` with Go, Git, jq, tar and shasum. The script prints the build revision and verifies checksums for macOS and Linux on arm64 and amd64. Pull requests and manual CI runs also build the archives and run the Linux binary. Neither can publish.
 
-For maintainers, update `Version` in `internal/agent/schema.go` and the download examples in both [English](docs/en/guide.md) and [Korean](docs/ko/guide.md) together. Merge to main and check CI before pushing a stable `vX.Y.Z` tag on that commit. **Pushing the tag publishes a release.** Both test jobs and packaging must pass. CI checks the schema version, main history, remote tag target and latest release before creating release notes and attaching the four archives and `SHA256SUMS`. Inspect any existing draft before retrying a failed upload.
+## Prepare a stable release
+
+Start on a clean, up-to-date `main` with tags fetched. Python 3 and Git are enough to preview changes. Use `fix:` or `perf:` for patches, `feat:` for minor changes and `!` or a `BREAKING CHANGE:` footer for major changes. Unclassified changes default to a patch. Explicit `patch`, `minor` and `major` choices override `auto`.
+
+    python3 scripts/release.py auto
+    python3 -B -m unittest discover -s scripts -p 'test_release.py'
+
+Review the generated notes for accuracy and sensitive information. To build the proposed version without publishing, run **Actions → CI → Run workflow** on main and select a bump. The preview writes files only in the runner's checkout.
+
+The maintainer can open the release PR using a locally configured `ghp` profile. Use the same bump as the preview.
+
+    python3 scripts/release.py auto --pr
+
+This creates a new `release/vX.Y.Z` branch with the schema, both download guides and changelog. If PR creation fails after the branch was created, open the PR from that branch. Existing refs are never overwritten.
+
+**Merging the release PR publishes the release.** Check the diff and CI first. The main build verifies both test jobs and packaging before the release workflow checks the merged PR, attests the four archives and checksums, creates the tag and publishes the notes. A manually pushed stable tag on main history also triggers publication. Inspect drafts and tag targets before retrying. Verify an archive with `gh attestation verify FILE --repo justn-hyeok/ghplus`.
 
 The [Homebrew tap](https://github.com/justn-hyeok/homebrew-tap#updating-the-formula) checks for releases twice an hour. Its maintainers can also run the sync manually.

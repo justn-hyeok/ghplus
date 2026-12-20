@@ -19,7 +19,7 @@ for target in darwin_arm64 darwin_amd64 linux_arm64 linux_amd64; do
   bin=$stage/$name/ghplus
   GOOS=${target%_*} GOARCH=${target#*_} go build -trimpath -ldflags='-s -w' -o "$bin" ./cmd/ghplus
   go version -m "$bin" | grep -F "vcs.revision=$revision"
-  cp README.md README.ko.md intend.md LICENSE AGENTS.md CONTRIBUTING.md SECURITY.md "$stage/$name/"
+  cp CHANGELOG.md README.md README.ko.md intend.md LICENSE AGENTS.md CONTRIBUTING.md SECURITY.md "$stage/$name/"
   mkdir -p "$stage/$name"/{docs/{en,ko,assets/{brand,demos}},internal/agent}
   cp internal/agent/SKILL.md "$stage/$name/internal/agent/"
   for lang in en ko; do
