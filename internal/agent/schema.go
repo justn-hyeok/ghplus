@@ -2,7 +2,7 @@ package agent
 
 import "errors"
 
-const Version = "0.2.0"
+const Version = "0.3.0"
 
 type Argument struct {
 	Name     string `json:"name"`

@@ -37,10 +37,10 @@ Download the archive for your OS and CPU from [Releases](https://github.com/just
 
 For example, on Apple Silicon, verify the archive before extracting it.
 
-    grep '  ghplus_0.2.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-    tar -xzf ghplus_0.2.0_darwin_arm64.tar.gz
+    grep '  ghplus_0.3.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+    tar -xzf ghplus_0.3.0_darwin_arm64.tar.gz
     mkdir -p ~/.local/bin
-    install -m 755 ghplus_0.2.0_darwin_arm64/ghplus ~/.local/bin/ghplus
+    install -m 755 ghplus_0.3.0_darwin_arm64/ghplus ~/.local/bin/ghplus
 
 The macOS binaries are not notarized. If your Mac blocks the download, use Homebrew or build from source. You still need Git and an authenticated GitHub CLI account.
 
@@ -78,7 +78,7 @@ Git author: matches the selected GitHub profile email
 Git push and SSH use separate credentials. Their identity was not checked.
 ```
 
-### Import saved logins (source builds after v0.2.0)
+### Import saved logins
 
 To use each GitHub.com login as its own profile name, preview the changes first. This requires a version of `gh` that supports `gh auth status --json hosts`.
 
@@ -132,6 +132,8 @@ Append `--json` to a dashboard or query shortcut. Other commands such as `ghplus
 
 ## Agent workflows
 
+The profile import, switch, repair, status, review, readiness, login guard and CI wait features require ghplus 0.3.0 or later. Check `ghp schema` for the installed version.
+
 ### Install the skill
 
 Run one command for your agent. Each installs the embedded [SKILL.md](internal/agent/SKILL.md) locally without contacting GitHub.
@@ -144,7 +146,7 @@ Run one command for your agent. Each installs the embedded [SKILL.md](internal/a
 
 Restart your agent if it loads skills at startup. Repeating an identical installation is safe. A different file is preserved. Review it before manually replacing or removing it. Uninstalling the binary leaves skills intact.
 
-### Select and check a profile without prompts (source builds after v0.2.0)
+### Select and check a profile without prompts
 
 Use `ghp schema switch` to check support. For one command, use `ghp --profile work status --json`. To persist a requested change, review the target login first.
 
@@ -188,7 +190,7 @@ ghplus ci 123456 --json --failed-only
 
 `ghplus schema` lists built-in commands, argument types, flags and authentication requirements. Use `ghplus schema profile list` for a multi-word command. The schema version identifies ghplus, while `ghplus --version` still forwards to GitHub CLI.
 
-### Review and wait (source builds after v0.2.0)
+### Review and wait
 
     ghp --profile work --expect-login alice pr 42 --review
     ghp ready 42
@@ -236,7 +238,7 @@ Use `["--profile", "work", "mcp"]` to pin a profile for a session. Individual ca
 
 | Tool | Inputs |
 | --- | --- |
-| `ghplus_context`, `ghplus_status` (source builds after v0.2.0) | Optional `local` boolean |
+| `ghplus_context`, `ghplus_status` | Optional `local` boolean |
 | `ghplus_pr` | Positive integer `number`, optional `compact` or `review` boolean |
 | `ghplus_ready` | Positive integer `number` |
 | `ghplus_ci` | Optional positive integer `runId`. With an ID, optionally set `wait` and choose `summary` or `failed-only` |
