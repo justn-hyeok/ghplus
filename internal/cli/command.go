@@ -15,6 +15,9 @@ const Help = `ghplus — use a GitHub.com account per repository
   ghplus profile import [--dry-run] [--json]  Register saved GitHub.com logins
   ghplus profile rename OLD NEW     Rename a saved profile
   ghplus profile remove NAME        Remove a local alias without logging out
+  ghplus profile route OWNER[/REPO] NAME  Set a default for GitHub.com origin
+  ghplus profile routes             List defaults and pinned logins
+  ghplus profile unroute OWNER[/REPO]  Remove a default
   ghplus profile list               Show aliases and logins
   ghplus init NAME | use NAME       Bind this checkout to a profile
   ghplus switch NAME [--dry-run] [--json]  Select a checkout profile

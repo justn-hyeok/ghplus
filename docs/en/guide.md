@@ -91,6 +91,21 @@ Rename and remove operate on local aliases. Rename updates the current checkout 
 
 Local commands such as `ghplus --help`, `ghplus version`, `ghplus completion`, `ghplus alias list`, `ghplus config list` and `ghplus config get` work without a binding or login.
 
+## Defaults by owner and repository
+
+Check for support with `ghp schema profile route` in a source build. Register profiles first. These defaults apply to new clones too. This example selects personal for acme/sandbox and work for other acme repositories.
+
+    ghp profile route acme work
+    ghp profile route acme/sandbox personal
+    ghp profile routes
+    ghp whoami --json
+
+Precedence is `--profile`, then a worktree binding from `ghp use`, then a repository rule, then an owner rule (organization or user). `ghp unbind` clears just the binding. Remove the exception with `ghp profile unroute acme/sandbox` to fall back to acme. Remove the owner rule with `ghp profile unroute acme`.
+
+Rules under `ghplus/routes` in your user configuration pin both the alias and the login. Setting the same target again replaces it. If a selected alias disappears or maps to another login, execution stops. Confirm the account before setting the rule again. No membership lookup or active gh login is used.
+
+Matching uses the single effective GitHub.com HTTPS or SSH fetch URL for `origin`, ignoring owner and repository case. SSH aliases, embedded HTTPS credentials, multiple URLs and unconfirmed `.ghplus` hints cannot activate a rule. Changing origin changes the next lookup. Rules choose an account for the checkout, even when `--repo` or `GH_REPO` targets another repository. Use explicit `--profile` and `--expect-login` when targeting another repo. A match proves neither access nor trust.
+
 ## Shortcuts
 
 | Command | Result |

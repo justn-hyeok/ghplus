@@ -56,6 +56,9 @@ func binding(repo git.Repository) (string, string, error) {
 	if login != "" || (hint != "" && hint != name) {
 		return "", "", errors.New("unconfirmed .ghplus hint, run ghplus use PROFILE")
 	}
+	if name == "" {
+		return routedBinding()
+	}
 	return name, "", nil
 }
 

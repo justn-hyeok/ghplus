@@ -53,6 +53,10 @@ Keep both terminals open. Run `ghp pr list` in either one. Each uses its own log
 > [!TIP]
 > Have several logins? Preview `ghp profile import --dry-run`, then use `ghp profile import` to register them by login name. [Manage profiles](docs/en/guide.md#manage-profiles-and-checkouts)
 
+### Automatic account selection · source builds
+
+Run `ghp profile route acme work` once to use work in new acme clones. Make an exception with `ghp profile route acme/sandbox personal`. Explicit selections take priority. [Inspect or remove rules](docs/en/guide.md#defaults-by-owner-and-repository)
+
 ## Catch the wrong account before posting
 
 Suppose you meant to use `alice` but your terminal is still in the work repo. Add a login check to the command.

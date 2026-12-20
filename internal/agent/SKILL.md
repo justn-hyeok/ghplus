@@ -13,6 +13,8 @@ When supported, use `ghp status --json` for context and `gitAuthorStatus` in one
 
 For a requested persistent switch, preview `ghp switch NAME --dry-run --json`. Check the target login before running `ghp switch NAME --json`. For a stale alias, preview `ghp doctor --fix --dry-run --json`. Only apply `ghp doctor --fix --json` for an authorized repair to the same pinned login. Stop on ambiguous or missing pins. Confirm the result with `ghp whoami --json`.
 
+For a requested origin default, check `ghp schema profile route` and inspect `ghp profile routes`. Set `ghp profile route OWNER[/REPO] NAME` only for an authorized target and known login. An explicit checkout binding wins. Unbinding can expose a default. Recheck `ghp whoami --json` before acting.
+
 For bulk setup, check `ghp schema profile import` for support and preview with `ghp profile import --dry-run --json`. Only run `ghp profile import --json` when the user wants all eligible logins registered. Inspect each status before choosing a profile.
 
 ## Choose a small response

@@ -82,7 +82,7 @@ func Run(args []string) error {
 		if err := profile.Unbind(); err != nil {
 			return err
 		}
-		fmt.Println("Checkout unbound")
+		fmt.Println("Checkout unbound; matching origin defaults still apply")
 		return nil
 	case diagnoseAll:
 		return doctorAll()

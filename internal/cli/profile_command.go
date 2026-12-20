@@ -10,6 +10,19 @@ import (
 )
 
 func profileCommand(args []string) error {
+	if len(args) == 3 && args[0] == "route" && profile.ValidName(args[2]) {
+		return profile.SetRoute(args[1], args[2])
+	}
+	if len(args) == 2 && args[0] == "unroute" {
+		return profile.SetRoute(args[1], "")
+	}
+	if len(args) == 1 && args[0] == "routes" {
+		list, err := profile.Routes()
+		if err == nil {
+			fmt.Print(list)
+		}
+		return err
+	}
 	if len(args) == 3 && args[0] == "rename" {
 		if !profile.ValidName(args[2]) {
 			return errors.New("invalid new profile name")
@@ -50,7 +63,7 @@ func profileCommand(args []string) error {
 		fmt.Printf("%s → %s\n", args[1], user.Login)
 		return nil
 	}
-	return errors.New("usage: ghplus profile add NAME [LOGIN] | profile import [--dry-run] [--json] | profile list | profile rename OLD NEW | profile remove NAME")
+	return errors.New("usage: ghplus profile route OWNER[/REPO] NAME | unroute OWNER[/REPO] | routes | add NAME [LOGIN] | import [--dry-run] [--json] | list | rename OLD NEW | remove NAME")
 }
 
 func changeProfile(old, next string) error {

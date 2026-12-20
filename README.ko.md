@@ -53,6 +53,10 @@ ghp doctor
 > [!TIP]
 > 계정이 여러 개라면 `ghp profile import --dry-run`으로 목록을 확인한 뒤 `ghp profile import`로 한꺼번에 등록하세요. 로그인 이름이 별칭이 됩니다. [프로필 관리](docs/ko/guide.md#프로필과-저장소-관리)
 
+### 조직별 자동 선택 · 소스 빌드
+
+`ghp profile route acme work`를 한 번 실행하면 acme의 새 저장소도 work를 씁니다. `ghp profile route acme/sandbox personal`로 예외를 두세요. 직접 지정한 계정이 우선입니다. [규칙 확인과 해제](docs/ko/guide.md#조직과-저장소별-기본-계정)
+
 ## 잘못된 계정으로 글을 올리기 전에
 
 개인 계정 `alice`로 작업하려는데 터미널이 아직 업무 저장소에 열려 있다면 어떻게 될까요? 명령 앞에 사용할 로그인 이름을 지정해 보세요.

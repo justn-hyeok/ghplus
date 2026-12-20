@@ -91,6 +91,21 @@ GitHub.com 로그인 이름을 그대로 프로필 이름으로 쓰려면 변경
 
 `ghplus --help`, `ghplus version`, `ghplus completion`, `ghplus alias list`, `ghplus config list`, `ghplus config get`은 로그인이나 연결 없이 실행할 수 있습니다.
 
+## 조직과 저장소별 기본 계정
+
+소스 빌드에서 `ghp schema profile route`로 지원 여부를 확인하세요. 등록한 프로필을 규칙에 연결하면 새로 복제한 저장소에도 적용됩니다. 아래 예시에서 acme/sandbox는 personal을, 나머지 acme 저장소는 work를 씁니다.
+
+    ghp profile route acme work
+    ghp profile route acme/sandbox personal
+    ghp profile routes
+    ghp whoami --json
+
+우선순위는 `--profile` → `ghp use`로 연결한 워크트리 → 저장소 → 소유자(조직 또는 개인)입니다. `ghp unbind`는 워크트리 연결만 지웁니다. `ghp profile unroute acme/sandbox`는 예외를 지워 acme 규칙으로 돌아갑니다. 조직 규칙은 `ghp profile unroute acme`로 해제하세요.
+
+규칙은 사용자 설정의 `ghplus/routes`에 별칭과 당시 로그인 이름을 함께 기록합니다. 같은 대상을 다시 지정하면 교체됩니다. 프로필이 없어지거나 다른 로그인으로 바뀌면 중단합니다. 로그인 확인 후 규칙을 다시 지정하세요. 설정하지 않은 조직의 소속이나 현재 gh 계정으로 추측하지 않습니다.
+
+Git이 해석한 단일 `origin`의 github.com HTTPS 또는 SSH URL만 씁니다. SSH 별칭, 인증 정보가 포함된 HTTPS URL, 여러 URL, 미확인 `.ghplus` 힌트는 자동 선택하지 않습니다. 소유자와 저장소 이름은 대소문자를 구분하지 않습니다. `origin`이 바뀌면 다음 실행부터 다시 판단합니다. 명령의 `--repo`나 `GH_REPO`는 선택 기준이 아닙니다. 다른 저장소를 대상으로 할 때는 `--profile`과 `--expect-login`을 지정하세요. 규칙은 접근 권한이나 원격 저장소의 신뢰성을 확인하지 않습니다.
+
 ## 단축 명령
 
 | 명령 | 결과 |
