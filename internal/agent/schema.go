@@ -28,8 +28,9 @@ var commands = []Spec{
 	{"whoami", "Selected profile and login", nil, []string{"--json"}, true, false, true},
 	{"doctor", "Check account and Git author, or all registered logins", nil, []string{"--json", "--all"}, true, true, true},
 	{"profile list", "Registered profile aliases and logins", nil, []string{"--json"}, true, false, true},
-	{"pr", "Inspect a pull request", []Argument{{"number", "integer", true}}, []string{"--json", "--compact"}, true, true, true},
-	{"ci", "List branch runs or inspect a run by ID", []Argument{{"runId", "integer", false}}, []string{"--json", "--failed-only", "--summary"}, true, true, true},
+	{"ready", "Assess a PR without merging. Check status, blockers and unknown.", []Argument{{"number", "integer", true}}, []string{"--json"}, true, true, true},
+	{"pr", "Inspect a pull request", []Argument{{"number", "integer", true}}, []string{"--json", "--compact", "--review"}, true, true, true},
+	{"ci", "List branch runs or inspect a run by ID", []Argument{{"runId", "integer", false}}, []string{"--json", "--failed-only", "--summary", "--wait"}, true, true, true},
 	{"mine", "Open pull requests by the selected login", nil, []string{"--json"}, true, true, true},
 	{"inbox", "Unread notifications (first page)", nil, []string{"--json"}, true, true, true},
 	{"schema", "Describe all commands or one command", []Argument{{"command", "string", false}}, nil, true, false, true},
@@ -45,7 +46,7 @@ var commands = []Spec{
 
 func Schema(name string) (any, error) {
 	if name == "" {
-		return map[string]any{"version": Version, "commands": commands, "profileOverride": "--profile NAME"}, nil
+		return map[string]any{"version": Version, "commands": commands, "profileOverride": "--profile NAME", "loginGuard": "--expect-login LOGIN"}, nil
 	}
 	for _, s := range commands {
 		if s.Command == name {

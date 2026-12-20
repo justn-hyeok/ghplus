@@ -105,6 +105,8 @@ func TestAgentQueries(t *testing.T) {
  "api user") echo '{"login":"alice"}';exit 0 ;;
  esac
  case "$MODE:$1:$2" in
+ watchfail:run:watch) exit 1 ;;
+ pending:run:view) echo '{"databaseId":42,"status":"queued"}';exit 0 ;;
  brokenid:run:list) echo '[{"conclusion":"failure"}]';exit 0 ;;
  counts*:run:list) echo '[{"conclusion":"failure","databaseId":123}]';exit 0 ;;
  counts:run:view) echo 2;exit 0 ;;
@@ -121,7 +123,7 @@ func TestAgentQueries(t *testing.T) {
  "pr list") echo '[{"number":42}]' ;;
  "run list") echo '[]' ;;
  "pr view") echo '{"title":"demo"}' ;;
- "run view") if test "$4" = "--log-failed";then echo 'private-data Expected 42, got 1';else echo '{"databaseId":42,"conclusion":"failure"}';fi ;;
+ "run view") if test "$4" = "--log-failed";then echo 'private-data Expected 42, got 1';else echo '{"databaseId":42,"status":"completed","conclusion":"failure"}';fi ;;
  "api "*/jobs*) echo '[{"name":"build","conclusion":"failure","steps":[{"name":"test","conclusion":"failure"},{"name":"checkout","conclusion":"success"}]},{"name":"private-data","conclusion":"success"}]' ;;
  *) echo '[]' ;;
  esac`)
@@ -135,6 +137,14 @@ func TestAgentQueries(t *testing.T) {
 	check("ci --json", "[]", false)
 	check("ci 42 --failed-only", "checkout", false)
 	check("ci 42 --summary", "Expected 42, got 1", false)
+	check("ci 42 --wait --summary", "Expected 42, got 1", false)
+	check("--expect-login ALICE --profile home pr 42 --compact", "demo", false)
+	check("--profile home --expect-login bob whoami --json", "LOGIN_MISMATCH", true)
+	check("ready 42", "INVALID_RESPONSE", true)
+	t.Setenv("MODE", "watchfail")
+	check("ci 42 --wait", "GITHUB_ERROR", true)
+	t.Setenv("MODE", "pending")
+	check("ci 42 --wait", "INVALID_RESPONSE", true)
 	t.Setenv("MODE", "counts")
 	check("context", `"failedJobs":2`, false)
 	for mode, code := range map[string]string{"brokenid": "INVALID_RESPONSE", "countserr": "GITHUB_ERROR", "bad": "INVALID_RESPONSE", "wrong": "INVALID_RESPONSE", "fail": "GITHUB_ERROR", "rate": "RATE_LIMITED", "auth": "AUTH_REQUIRED"} {
@@ -143,9 +153,11 @@ func TestAgentQueries(t *testing.T) {
 	}
 	t.Setenv("MODE", "fail")
 	check("ci 42 --json", "GITHUB_ERROR", true)
+	check("pr 42 --review", "GITHUB_ERROR", true)
 	if err := profile.Add("other", "bob"); err != nil {
 		t.Fatal(err)
 	}
+	check("--profile other --expect-login bob pr 42 --review", "LOGIN_MISMATCH", true)
 	check("--profile other doctor --json", "LOGIN_MISMATCH", true)
 	check("doctor --all --json", "PROFILE_CHECK_FAILED", true)
 	t.Setenv("XDG_CONFIG_HOME", "relative")

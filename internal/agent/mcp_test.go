@@ -12,7 +12,7 @@ import (
 func TestMCP(t *testing.T) {
 	var s server
 	s.query = func(args []string) (any, error) {
-		if args[0] == "ci" {
+		if strings.Join(args, " ") == "ci 7 --summary --json" {
 			return nil, errors.New("offline")
 		}
 		return strings.Join(args, " "), nil
@@ -36,6 +36,9 @@ func TestMCP(t *testing.T) {
 		{`"method":"tools/call","params":{"name":"ghplus_whoami","arguments":{"profile":"other"}}`, "Invalid tool arguments"},
 		{`"method":"tools/call","params":{"name":"ghplus_context","arguments":{"local":true}}`, "context --local --json"},
 		{`"method":"tools/call","params":{"name":"ghplus_status","arguments":{"local":true}}`, "status --local --json"},
+		{`"method":"tools/call","params":{"name":"ghplus_ready","arguments":{"number":42}}`, "ready 42 --json"},
+		{`"method":"tools/call","params":{"name":"ghplus_pr","arguments":{"number":42,"review":true}}`, "pr 42 --review --json"},
+		{`"method":"tools/call","params":{"name":"ghplus_ci","arguments":{"runId":7,"wait":true}}`, "ci 7 --wait --json"},
 		{`"method":"tools/call","params":{"name":"ghplus_pr","arguments":{"number":42,"compact":true}}`, "pr 42 --compact --json"},
 		{`"method":"tools/call","params":{"name":"ghplus_ci","arguments":{"runId":7,"summary":true}}`, `"isError":true`},
 	} {

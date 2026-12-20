@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strings"
 
 	"ghplus/internal/agent"
 	"ghplus/internal/gh"
@@ -99,7 +100,7 @@ func Run(args []string) error {
 			return err
 		}
 	}
-	token, err := account(login)
+	token, err := c.commandToken(login)
 	if err != nil {
 		return err
 	}
@@ -118,6 +119,9 @@ func (c *command) resolve() (login, branch string, err error) {
 		if err == nil && c.name == "" {
 			err = errUnbound
 		}
+	}
+	if err == nil && c.expected != "" && !strings.EqualFold(c.expected, login) {
+		err = errMismatch
 	}
 	return
 }

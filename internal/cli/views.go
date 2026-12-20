@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -20,6 +21,10 @@ func shortcut(c command) (command, error) {
 		for _, flag := range a[2:] {
 			switch {
 			case flag == "--json":
+			case a[0] == "pr" && flag == "--review":
+				c.action = reviewPR
+			case a[0] == "ci" && flag == "--wait":
+				c.wait = true
 			case a[0] == "pr" && flag == "--compact":
 				c.compact = true
 			case a[0] == "ci" && flag == "--failed-only":
@@ -27,13 +32,20 @@ func shortcut(c command) (command, error) {
 			case a[0] == "ci" && flag == "--summary":
 				c.summary = true
 			default:
-				if a[0] == "pr" {
+				if a[0] == "pr" && !slices.Contains(a[2:], "--review") {
 					return c, nil
 				}
-				return c, errors.New("usage: ghplus ci RUN_ID [--json] [--failed-only | --summary]")
+				return c, errors.New("usage: ghplus pr NUMBER --review or ghplus ci RUN_ID [--wait] [--json] [--failed-only | --summary]")
 			}
 		}
-		if c.compact || c.summary || c.failedOnly {
+		if c.action == reviewPR {
+			c.json = true
+			if c.compact {
+				return c, errors.New("choose --review or --compact")
+			}
+			return c, nil
+		}
+		if c.compact || c.summary || c.failedOnly || c.wait {
 			if c.failedOnly && c.summary {
 				return c, errors.New("choose --summary or --failed-only")
 			}

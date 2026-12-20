@@ -22,7 +22,10 @@ const Help = `ghplus — use a GitHub.com account per repository
   ghplus unbind                     Clear this checkout’s local binding
   ghplus whoami                     Show local profile and login (offline)
   ghplus doctor [--all]             Check Git identity or verify all profiles
-  ghplus [--profile NAME] [COMMAND] Override the checkout for one command
+  ghplus [--profile NAME] [--expect-login LOGIN] [COMMAND]
+  ghplus pr NUMBER --review         Files, open threads and merge checks as JSON
+  ghplus ready NUMBER               Conservative PR readiness as JSON
+  ghplus ci RUN_ID --wait           Wait for completion and return JSON
 
   (no command)   PR dashboard
   pr NUMBER      PR overview
@@ -95,6 +98,8 @@ const (
 	diagnoseAll
 	branchRuns
 	runJobs
+	reviewPR
+	readyPR
 	inspect
 	describe
 	installSkill
@@ -105,6 +110,8 @@ const (
 type command struct {
 	action     action
 	name       string
+	expected   string
+	wait       bool
 	args       []string
 	json       bool
 	local      bool
@@ -116,12 +123,31 @@ type command struct {
 
 func parseCommand(args []string) (command, error) {
 	var c command
-	if len(args) > 0 && args[0] == "--profile" {
-		if len(args) < 2 || args[1] == "" {
+	for len(args) > 0 && (args[0] == "--profile" || args[0] == "--expect-login") {
+		if args[0] == "--expect-login" {
+			if len(args) < 2 || c.expected != "" || !profile.ValidLogin(args[1]) {
+				return c, errors.New("expected one GitHub login")
+			}
+			c.expected, args = args[1], args[2:]
+			continue
+		}
+		if len(args) < 2 || args[1] == "" || c.name != "" {
 			return c, errors.New("expected profile name")
 		}
 		c.name, args = args[1], args[2:]
 	}
+	c, err := parseAction(c, args)
+	if err == nil && c.expected != "" {
+		switch c.action {
+		case forward, branchRuns, runJobs, reviewPR, readyPR, who, diagnose, inspect, statusView:
+		default:
+			return c, errors.New("--expect-login requires a single-profile command")
+		}
+	}
+	return c, err
+}
+
+func parseAction(c command, args []string) (command, error) {
 	if info := infoCommand(args); info != nil {
 		c.action, c.args = offline, info
 		if info[0] == "help" && (len(info) == 1 || isShortcut(info[1:])) {
@@ -134,6 +160,12 @@ func parseCommand(args []string) (command, error) {
 		return shortcut(c)
 	}
 	switch args[0] {
+	case "ready":
+		c.json = true
+		if (len(args) != 2 && !(len(args) == 3 && args[2] == "--json")) || !validID(args[1]) {
+			return c, errors.New("usage: ghplus ready NUMBER [--json]")
+		}
+		c.action = readyPR
 	case "schema":
 		c.action, c.json, c.args = describe, true, args[1:]
 		if args[len(args)-1] == "--json" {
@@ -238,7 +270,7 @@ func parseCommand(args []string) (command, error) {
 
 func isShortcut(args []string) bool {
 	switch args[0] {
-	case "switch", "context", "agent", "mcp", "schema", "profile", "init", "use", "unbind", "whoami", "doctor", "ci", "mine", "inbox":
+	case "ready", "switch", "context", "agent", "mcp", "schema", "profile", "init", "use", "unbind", "whoami", "doctor", "ci", "mine", "inbox":
 		return true
 	case "pr":
 		return len(args) > 1 && validID(args[1])

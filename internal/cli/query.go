@@ -144,16 +144,32 @@ func query(c command) (any, error) {
 			return nil, err
 		}
 	}
-	token, err := account(login)
+	token, err := c.commandToken(login)
 	if err != nil {
 		return nil, err
+	}
+	if c.action == reviewPR || c.action == readyPR {
+		return pullRequest(token, c.args[1], c.action == reviewPR)
 	}
 	if c.action != runJobs {
 		return fetch(token, c.args...)
 	}
+	if c.wait {
+		cmd := gh.Command("run", "watch", c.args[1], "--interval", "10", "--compact")
+		cmd.Env = append(cmd.Env, "GH_TOKEN="+token, "GH_PROMPT_DISABLED=1")
+		if err := cmd.Run(); err != nil {
+			return nil, ghFailure(err, errQuery)
+		}
+	}
 	var out bytes.Buffer
 	if err := gh.WriteRunDetail(&out, c.args[1], token); err != nil {
 		return nil, ghFailure(err, errQuery)
+	}
+	if c.wait {
+		var run struct{ Status, Conclusion string }
+		if json.Unmarshal(out.Bytes(), &run) != nil || run.Status != "completed" || run.Conclusion == "" {
+			return nil, errData
+		}
 	}
 	if c.failedOnly || c.summary {
 		return filterRun(out.Bytes(), c.summary, token, c.args[1])

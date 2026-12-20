@@ -188,6 +188,28 @@ ghplus ci 123456 --json --failed-only
 
 `ghplus schema` lists built-in commands, argument types, flags and authentication requirements. Use `ghplus schema profile list` for a multi-word command. The schema version identifies ghplus, while `ghplus --version` still forwards to GitHub CLI.
 
+### Review and wait (source builds after v0.2.0)
+
+    ghp --profile work --expect-login alice pr 42 --review
+    ghp ready 42
+    ghp ci 123456 --wait --summary
+
+Place `--expect-login LOGIN` before a single-profile command. It checks the selected login case-insensitively. Online commands also verify the GitHub.com identity before using the same credential for the requested operation. A mismatch stops execution. Offline queries check only the saved mapping. The guard does not cover Git pushes, SSH or a different GitHub host.
+
+`ready` and `pr --review` return JSON from one GraphQL query. Neither merges a PR. Check `status` and `headRefOid` before acting.
+
+| Status | `ready` | Meaning |
+| --- | --- | --- |
+| `ready` | `true` | Open, non-draft, mergeable, clean, approved, successful head checks and no unresolved threads |
+| `blocked` | `false` | At least one known blocker, listed in `blockers` |
+| `unknown` | `null` | Incomplete evidence, listed in `unknown` |
+
+This is a conservative assessment based on GitHub's merge state, review decision and check rollup. It does not inspect every repository rule or grant permission to merge. An unresolved thread blocks readiness even if GitHub allows merging. Missing checks or review decisions cannot produce `ready: true`. A known blocker takes priority over missing evidence.
+
+`--review` adds file statistics and unresolved thread locations with links to the latest comments. The query takes up to 100 files, 100 review threads and 100 latest opinionated reviews. Check `filesTruncated` and treat counts as lower bounds when `unknown` includes `THREADS` or `REVIEWS`. Choose either `--review` or `--compact`.
+
+`ci RUN_ID --wait` uses `gh run watch` until completion and prints a single JSON result. Check `conclusion` even on exit code zero. Add `--summary` or `--failed-only` for less output. Set a timeout in the caller if needed. GitHub CLI's watcher does not support fine-grained personal access tokens.
+
 ### JSON and errors
 
 `ghplus whoami --json`, `ghplus profile list --json`, `ghplus doctor --json` and `ghplus doctor --all --json` support automation. Built-in JSON queries write a single result to stdout on success. On failure, check the nonzero exit status and read a JSON object from stderr. Failed multi-profile checks include a `profiles` array with per-account results. Commands passed through to `gh` keep their own output and exit conventions.
@@ -215,8 +237,9 @@ Use `["--profile", "work", "mcp"]` to pin a profile for a session. Individual ca
 | Tool | Inputs |
 | --- | --- |
 | `ghplus_context`, `ghplus_status` (source builds after v0.2.0) | Optional `local` boolean |
-| `ghplus_pr` | Positive integer `number`, optional `compact` boolean |
-| `ghplus_ci` | Optional positive integer `runId`. With an ID, choose `summary` or `failed-only` |
+| `ghplus_pr` | Positive integer `number`, optional `compact` or `review` boolean |
+| `ghplus_ready` | Positive integer `number` |
+| `ghplus_ci` | Optional positive integer `runId`. With an ID, optionally set `wait` and choose `summary` or `failed-only` |
 | `ghplus_dashboard`, `ghplus_mine`, `ghplus_inbox` | None |
 | `ghplus_whoami`, `ghplus_doctor`, `ghplus_profile_list` | None |
 

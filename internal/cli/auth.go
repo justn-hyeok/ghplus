@@ -22,6 +22,14 @@ func account(login string) (string, error) {
 	return token, nil
 }
 
+func (c command) commandToken(login string) (string, error) {
+	if c.expected != "" {
+		_, token, err := verifiedAccount(login)
+		return token, err
+	}
+	return account(login)
+}
+
 type githubUser struct {
 	Login string
 	ID    int64
