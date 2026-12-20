@@ -24,10 +24,10 @@ brew install justn-hyeok/tap/ghplus
 
 Apple Silicon에서는 다음과 같이 체크섬을 확인한 뒤 압축을 풉니다.
 
-    grep '  ghplus_0.3.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-    tar -xzf ghplus_0.3.0_darwin_arm64.tar.gz
+    grep '  ghplus_0.3.1_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+    tar -xzf ghplus_0.3.1_darwin_arm64.tar.gz
     mkdir -p ~/.local/bin
-    install -m 755 ghplus_0.3.0_darwin_arm64/ghplus ~/.local/bin/ghplus
+    install -m 755 ghplus_0.3.1_darwin_arm64/ghplus ~/.local/bin/ghplus
 
 macOS 바이너리는 Apple 공증을 받지 않았습니다. 실행이 차단되면 Homebrew를 사용하거나 소스에서 빌드하세요. Git과 로그인된 GitHub CLI도 필요합니다.
 

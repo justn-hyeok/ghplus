@@ -24,10 +24,10 @@ Download the archive for your OS and CPU from [Releases](https://github.com/just
 
 For example, on Apple Silicon, verify the archive before extracting it.
 
-    grep '  ghplus_0.3.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-    tar -xzf ghplus_0.3.0_darwin_arm64.tar.gz
+    grep '  ghplus_0.3.1_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+    tar -xzf ghplus_0.3.1_darwin_arm64.tar.gz
     mkdir -p ~/.local/bin
-    install -m 755 ghplus_0.3.0_darwin_arm64/ghplus ~/.local/bin/ghplus
+    install -m 755 ghplus_0.3.1_darwin_arm64/ghplus ~/.local/bin/ghplus
 
 The macOS binaries are not notarized. If your Mac blocks the download, use Homebrew or build from source. You still need Git and an authenticated GitHub CLI account.
 
