@@ -53,7 +53,7 @@ Keep both terminals open. Run `ghp pr list` in either one. Each uses its own log
 > [!TIP]
 > Have several logins? Preview `ghp profile import --dry-run`, then use `ghp profile import` to register them by login name. [Manage profiles](docs/en/guide.md#manage-profiles-and-checkouts)
 
-### Automatic account selection · source builds
+### Automatic account selection
 
 Run `ghp profile route acme work` once to use work in new acme clones. Make an exception with `ghp profile route acme/sandbox personal`. Explicit selections take priority. [Inspect or remove rules](docs/en/guide.md#defaults-by-owner-and-repository)
 
@@ -109,7 +109,7 @@ Synthetic inputs with 10 PR checks or 10 CI jobs, one failure each. Counts compa
 | `ghp pr 42 --compact` | 261 → 49 | 2 → 2 |
 | `ghp ci 7 --summary` | 457 → 48 | 3 → 4 |
 
-Compact drops individual checks and reviews. CI omits successful jobs and fetches failed logs once more. [Reproduce the benchmark and see all sizes](docs/benchmarks.md).
+Compact drops individual checks and reviews. CI omits successful jobs and fetches failed logs once more. [Reproduce the benchmark and see all sizes](https://github.com/justn-hyeok/ghplus/blob/v0.4.0/docs/benchmarks.md).
 
 ### Review and wait
 

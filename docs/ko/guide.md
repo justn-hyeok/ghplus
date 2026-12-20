@@ -24,10 +24,10 @@ brew install justn-hyeok/tap/ghplus
 
 Apple Silicon에서는 다음과 같이 체크섬을 확인한 뒤 압축을 풉니다.
 
-    grep '  ghplus_0.3.1_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-    tar -xzf ghplus_0.3.1_darwin_arm64.tar.gz
+    grep '  ghplus_0.4.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+    tar -xzf ghplus_0.4.0_darwin_arm64.tar.gz
     mkdir -p ~/.local/bin
-    install -m 755 ghplus_0.3.1_darwin_arm64/ghplus ~/.local/bin/ghplus
+    install -m 755 ghplus_0.4.0_darwin_arm64/ghplus ~/.local/bin/ghplus
 
 `~/.local/bin`을 `PATH`에 추가하세요. `ghp`라는 이름이 비어 있다면 `ln -s ghplus ~/.local/bin/ghp`로 단축 명령을 만들 수 있습니다.
 
@@ -93,7 +93,7 @@ GitHub.com 로그인 이름을 그대로 프로필 이름으로 쓰려면 변경
 
 ## 조직과 저장소별 기본 계정
 
-소스 빌드에서 `ghp schema profile route`로 지원 여부를 확인하세요. 등록한 프로필을 규칙에 연결하면 새로 복제한 저장소에도 적용됩니다. 아래 예시에서 acme/sandbox는 personal을, 나머지 acme 저장소는 work를 씁니다.
+ghplus v0.4.0 이상에서 `ghp schema profile route`로 지원 여부를 확인하세요. 등록한 프로필을 규칙에 연결하면 새로 복제한 저장소에도 적용됩니다. 아래 예시에서 acme/sandbox는 personal을, 나머지 acme 저장소는 work를 씁니다.
 
     ghp profile route acme work
     ghp profile route acme/sandbox personal
