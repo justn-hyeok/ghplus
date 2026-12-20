@@ -1,0 +1,133 @@
+---
+import Head from "../components/Head.astro";
+import { guides, home, languages, repo } from "../guides";
+import "../style.css";
+import mark from "../mark.svg?url";
+export function getStaticPaths() {
+  return languages.flatMap((lang) =>
+    guides(lang).map((guide) => ({
+      params: { guide: (lang === "ko" ? "ko/" : "") + guide.slug },
+      props: { lang, guide },
+    })),
+  );
+}
+const { lang, guide } = Astro.props;
+const ko = lang === "ko";
+const other = ko ? "en" : "ko";
+const path = guide.slug + "/";
+const root = home(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <Head {lang} {path} title={guide.title + " | ghplus"} description={guide.description} />
+  </head>
+  <body>
+    <div class="guide">
+      <header>
+        <a href={root}>
+          <img src={mark} alt="ghplus" width="62" />
+        </a>
+        <a href={root + "#install"}>{ko ? "설치" : "Install"}</a>
+        <a lang={other} hreflang={other} href={home(other) + path + "?lang=" + other}>
+          {ko ? "English" : "한국어"}
+        </a>
+      </header>
+      <main>
+        <h1>{guide.title}</h1>
+        <p>{guide.description}</p>
+        {guide.steps.map(([heading, code, body]) => (
+          <section>
+            <h2>{heading}</h2>
+            <pre lang="en"><code>{code}</code></pre>
+            <p>{body}</p>
+          </section>
+        ))}
+        <p class="sources">
+          <a href={repo + "/blob/main/docs/" + lang + "/guide.md"}>
+            {ko ? "ghplus 사용법" : "ghplus manual"} ↗
+          </a>
+          <a href={"https://cli.github.com/manual/" + guide.reference}>GitHub CLI ↗</a>
+        </p>
+
+        <ul class="guide-links">
+          <li>
+            <a href={root + "#demo"}>← {ko ? "데모" : "Demo"}</a>
+          </li>
+          {guides(lang)
+            .filter((g) => g.slug !== guide.slug)
+            .map(({ label, slug }) => (
+              <li>
+                <a href={root + slug + "/"}>{label} →</a>
+              </li>
+            ))}
+        </ul>
+      </main>
+    </div>
+  </body>
+</html>
+<style>
+  body {
+    background: radial-gradient(ellipse 75% 28rem at 90% 0, #24204e, transparent);
+  }
+  .guide {
+    max-width: 51rem;
+    margin: auto;
+    padding: 0 5% 4rem;
+    box-sizing: content-box;
+  }
+  header {
+    position: static;
+    width: 100%;
+    gap: 1.4rem;
+    transform: none;
+  }
+  header a:first-child {
+    margin-right: auto;
+  }
+  header a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.17;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    margin: 3rem 0 1.5rem;
+  }
+  h1:lang(ko) {
+    letter-spacing: -0.015em;
+  }
+  h2 {
+    font-size: clamp(1.3rem, 3vw, 1.65rem);
+    letter-spacing: -0.02em;
+    margin: 3rem 0 1rem;
+  }
+  p {
+    font-size: clamp(1rem, 1.9vw, 1.16rem);
+    line-height: 1.75;
+  }
+  pre {
+    background: #12132c;
+    border: 1px solid #38385c;
+    color: var(--green);
+    font-size: clamp(0.83rem, 2vw, 1rem);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  .sources {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 1rem;
+    margin-top: 3rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  a:hover {
+    color: var(--green);
+  }
+</style>

@@ -1,0 +1,102 @@
+---
+import { home, repo } from "../guides";
+const { lang, title, description, path = "" } = Astro.props;
+const ko = lang === "ko";
+const t = (en: string, kr: string) => (ko ? kr : en);
+const root = home("en");
+const canonical = new URL(home(lang) + path, Astro.site);
+const image =
+  "https://raw.githubusercontent.com/justn-hyeok/ghplus/main/docs/assets/brand/social.png";
+const schema = {
+  "@context": "https://schema.org",
+  url: canonical.href,
+  description,
+  inLanguage: lang,
+  image,
+  ...(path
+    ? {
+        "@type": "TechArticle",
+        headline: title,
+        mainEntityOfPage: canonical.href,
+        about: {
+          "@type": "SoftwareApplication",
+          name: "ghplus",
+          url: new URL(home(lang), Astro.site).href,
+        },
+        isPartOf: { "@type": "WebSite", name: "ghplus", url: new URL(root, Astro.site).href },
+      }
+    : {
+        "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+        name: "ghplus",
+        alternateName: "ghp",
+        codeRepository: repo,
+        programmingLanguage: "Go",
+        operatingSystem: "macOS, Linux",
+        applicationCategory: "DeveloperApplication",
+        downloadUrl: repo + "/releases/latest",
+        license: repo + "/blob/main/LICENSE",
+        offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      }),
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<script is:inline>
+  // A shared /ko/ link always opens Korean. Only the default URL negotiates.
+  (() => {
+    const url = new URL(location.href);
+    const key = "ghplus.language";
+    const lang = document.documentElement.lang;
+    const choice = url.searchParams.get("lang");
+    let saved;
+    try {
+      if (choice === lang) {
+        localStorage.setItem(key, lang);
+        url.searchParams.delete("lang");
+        history.replaceState(history.state, "", url);
+      }
+      saved = localStorage.getItem(key);
+    } catch {
+      /* An explicit URL still works without storage. */
+    }
+    if (lang !== "en" || choice === "en") return;
+    const preferred = (navigator.languages || [])
+      .map((code) => code.split("-")[0].toLowerCase())
+      .find((code) => code === "ko" || code === "en");
+    if ((saved || preferred || navigator.language.split("-")[0]) === "ko") {
+      url.pathname = url.pathname.replace("/ghplus/", "/ghplus/ko/");
+      location.replace(url);
+    }
+  })();
+</script>
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<link rel="icon" href={root + "icon.svg"} />
+<link rel="alternate" hreflang="en" href={new URL(root + path, Astro.site)} />
+<link rel="alternate" hreflang="ko" href={new URL(root + "ko/" + path, Astro.site)} />
+<link rel="alternate" hreflang="x-default" href={new URL(root + path, Astro.site)} />
+<meta property="og:type" content={path ? "article" : "website"} />
+<meta property="og:site_name" content="ghplus" />
+<meta property="og:locale" content={ko ? "ko_KR" : "en_US"} />
+<meta property="og:locale:alternate" content={ko ? "en_US" : "ko_KR"} />
+<meta
+  property="og:image:alt"
+  content={t(
+    "ghplus — Two GitHub accounts. One terminal.",
+    "ghplus — GitHub 계정은 두 개, 터미널은 하나.",
+  )}
+/>
+<script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="robots" content="max-image-preview:large" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="640" />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />

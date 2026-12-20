@@ -877,3 +877,23 @@ p {
     cursor: text;
   }
 }
+.guide-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  padding: 1rem 0 0;
+  margin: 1rem 0 0;
+  border-top: 1px solid #333050;
+}
+.guide-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--green);
+  font-weight: 600;
+}
+.guide-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

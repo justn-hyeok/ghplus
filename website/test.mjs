@@ -56,3 +56,41 @@ test("Language selection respects links, preference and browser order", () => {
   assert.equal(redirect(["en"], "ko"), root + "ko/?ref=test#demo");
   assert.equal(redirect(["en"], "en", "ko"), undefined);
 });
+
+test("Every guide is linked, localized and readable without JavaScript", () => {
+  const urls = Array.from(
+    readFileSync("dist/sitemap.xml", "utf8").matchAll(/<loc>(.*?)<\/loc>/g),
+    (m) => m[1],
+  );
+  const index = readFileSync("dist/llms.txt", "utf8");
+  const titles = new Set();
+  assert.equal(new Set(urls).size, 8);
+  for (const url of urls) {
+    assert.ok(url.startsWith(root) && index.includes("(" + url + ")"), url);
+    const path = url.slice(root.length);
+    const ko = path.startsWith("ko/");
+    const slug = path.replace(/^ko\//, "");
+    const html = readFileSync("dist/" + path + "index.html", "utf8");
+    const title = html.match(/<title>(.*?)<\/title>/)[1];
+    assert.ok(!titles.has(title), title);
+    titles.add(title);
+    assert.equal(html.match(/<h1\b/g).length, 1);
+    assert.doesNotMatch(html, /noindex/i);
+    assert.ok(html.includes(`rel="canonical" href="${url}"`));
+    assert.ok(html.includes(`property="og:url" content="${url}"`));
+    for (const locale of ["en", "ko", "x-default"]) {
+      const alt = root + (locale === "ko" ? "ko/" : "") + slug;
+      assert.ok(urls.includes(alt) && html.includes(`hreflang="${locale}" href="${alt}"`));
+    }
+    if (!slug) continue;
+    const home = readFileSync(ko ? "dist/ko/index.html" : "dist/index.html", "utf8");
+    assert.ok(home.includes(`href="${new URL(url).pathname}"`), url);
+    const article = JSON.parse(
+      html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
+    );
+    assert.equal(article["@type"], "TechArticle");
+    assert.equal(article.inLanguage, ko ? "ko" : "en");
+    assert.equal(article.url, url);
+    assert.match(html, /<code[^>]*>ghp /);
+  }
+});

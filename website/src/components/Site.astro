@@ -1,12 +1,14 @@
 ---
 import "../style.css";
+import Head from "./Head.astro";
+import { guides, home, repo } from "../guides";
 import CommandGuide from "./CommandGuide.astro";
 import markURL from "../mark.svg?url";
 const { lang } = Astro.props;
 const ko = lang === "ko";
 const t = (a: string, b: string) => (ko ? b : a);
 const root = "/ghplus/";
-const repo = "https://github.com/justn-hyeok/ghplus";
+
 const docs = repo + "/blob/main/docs/" + lang + "/guide.md";
 const title = t(
   "ghplus — GitHub CLI profiles for multiple GitHub accounts",
@@ -14,23 +16,10 @@ const title = t(
 );
 const description = t(
   "Extend GitHub CLI with a profile per repo or worktree, login checks, pull request reviews and CI shortcuts. Try the interactive ghplus demo.",
-  "GitHub CLI에 저장소별 계정 선택과 로그인 확인, PR·CI 단축 명령을 더하세요. 설치 없이 ghplus 데모를 체험할 수 있습니다.",
+  "GitHub CLI에서 회사 계정과 개인 계정을 함께 쓰세요. ghplus는 저장소와 워크트리별로 계정을 고르고, PR 머지 조건과 GitHub Actions 실패 로그를 보여줍니다.",
 );
-const canonical = new URL(root + (ko ? "ko/" : ""), Astro.site);
+
 const install = "brew install justn-hyeok/tap/ghplus";
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "ghplus",
-  alternateName: "ghp",
-  url: canonical.href,
-  description,
-  operatingSystem: "macOS, Linux",
-  applicationCategory: "DeveloperApplication",
-  downloadUrl: repo + "/releases/latest",
-  license: repo + "/blob/main/LICENSE",
-  offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
-};
 const features = [
   [
     "ghp --expect-login alice whoami",
@@ -62,63 +51,7 @@ const features = [
 <!doctype html>
 <html lang={lang}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <script is:inline>
-      // A shared /ko/ link always opens Korean. Only the default URL negotiates.
-      (() => {
-        const url = new URL(location.href);
-        const key = "ghplus.language";
-        const lang = document.documentElement.lang;
-        const choice = url.searchParams.get("lang");
-        let saved;
-        try {
-          if (choice === lang) {
-            localStorage.setItem(key, lang);
-            url.searchParams.delete("lang");
-            history.replaceState(history.state, "", url);
-          }
-          saved = localStorage.getItem(key);
-        } catch {
-          /* An explicit URL still works without storage. */
-        }
-        if (lang !== "en" || choice === "en") return;
-        const preferred = (navigator.languages || [])
-          .map((code) => code.split("-")[0].toLowerCase())
-          .find((code) => code === "ko" || code === "en");
-        if ((saved || preferred || navigator.language.split("-")[0]) === "ko") {
-          url.pathname = "/ghplus/ko/";
-          location.replace(url);
-        }
-      })();
-    </script>
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" href={root + "icon.svg"} />
-    <link rel="alternate" hreflang="en" href={new URL(root, Astro.site)} />
-    <link rel="alternate" hreflang="ko" href={new URL(root + "ko/", Astro.site)} />
-    <link rel="alternate" hreflang="x-default" href={new URL(root, Astro.site)} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ghplus" />
-    <meta property="og:locale" content={ko ? "ko_KR" : "en_US"} />
-    <meta property="og:locale:alternate" content={ko ? "en_US" : "ko_KR"} />
-    <meta
-      property="og:image:alt"
-      content={t(
-        "ghplus — Two GitHub accounts. One terminal.",
-        "ghplus — GitHub 계정은 두 개, 터미널은 하나.",
-      )}
-    />
-    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta
-      property="og:image"
-      content="https://raw.githubusercontent.com/justn-hyeok/ghplus/main/docs/assets/brand/social.png"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
+    <Head {lang} {title} {description} />
   </head>
   <body id="top">
     <a class="skip" href="#main">
@@ -282,6 +215,13 @@ const features = [
           )}
         </p>
         <CommandGuide ko={ko} />
+        <ul class="guide-links">
+          {guides(lang).map(({ label, slug }) => (
+            <li>
+              <a href={home(lang) + slug + "/"}>{label} →</a>
+            </li>
+          ))}
+        </ul>
         <div class="grid">
           {features.map(([cmd, name, info]) => (
             <article>

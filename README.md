@@ -16,6 +16,8 @@
 
 [![After cd ../api, ghp whoami changes from personal (alice) to work (alice-dev).](docs/assets/demos/profiles.gif)](https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4)
 
+[Multiple GitHub accounts](https://justn-hyeok.github.io/ghplus/github-cli-multiple-accounts/) · [PR merge checks](https://justn-hyeok.github.io/ghplus/github-pr-merge-checks/) · [GitHub Actions failed logs](https://justn-hyeok.github.io/ghplus/github-actions-failed-logs/)
+
 ## Install
 
 ```sh

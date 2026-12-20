@@ -16,6 +16,8 @@
 
 [![garden에서 api로 이동하면 ghp whoami 결과가 personal(alice)에서 work(alice-dev)로 바뀝니다.](docs/assets/demos/profiles.gif)](https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4)
 
+[GitHub 계정 여러 개 쓰기](https://justn-hyeok.github.io/ghplus/ko/github-cli-multiple-accounts/) · [PR 머지 조건 확인](https://justn-hyeok.github.io/ghplus/ko/github-pr-merge-checks/) · [GitHub Actions 실패 로그](https://justn-hyeok.github.io/ghplus/ko/github-actions-failed-logs/)
+
 ## 설치
 
 ```sh
