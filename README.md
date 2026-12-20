@@ -1,133 +1,98 @@
-[![gh+ — ghplus routes GitHub CLI commands to personal and work profiles](docs/assets/banner.svg)](docs/assets/ghplus.svg)
+<p align="center">
+  <a href="docs/assets/ghplus.svg"><img src="docs/assets/banner.svg" width="100%" alt="gh+ · ghplus"></a>
+</p>
 
-**English** · [한국어](README.ko.md) · [Install](#install) · [First checkout](#first-checkout) · [Shortcuts](#shortcuts) · [Agent setup](#set-up-with-an-ai-agent) · [MCP](#read-only-mcp-server)
+<h1 align="center">Two GitHub accounts. One terminal.</h1>
 
-# ghplus
+<p align="center"><b>ghplus</b> uses a different GitHub CLI account in each repo. No more <code>gh auth switch</code>.</p>
 
-**Use a different GitHub CLI account in each checkout.** Bind a profile once, then run `ghp` in any terminal. Your active `gh` login stays the same, and credentials stay with GitHub CLI.
+<p align="center">
+  <a href="https://github.com/justn-hyeok/ghplus/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/justn-hyeok/ghplus?color=9065d4"></a>
+  <a href="https://github.com/justn-hyeok/ghplus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/justn-hyeok/ghplus/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/github/license/justn-hyeok/ghplus?color=77a849"></a>
+</p>
 
-![Running ghp whoami in two checkouts shows personal in garden and work in api](docs/assets/profiles.gif)
+<p align="center"><a href="#install">Install</a> · <a href="#first-checkout">Quick start</a> · <a href="#agent-workflows">AI agents</a> · <a href="docs/guide.md">Docs</a> · <a href="README.ko.md">한국어</a></p>
 
-`ghplus` and `ghp` run the same commands. Review pull requests, check CI and get JSON for coding agents. For example, `ghp --expect-login alice pr 42 --review` checks the login before fetching the review.
+![After cd ../api, ghp whoami changes from personal (alice) to work (alice-dev).](docs/assets/profiles.gif)
 
 ## Install
-
-### Homebrew
 
 ```sh
 brew install justn-hyeok/tap/ghplus
 ```
 
-The [Homebrew tap](https://github.com/justn-hyeok/homebrew-tap) builds the tagged release from source and installs both `ghplus` and `ghp`. Homebrew may install or upgrade Go and GitHub CLI. Run `ghplus --help`, then [set up your first checkout](#first-checkout).
+Homebrew installs both `ghplus` and its shortcut `ghp`. Already signed in with `gh`? Skip straight to setup. Otherwise, run `gh auth login` first.
 
-If you previously installed from source, check `type -a ghplus ghp`. To run the Homebrew copy directly, use `"$(brew --prefix)/bin/ghplus" --help`.
-
-To upgrade, run `brew update` followed by `brew upgrade justn-hyeok/tap/ghplus`.
-
-### Download a binary
-
-Download the archive for your OS and CPU from [Releases](https://github.com/justn-hyeok/ghplus/releases/latest) along with `SHA256SUMS`. Choose `darwin` for macOS, `linux` for Linux, `arm64` for Apple Silicon or 64-bit ARM, and `amd64` for Intel or AMD x86-64.
-
-For example, on Apple Silicon, verify the archive before extracting it.
-
-    grep '  ghplus_0.3.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-    tar -xzf ghplus_0.3.0_darwin_arm64.tar.gz
-    mkdir -p ~/.local/bin
-    install -m 755 ghplus_0.3.0_darwin_arm64/ghplus ~/.local/bin/ghplus
-
-The macOS binaries are not notarized. If your Mac blocks the download, use Homebrew or build from source. You still need Git and an authenticated GitHub CLI account.
-
-### Build from source
-
-Requires macOS or Linux, Git, Go 1.23+ and a recent `gh` that supports `gh auth token --user`. To build from source, run the following commands.
-
-    git clone https://github.com/justn-hyeok/ghplus.git
-    cd ghplus
-    mkdir -p ~/.local/bin
-    go build -o ~/.local/bin/ghplus .
-
-Put `~/.local/bin` on your `PATH`. For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
+[macOS and Linux binaries](https://github.com/justn-hyeok/ghplus/releases/latest) · [Verify a download](docs/guide.md#download-a-binary) · [Build from source](#build-from-source)
 
 ## First checkout
 
-Run `gh auth login` if you have not yet signed in to GitHub.com. Register the current login or name a login already saved by `gh`.
+In a Git repo, give your current GitHub.com login a name and bind it to this checkout.
 
-    ghplus profile add personal
-    ghplus profile add work your-work-login  # optional, requires a second saved login
-    ghplus profile list
-
-Switch to the checkout you want to configure, then run the following commands.
-
-    ghplus init personal
-    ghplus whoami
-    ghplus doctor
-
-For example, `ghplus doctor` shows the selected login and whether the Git author matches it.
-
-```text
-personal → github.com/alice
-gh: /usr/local/bin/gh · authenticated · API reachable
-Git author: matches the selected GitHub profile email
-Git push and SSH use separate credentials. Their identity was not checked.
+```sh
+ghp profile add personal
+ghp use personal
+ghp whoami
 ```
 
-### Import saved logins
+Now open your work repo. If your second login is already saved in `gh`, substitute its username for `alice-dev` below.
 
-To use each GitHub.com login as its own profile name, preview the changes first. This requires a version of `gh` that supports `gh auth status --json hosts`.
+```sh
+ghp profile add work alice-dev
+ghp use work
+ghp doctor
+```
 
-    ghp profile import --dry-run
-    ghp profile import
-    ghp doctor --all
+Keep both terminals open. Run `ghp pr list` in either one. Each uses its own login without `gh auth switch`. Linked worktrees can use different accounts too.
 
-Import leaves the active GitHub CLI account and checkout bindings alone. Use `ghp use NAME` to select a profile. Existing aliases are preserved. If a disk write fails, earlier additions remain and you can rerun the command.
+> [!TIP]
+> Have several logins? Preview `ghp profile import --dry-run`, then use `ghp profile import` to register them by login name. [Manage profiles](docs/guide.md#manage-profiles-and-checkouts)
 
-Add `--json` to either import command for an array of results. Check each `status` even on success. New profiles show `would-import` in previews and `imported` after creation. The command skips registered logins (`existing`), occupied names (`conflict`), and logins too long for an alias (`needs-alias`). Use `ghp profile add NAME LOGIN` to choose a different name. For `unavailable`, check `gh auth status`.
+## Catch the wrong account before posting
 
-## Manage profiles and checkouts
+Suppose you meant to use `alice` but your terminal is still in the work repo. Add a login check to the command.
 
-If you registered `work`, run `ghplus --profile work mine` to list that account’s PRs once, even outside a checkout. Run `ghplus use work` inside a checkout to keep using that profile.
+```console
+$ ghp --expect-login alice whoami --json
+{"error":{"code":"LOGIN_MISMATCH","message":"GitHub login mismatch","retryable":false}}
+```
 
-    ghplus profile rename work office
-    ghplus profile remove office
-    ghplus unbind
+Use the same guard on writes, for example `ghp --expect-login alice issue create`. If the login differs, ghplus stops before creating the issue.
 
-Rename and remove operate on local aliases. Rename updates the current checkout if it uses that alias. Remove clears its current binding and leaves GitHub CLI signed in. Other checkouts keep their local records. Run `ghplus use NAME` in each affected checkout to select the intended account. Reusing an alias with a different login requires confirmation there.
-
-Local commands such as `ghplus --help`, `ghplus version`, `ghplus completion`, `ghplus alias list`, `ghplus config list` and `ghplus config get` work without a binding or login.
+GitHub CLI keeps your credentials. ghplus stores aliases and login names locally. Git author identity, SSH and `git push` use separate settings. [How account selection works](docs/guide.md#scope)
 
 ## Shortcuts
 
-| Command | Result |
+| You want to know… | Run |
 | --- | --- |
-| `ghplus` | PR status for this repository |
-| `ghplus pr 42` | Change size, reviews, checks and merge state |
-| `ghp pr 42 --review` | Changed files, unresolved review threads and merge checks |
-| `ghp ready 42` | Readiness, blockers and missing evidence. Never merges |
-| `ghp status --json` | Profile, Git author check, current PR and latest CI |
-| `ghplus ci` | Recent workflow runs on this branch |
-| `ghplus ci 123456` | Failed step logs. With `--json`, run and job details |
-| `ghp ci 123456 --wait --summary` | Wait for a run and summarize failed steps |
-| `ghplus mine` | Open PRs authored by the selected account |
-| `ghplus inbox` | First page of unread notifications |
-| `ghplus whoami` | Show the locally configured profile and login, even offline |
-| `ghplus doctor` | Verify login and compare the effective Git author with the selected GitHub account |
-| `ghplus doctor --all` | Check each registered login, returning a failure if any check fails |
+| Which account will this repo use? | `ghp whoami` |
+| Does my Git author match? | `ghp doctor` |
+| What changed in this PR? | `ghp pr 42 --review` |
+| What's blocking a merge? | `ghp ready 42` |
+| Which CI steps failed? | `ghp ci 123456 --summary` |
+| Where are my open PRs? | `ghp mine` |
 
-For example, `ghplus pr 42` summarizes the change, reviews and checks in one view.
+Other commands pass through to `gh`. Use `ghp -- pr status` for the original command or `ghp --profile work mine` for a one-off profile. [All shortcuts](docs/guide.md#shortcuts)
 
-```text
-#42 Support linked worktrees [OPEN]
-https://github.com/example/project/pull/42
-3 files  +48 -12
-Merge: MERGEABLE / CLEAN
-Review: APPROVED
-  bob: APPROVED
-  test: SUCCESS
+## Agent workflows
+
+### Review and wait
+
+```sh
+ghp status --json                # Account, Git author, PR and CI
+ghp ready 42                     # ready, blocked or unknown
+ghp ci 123456 --wait --summary   # One JSON result when the run ends
 ```
 
-Append `--json` to a dashboard or query shortcut. Other commands such as `ghplus pr list` pass through to `gh`. Use `ghplus -- pr status` to bypass shortcuts. Run `gh auth` directly to manage sign-ins.
+`ready` never merges. A missing check or review decision cannot produce `ready: true`. For CI, read `conclusion` even when the command exits successfully.
 
-## Set up with an AI agent
+See [PR readiness, review limits and CI waiting](docs/guide.md#review-and-wait) for the full output contract.
+
+### Set up with an AI agent
+
+<details>
+<summary>Copy a setup prompt for your coding agent</summary>
 
 Replace the three placeholders and paste this into your coding agent. The [agent guide](AGENTS.md) covers installation, existing profiles and account verification.
 
@@ -138,150 +103,27 @@ login <username>. Ask before replacing a different binding. Verify the
 result with ghplus whoami and ghplus doctor.
 ```
 
-Already configured? Run `ghplus agent install` to install the [reusable skill](internal/agent/SKILL.md), or [connect an MCP client](#read-only-mcp-server).
+</details>
 
-## Agent workflows
-
-The profile import, switch, repair, status, review, readiness, login guard and CI wait features require ghplus 0.3.0 or later. Check `ghp schema` for the installed version.
-
-### Install the skill
-
-Run one command for your agent. Each installs the embedded [SKILL.md](internal/agent/SKILL.md) locally without contacting GitHub.
-
-| Command | Destination |
-| --- | --- |
-| `ghplus agent install` | `~/.agents/skills/ghplus/SKILL.md` |
-| `ghplus agent install codex` | `~/.codex/skills/ghplus/SKILL.md` |
-| `ghplus agent install claude` | `~/.claude/skills/ghplus/SKILL.md` |
-
-Restart your agent if it loads skills at startup. Repeating an identical installation is safe. A different file is preserved. Review it before manually replacing or removing it. Uninstalling the binary leaves skills intact.
-
-### Select and check a profile without prompts
-
-Use `ghp schema switch` to check support. For one command, use `ghp --profile work status --json`. To persist a requested change, review the target login first.
-
-    ghp switch work --dry-run --json
-    ghp switch work --json
-    ghp status --json
-
-`switch` updates only the current checkout. It does not contact GitHub. The result includes `profile`, `login`, `dryRun`, `wouldChange` and `changed`. A previous binding adds `previousProfile` and, when pinned, `previousLogin`. A preview always returns `changed: false`. Repeating the same switch is safe.
-
-`status --json` combines `context` with the Git author check from `doctor --json`. Branch on `gitAuthorStatus` (`match`, `mismatch` or `unknown`). This does not verify push or SSH credentials. Use `status --local` to skip network access and return null for unchecked fields. Plain `ghp status` still runs GitHub CLI's status command.
-
-If a profile was renamed from another checkout, preview `ghp doctor --fix --dry-run --json`. Apply the repair with `ghp doctor --fix --json` only when requested. Both commands use the same result fields as `switch`. Repair preserves a working binding and only reconnects a stale alias when exactly one profile matches the pinned login. It never trusts a shared hint or changes Git author settings. On `PROFILE_NOT_PINNED`, `PROFILE_NOT_FOUND` or `PROFILE_AMBIGUOUS`, inspect `ghp profile list --json` and confirm the intended account.
-
-### Get context and reduce output
-
-```sh
-ghplus context --local
-ghplus context --json
-ghplus schema
-ghplus schema ci
-ghplus pr 42 --json --compact
-ghplus ci 123456 --summary
-ghplus ci 123456 --json --failed-only
-```
-
-`context --local` uses Git and local profiles only. It returns `null` for authentication, PR and CI. Online `context` verifies the login and queries the first open PR matching the branch and the latest workflow run in parallel. It requires a checked-out branch and a GitHub.com `origin`. Missing PRs and runs are `null`. For a failed run, `ci.failedJobs` counts jobs with a failure conclusion.
-
-```json
-{
-  "repository": "example/project",
-  "branch": "fix/checkout",
-  "profile": "work",
-  "login": "alice",
-  "authenticated": true,
-  "pullRequest": null,
-  "ci": null
-}
-```
-
-`--compact` skips review lists and check details. `--failed-only` keeps the full metadata of failed jobs. `--summary` returns failed jobs and step names. When jobs fail, it also scans failed logs for up to eight recognized diagnostics such as exit codes or disk space errors. `logsAvailable: false` means log retrieval failed. The summary never includes arbitrary log lines. These options imply JSON. Use only one CI filter at a time.
-
-`ghplus schema` lists built-in commands, argument types, flags and authentication requirements. Use `ghplus schema profile list` for a multi-word command. The schema version identifies ghplus, while `ghplus --version` still forwards to GitHub CLI.
-
-### Review and wait
-
-    ghp --profile work --expect-login alice pr 42 --review
-    ghp ready 42
-    ghp ci 123456 --wait --summary
-
-Place `--expect-login LOGIN` before a single-profile command. It checks the selected login case-insensitively. Online commands also verify the GitHub.com identity before using the same credential for the requested operation. A mismatch stops execution. Offline queries check only the saved mapping. The guard does not cover Git pushes, SSH or a different GitHub host.
-
-`ready` and `pr --review` return JSON from one GraphQL query. Neither merges a PR. Check `status` and `headRefOid` before acting.
-
-| Status | `ready` | Meaning |
-| --- | --- | --- |
-| `ready` | `true` | Open, non-draft, mergeable, clean, approved, successful head checks and no unresolved threads |
-| `blocked` | `false` | At least one known blocker, listed in `blockers` |
-| `unknown` | `null` | Incomplete evidence, listed in `unknown` |
-
-This is a conservative assessment based on GitHub's merge state, review decision and check rollup. It does not inspect every repository rule or grant permission to merge. An unresolved thread blocks readiness even if GitHub allows merging. Missing checks or review decisions cannot produce `ready: true`. A known blocker takes priority over missing evidence.
-
-`--review` adds file statistics and unresolved thread locations with links to the latest comments. The query takes up to 100 files, 100 review threads and 100 latest opinionated reviews. Check `filesTruncated` and treat counts as lower bounds when `unknown` includes `THREADS` or `REVIEWS`. Choose either `--review` or `--compact`.
-
-`ci RUN_ID --wait` uses `gh run watch` until completion and prints a single JSON result. Check `conclusion` even on exit code zero. Add `--summary` or `--failed-only` for less output. Set a timeout in the caller if needed. GitHub CLI's watcher does not support fine-grained personal access tokens.
-
-### JSON and errors
-
-`ghplus whoami --json`, `ghplus profile list --json`, `ghplus doctor --json` and `ghplus doctor --all --json` support automation. Built-in JSON queries write a single result to stdout on success. On failure, check the nonzero exit status and read a JSON object from stderr. Failed multi-profile checks include a `profiles` array with per-account results. Commands passed through to `gh` keep their own output and exit conventions.
-
-```json
-{"error":{"code":"PROFILE_NOT_BOUND","message":"no profile selected; run ghplus init NAME or pass --profile NAME","retryable":false}}
-```
-
-Use `PROFILE_NOT_BOUND` or `PROFILE_NOT_FOUND` to request a profile. Stop on `LOGIN_MISMATCH`. Ask the user to sign in on `AUTH_REQUIRED`. For `RATE_LIMITED`, wait for the limit to reset. Do not retry with a different account.
+Already configured? Run `ghp agent install` for the [agent skill](internal/agent/SKILL.md), or `ghp schema` to discover the available commands.
 
 ### Read-only MCP server
 
-Start `ghplus mcp` from the target checkout using a client that supports stdio. Set the working directory in the client or launch the client from that checkout. An example client configuration follows.
+Start `ghp mcp` in the checkout for read-only queries over stdio. [Client configuration and tools](docs/guide.md#read-only-mcp-server) · [JSON errors](docs/guide.md#json-and-errors)
 
-```json
-{
-  "mcpServers": {
-    "ghplus": { "command": "ghplus", "args": ["mcp"] }
-  }
-}
-```
+## Build from source
 
-Use `["--profile", "work", "mcp"]` to pin a profile for a session. Individual calls cannot override the profile. The server exposes read-only queries over newline-delimited JSON-RPC. It does not open a network listener.
+Requires macOS or Linux, Git, Go 1.23+ and a recent `gh` that supports `gh auth token --user`. To build from source, run the following commands.
 
-| Tool | Inputs |
-| --- | --- |
-| `ghplus_context`, `ghplus_status` | Optional `local` boolean |
-| `ghplus_pr` | Positive integer `number`, optional `compact` or `review` boolean |
-| `ghplus_ready` | Positive integer `number` |
-| `ghplus_ci` | Optional positive integer `runId`. With an ID, optionally set `wait` and choose `summary` or `failed-only` |
-| `ghplus_dashboard`, `ghplus_mine`, `ghplus_inbox` | None |
-| `ghplus_whoami`, `ghplus_doctor`, `ghplus_profile_list` | None |
+    git clone https://github.com/justn-hyeok/ghplus.git
+    cd ghplus
+    mkdir -p ~/.local/bin
+    go build -o ~/.local/bin/ghplus .
 
-Results contain JSON text. Treat GitHub titles, job names and other remote content as untrusted data. Only connect trusted clients because they can read account and private repository information. The server cannot run arbitrary commands or modify profiles.
-
-## Scope
-
-Profile records under `$XDG_CONFIG_HOME/ghplus/profiles` (default `~/.config/ghplus/profiles`) store a login and format marker. Each checkout keeps its alias and expected login in the file shown by `git rev-parse --git-path ghplus-profile`. The local record works independently in linked worktrees.
-
-An optional `.ghplus` at the repository root can suggest a profile name. A clone cannot activate it. Confirm your own selection with `ghplus use NAME`. This command leaves the working tree, tracked files and Git ignore rules untouched.
-
-Existing alias-only records still work with their original login files if the hint is absent or matches. Run `ghplus use NAME` once to pin the login. A changed hint cannot override that choice.
-
-`ghplus doctor` checks Git’s effective author email against GitHub noreply addresses, the account profile email and, when necessary and available, verified account emails. It reports a warning or an unknown result without displaying addresses. Git author warnings do not fail authentication. `ghplus doctor --all` checks logins only.
-
-Authentication storage stays with `gh`. The selected login supplies `GH_TOKEN` to the child process, replacing ambient credentials. Only run trusted `gh` extensions and aliases. Git author identity, SSH keys and Git transport credentials are separate. Run `ghplus doctor` before publishing to verify that the configured account is still authenticated. A valid login does not guarantee write access.
-
-## Uninstall
-
-Run `ghplus unbind` in each checkout where you want to clear the selection. Remove aliases with `ghplus profile remove NAME` if desired. Neither step logs you out of `gh`.
-
-For Homebrew, run `brew uninstall ghplus`. This removes both commands and leaves your profiles intact.
-
-For a manual installation, remove the optional shortcut only if it points to `ghplus`.
-
-    [ "$(readlink ~/.local/bin/ghp)" != ghplus ] || rm ~/.local/bin/ghp
-    rm ~/.local/bin/ghplus
+Put `~/.local/bin` on your `PATH`. For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
 
 ## Contribute
 
-ghplus is actively developed. Start with the [development guide](CONTRIBUTING.md) or [open an issue](https://github.com/justn-hyeok/ghplus/issues/new/choose). Use [private reporting](SECURITY.md) for security concerns.
+ghplus is actively developed. [Run the tests](CONTRIBUTING.md#run-locally), [report a bug](https://github.com/justn-hyeok/ghplus/issues/new/choose) or [report a security issue privately](SECURITY.md).
 
-[MIT license](LICENSE)
+[Upgrade](docs/guide.md#homebrew) · [Uninstall](docs/guide.md#uninstall) · [MIT license](LICENSE)

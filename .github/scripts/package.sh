@@ -22,6 +22,7 @@ for target in darwin_arm64 darwin_amd64 linux_arm64 linux_amd64; do
   cp README.md README.ko.md LICENSE AGENTS.md CONTRIBUTING.md SECURITY.md "$stage/$name/"
   mkdir -p "$stage/$name/docs/assets" "$stage/$name/internal/agent"
   cp internal/agent/SKILL.md "$stage/$name/internal/agent/"
+  cp docs/guide.md docs/guide.ko.md "$stage/$name/docs/"
   cp docs/assets/{banner.svg,ghplus.svg,profiles.gif} "$stage/$name/docs/assets/"
   tar -czf "$out/$name.tar.gz" -C "$stage" "$name"
 done
