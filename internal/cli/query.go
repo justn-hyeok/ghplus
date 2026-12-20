@@ -52,28 +52,22 @@ func errorDetail(err error) object {
 }
 
 func profilesJSON(verify bool) (any, error) {
-	rows := []object{}
-	failed := false
-	err := profile.Each(func(name, login string, err error) error {
-		row := object{"profile": name, "login": login}
-		if verify && err == nil {
-			_, _, err = auth.Verify(login)
-		}
-		if verify {
-			row["authenticated"] = err == nil
-		}
-		if err != nil {
-			failed = true
-			row["error"] = errorDetail(err)
-		}
-		rows = append(rows, row)
-		return nil
-	})
+	checks, err := checkProfiles(verify)
 	if err != nil {
 		return nil, err
 	}
-	if verify && len(rows) == 0 {
-		return nil, errors.New("no profiles registered")
+	rows := make([]object, 0, len(checks))
+	failed := false
+	for _, check := range checks {
+		row := object{"profile": check.name, "login": check.login}
+		if verify {
+			row["authenticated"] = check.err == nil
+		}
+		if check.err != nil {
+			failed = true
+			row["error"] = errorDetail(check.err)
+		}
+		rows = append(rows, row)
 	}
 	if failed {
 		return nil, &profileErrors{rows}

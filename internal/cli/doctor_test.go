@@ -15,6 +15,7 @@ func TestDoctor(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("GH_TOKEN", "ambient")
 	fake := `#!/bin/sh
+test "$GH_PROMPT_DISABLED" = 1 || exit 1
 case "$1 $2" in
  "auth token") test -z "$GH_TOKEN" && echo "$6" ;;
  "api user")
@@ -35,5 +36,9 @@ esac`
 	}
 	if err := doctorAll(); err == nil || !strings.Contains(err.Error(), "2 of 3") {
 		t.Fatal("incomplete profile check", err)
+	}
+	rows, err := checkProfiles(true)
+	if err != nil || len(rows) != 3 || rows[0].name != "first" || rows[1].name != "second" || rows[1].err != nil || rows[2].name != "third" || rows[2].err == nil {
+		t.Fatal(rows, err)
 	}
 }
