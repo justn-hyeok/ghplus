@@ -34,7 +34,7 @@ Baseline `234f3c5` has one executable and 1,375 lines of production code in `int
 - [x] Move CI queries, waiting and failure summaries into `internal/ci`. Preserve pagination, large IDs and redaction.
 - [x] Move guides, brand assets, demos and packaging. Update both READMEs, cross-links, workflows and archive contents together.
 - [x] Move the executable and its tests to `cmd/ghplus`. Update all source builds and support both the previous and new layouts in the Homebrew tap.
-- [ ] Verify the final tree and record evidence below.
+- [x] Verify the final tree and record evidence below.
 
 ## Acceptance checks
 
@@ -42,3 +42,10 @@ Baseline `234f3c5` has one executable and 1,375 lines of production code in `int
 - Compare help, schema, JSON errors and MCP tools with the baseline. Preserve profile selection and literal forwarding to `gh`.
 - Run formatting, vet and race tests. Keep combined statement coverage at 100% on Linux and macOS.
 - Build all four archives, check SHA-256 sums and verify internal documentation links after extraction. Exercise `ghplus` and `ghp` without publishing a new release.
+
+## Verification
+
+- Compared the packaged macOS arm64 binary at `97d47dc` with the installed `v0.3.0`. Help, schema, local context, the `LOGIN_MISMATCH` error, the 11 MCP tool definitions and a local status call matched byte for byte. A guarded online status request authenticated successfully.
+- `go vet ./...` and shuffled race tests passed on macOS with 100% combined statement coverage. [CI](https://github.com/justn-hyeok/ghplus/actions/workflows/ci.yml) checks every statement on Linux and macOS and runs the Linux amd64 archive.
+- All four archives passed SHA-256 verification. Each extracted tree resolved all 95 local documentation links and anchors.
+- The [Homebrew formula](https://github.com/justn-hyeok/homebrew-tap/commit/238fb78) selected the root for `v0.3.0` and `./cmd/ghplus` for the new tree. Both builds passed help and schema comparisons through `ghplus` and `ghp` in temporary directories. Homebrew style and the installed version's formula test passed. The release pin is unchanged.
