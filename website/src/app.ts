@@ -79,11 +79,11 @@ function simulate(action: string) {
   $("command").textContent =
     "$ " +
     (action === "switch" ? "cd ../" + path + " && " : "") +
-    (guard ? "ghp --expect-login " + (work ? "alice" : "alice-dev") + " whoami" : "ghp whoami");
+    (guard ? $("guard").textContent : "ghp whoami");
   $("result").textContent = guard
     ? "ghplus: GitHub login mismatch"
     : work
-      ? "work → github.com/alice-dev"
+      ? "work → github.com/alice-work"
       : "personal → github.com/alice";
   $("demo").style.setProperty(
     "--accent",

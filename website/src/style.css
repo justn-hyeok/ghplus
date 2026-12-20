@@ -144,8 +144,7 @@ nav,
 .primary,
 .copy,
 .tools,
-.bar,
-.explore {
+.bar {
   display: flex;
   align-items: center;
 }
@@ -199,8 +198,7 @@ nav {
 nav a:hover,
 .language:hover,
 .link:hover,
-footer a:hover,
-.explore:hover {
+footer a:hover {
   color: var(--green);
 }
 .github:hover,
@@ -238,6 +236,7 @@ em {
   font-style: normal;
 }
 .intro p {
+  padding-inline: 12px;
   font-size: clamp(18px, 1.52vw, 25px);
   margin: 20px auto 32px;
   color: #e0ddf4;
@@ -277,8 +276,6 @@ em {
 .copy,
 code,
 pre,
-small,
-.explore,
 .tools {
   font-family: var(--mono);
   font-weight: 500;
@@ -297,18 +294,6 @@ small,
   margin-left: 10px;
   width: 17px;
   color: #bebad9;
-}
-.explore {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 3%;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 12px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: #d2cfec;
 }
 #motion {
   position: absolute;
@@ -332,14 +317,6 @@ small,
 }
 .play {
   width: min(46vw, 620px);
-}
-small {
-  display: block;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--accent);
-  font-size: 13px;
-  margin-bottom: 22px;
 }
 h2 {
   font-size: clamp(36px, 4.2vw, 72px);
@@ -570,10 +547,6 @@ footer {
   .copy {
     min-height: 44px;
   }
-  .explore {
-    bottom: 1.3%;
-    font-size: 11px;
-  }
   .still {
     width: min(58%, 28svh);
     top: 80%;
@@ -601,10 +574,6 @@ footer {
   .play p {
     font-size: 15px;
     margin: 10px 0;
-  }
-  .play small {
-    margin-bottom: 10px;
-    font-size: 11px;
   }
   .terminal {
     margin-top: 14px;
@@ -803,8 +772,16 @@ footer a {
 [hidden] {
   display: none !important;
 }
-[lang="ko"] h2 {
-  letter-spacing: -0.04em;
+p {
+  text-wrap: pretty;
+}
+:lang(ko):is(p, h2, h3, summary) {
+  word-break: keep-all;
+}
+:lang(ko):is(h2, h3) {
+  line-height: 1.2;
+  text-wrap: balance;
+  letter-spacing: -0.015em;
 }
 #endmark {
   aspect-ratio: 41/23;
@@ -854,9 +831,6 @@ footer a {
   }
   .language svg {
     display: none;
-  }
-  .explore {
-    white-space: nowrap;
   }
 }
 @media (max-width: 370px) {

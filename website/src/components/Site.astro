@@ -10,7 +10,7 @@ const repo = "https://github.com/justn-hyeok/ghplus";
 const docs = repo + "/blob/main/docs/" + lang + "/guide.md";
 const title = t(
   "ghplus — GitHub CLI profiles for multiple GitHub accounts",
-  "ghplus — 저장소별 GitHub CLI 계정 전환과 PR·CI 단축 명령",
+  "ghplus — 저장소별 GitHub CLI 계정 설정과 PR·CI 단축 명령",
 );
 const description = t(
   "Extend GitHub CLI with a profile per repo or worktree, login checks, pull request reviews and CI shortcuts. Try the interactive ghplus demo.",
@@ -33,51 +33,27 @@ const schema = {
 };
 const features = [
   [
-    "ghp use work",
-    t("One profile per checkout", "저장소별 프로필"),
-    t(
-      "Keep work and personal terminals open side by side. Even linked worktrees can use different logins.",
-      "터미널 두 개에서 각각 다른 계정을 쓰세요. 같은 저장소의 워크트리마다 다른 계정을 지정할 수도 있습니다.",
-    ),
-  ],
-  [
     "ghp --expect-login alice whoami",
-    t("Check before writing", "실행 전 계정 확인"),
+    t("Wrong account? Stop.", "계정이 다르면 중단"),
     t(
-      "Add --expect-login to a command to stop it if the account differs. GitHub CLI keeps your credentials.",
-      "명령에 --expect-login을 붙이면 계정이 다를 때 실행을 멈춥니다. 인증 정보는 기존 GitHub CLI가 관리합니다.",
-    ),
-  ],
-  [
-    "ghp ready 42",
-    t("See merge blockers", "머지 조건 확인"),
-    t(
-      "Check reviews, conflicts and CI in one read-only command. Missing evidence stays unknown.",
-      "리뷰, 충돌, CI를 함께 확인합니다. 근거가 부족하면 확인되지 않은 상태로 표시합니다.",
-    ),
-  ],
-  [
-    "ghp ci 123456 --summary",
-    t("Find the failed step", "실패한 단계 찾기"),
-    t(
-      "Get the failing jobs, steps and recognized diagnostics without pasting a full log into chat.",
-      "전체 로그를 붙여 넣지 않고 실패한 작업과 단계, 주요 오류를 확인하세요.",
+      "Add --expect-login alice to run a command only as alice.",
+      "--expect-login alice를 붙이면 alice 계정일 때만 명령을 실행합니다.",
     ),
   ],
   [
     "ghp status --local --json",
-    t("Give agents context", "에이전트에 맥락 제공"),
+    t("Local status as JSON", "저장소 상태를 JSON으로"),
     t(
-      "Let a coding agent inspect the checkout, branch and selected profile as JSON without a network request.",
-      "네트워크 요청 없이 현재 저장소와 브랜치, 선택한 계정을 JSON으로 전달합니다.",
+      "Give your agent the repo, branch and profile without calling GitHub.",
+      "GitHub에 접속하지 않고 저장소, 브랜치, 프로필을 에이전트에 넘깁니다.",
     ),
   ],
   [
     "ghp mcp",
-    t("Read-only MCP", "읽기 전용 MCP"),
+    t("Read-only MCP", "MCP는 읽기만"),
     t(
-      "Connect your MCP client over stdio to inspect GitHub activity without giving it write tools.",
-      "표준 입출력으로 MCP 클라이언트를 연결해 쓰기 도구 없이 GitHub 활동을 조회하세요.",
+      "Connect over stdio. The server exposes read tools only.",
+      "stdio로 연결하세요. 에이전트에 조회 도구만 열어줍니다.",
     ),
   ],
 ];
@@ -156,7 +132,7 @@ const features = [
         {t("Menu", "메뉴")}
       </button>
       <nav id="navigation" aria-label={t("Main", "주 메뉴")}>
-        <a href="#demo">{t("Live demo", "데모")}</a>
+        <a href="#demo">{t("Demo", "데모")}</a>
         <a href="#features">{t("Features", "기능")}</a>
         <a href="#install">{t("Install", "설치")}</a>
         <a href={docs}>{t("Docs", "문서")} ↗</a>
@@ -214,13 +190,13 @@ const features = [
             </h1>
             <p>
               {t(
-                "Multiple GitHub accounts. One terminal.",
-                "GitHub 계정은 여러 개, 터미널은 하나.",
+                "Multiple GitHub accounts. No manual switching.",
+                "회사 계정, 개인 계정. 매번 바꾸지 마세요.",
               )}
               <br />
               {t(
-                "A GitHub CLI profile for every repo.",
-                "저장소마다 다른 GitHub CLI 프로필을 쓰세요.",
+                "ghp runs gh with the account you set for each repo.",
+                "ghp가 저장소별로 계정을 골라 gh를 실행해요.",
               )}
             </p>
             <div class="actions">
@@ -228,7 +204,7 @@ const features = [
                 <svg aria-hidden="true" viewBox="0 0 24 24">
                   <path d="m4 6 6 6-6 6m9 0h7" />
                 </svg>
-                {t("Try demo", "데모 체험")}
+                {t("Try the demo", "직접 해보기")}
               </a>
               <button
                 class="copy"
@@ -243,12 +219,6 @@ const features = [
               </button>
             </div>
           </div>
-          <a class="explore" href="#demo">
-            {t("Scroll to explore", "스크롤해서 둘러보기")}
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="m5 8 7 7 7-7" />
-            </svg>
-          </a>
         </section>
         <button
           id="motion"
@@ -261,16 +231,11 @@ const features = [
         </button>
         <section id="demo">
           <div class="play">
-            <small>{t("Interactive demo", "인터랙티브 데모")}</small>
-            <h2>
-              {t("Switch repos.", "폴더를 바꾸면")}
-              <br />
-              {t("See the account change.", "계정도 바뀝니다.")}
-            </h2>
+            <h2>{t("Which account am I using?", "여기선 무슨 계정 쓰지?")}</h2>
             <p>
               {t(
-                "Both repos are already linked. Switch folders, then check which account ghp would use.",
-                "두 저장소에 계정을 미리 연결했습니다. 폴더를 바꿔 ghp가 사용할 계정을 확인하세요.",
+                "Try cd ../api. Watch ghp whoami go from alice to alice-work. Your default gh account stays put.",
+                "cd ../api를 눌러보세요. ghp는 회사 계정으로 실행되고 gh 기본 계정은 그대로예요.",
               )}
             </p>
             <noscript>
@@ -296,21 +261,26 @@ const features = [
               <div class="tools" role="group" aria-label={t("Try a command", "명령 실행 예시")}>
                 <button id="switch">cd ../api</button>
                 <button id="who">ghp whoami</button>
-                <button id="guard">{t("Try wrong login", "계정 불일치 체험")}</button>
+                <button id="guard">ghp --expect-login bob whoami</button>
               </div>
             </div>
             <p class="note">
               {t(
-                "Simulation only. No GitHub sign-in or shell access.",
-                "실행 예시입니다. GitHub에 로그인하거나 실제 터미널에 접근하지 않습니다.",
+                "Not bob? The command stops. This demo runs entirely in your browser.",
+                "bob이 아니면 실행을 멈춥니다. 데모는 브라우저 안에서만 돌아가요.",
               )}
             </p>
           </div>
         </section>
       </div>
       <section id="features" class="wrap">
-        <small>{t("Features", "기능")}</small>
-        <h2>{t("What ghplus adds to gh", "ghplus가 gh에 더하는 기능")}</h2>
+        <h2>{t("gh vs. ghp", "gh랑 뭐가 달라요?")}</h2>
+        <p>
+          {t(
+            "ghp selects the account for gh commands only. Your Git author, SSH keys and git push authentication stay the same.",
+            "ghp는 gh 명령에 쓸 계정만 고릅니다. 커밋 작성자, SSH 키, git push 인증은 건드리지 않아요.",
+          )}
+        </p>
         <CommandGuide ko={ko} />
         <div class="grid">
           {features.map(([cmd, name, info]) => (
@@ -328,11 +298,11 @@ const features = [
       <section id="install">
         <div class="wrap">
           <img id="endmark" src={markURL} alt="ghplus" width="150" />
-          <h2>{t("Get started with ghplus", "ghplus 시작하기")}</h2>
+          <h2>{t("Install ghplus", "설치")}</h2>
           <p>
             {t(
-              "Install with Homebrew. Sign in with gh auth login, then run these commands inside a Git repo.",
-              "Homebrew로 설치한 뒤 gh auth login으로 로그인하고 Git 저장소에서 다음 명령을 실행하세요.",
+              "Homebrew installs ghplus and its shortcut, ghp.",
+              "Homebrew로 설치하면 ghplus와 단축 명령 ghp를 둘 다 쓸 수 있어요.",
             )}
           </p>
           <button
@@ -346,13 +316,14 @@ const features = [
               <use href="#copy" />
             </svg>
           </button>
-          <pre><code>ghp profile add personal<br/>ghp use personal<br/>ghp whoami</code></pre>
           <p>
             {t(
-              "Your Git author, SSH keys and git push settings stay unchanged.",
-              "Git 작성자, SSH 키와 git push 설정은 그대로 유지됩니다.",
+              "Already signed in with gh? Run these in your repo. Otherwise, run gh auth login first.",
+              "gh에 로그인했다면 저장소에서 아래 세 줄을 실행하세요. 처음이라면 gh auth login부터 해주세요.",
             )}
           </p>
+          <pre><code>ghp profile add personal<br/>ghp use personal<br/>ghp whoami</code></pre>
+
           <a class="link" href={repo + "/releases/latest"}>
             {t("macOS and Linux downloads", "macOS 및 Linux 다운로드")} ↗
           </a>

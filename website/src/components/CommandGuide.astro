@@ -3,21 +3,21 @@ const { ko } = Astro.props;
 const t = (en: string, kr: string) => (ko ? kr : en);
 const examples = [
   {
-    task: t("Use the work account in this repo", "이 저장소에서만 회사 계정 쓰기"),
-    gh: "gh auth switch --user alice-dev",
+    task: t("How do I use my work account just here?", "여기서만 회사 계정을 쓰려면?"),
+    gh: "gh auth switch --user alice-work",
     before: t(
-      "Changes the active GitHub.com login for shells sharing this configuration.",
-      "같은 설정을 공유하는 터미널에서 GitHub.com 활성 계정이 바뀝니다.",
+      "Switches the active account in every shell that shares this gh config.",
+      "같은 gh 설정을 쓰는 모든 터미널에서 기본 계정이 바뀝니다.",
     ),
     ghp: "ghp use work",
     after: t(
-      "Bind the saved work profile to this checkout. Other checkouts keep their own selection.",
-      "등록한 work 프로필을 이 체크아웃에 연결합니다. 다른 저장소의 계정은 그대로입니다.",
+      "Use the saved work profile here. Each clone or worktree can have its own profile.",
+      "여기에만 work 프로필을 연결합니다. 같은 저장소도 워크트리마다 다른 계정을 쓸 수 있어요.",
     ),
     result: "Bound to work",
   },
   {
-    task: t("Find what blocks a pull request", "PR 머지를 막는 원인 찾기"),
+    task: t("What’s blocking this PR?", "이 PR, 왜 머지가 안 되지?"),
     gh: "gh pr view 42\ngh pr checks 42",
     before: t(
       "Read the PR details and inspect the checks separately.",
@@ -25,13 +25,13 @@ const examples = [
     ),
     ghp: "ghp ready 42",
     after: t(
-      "See blockers and missing evidence together. This command never merges the PR.",
-      "차단 사유와 확인되지 않은 조건을 함께 봅니다. 실제로 PR을 머지하지 않습니다.",
+      "Check reviews, conflicts and CI without merging. Unverified checks show up as unknown.",
+      "리뷰, 충돌, CI를 한 번에 봅니다. 확인할 수 없는 조건은 unknown으로 남겨요.",
     ),
     result: '"status": "blocked",\n"blockers": ["CI_FAILURE"]',
   },
   {
-    task: t("Locate a failing CI step", "실패한 CI 단계 찾기"),
+    task: t("Where did CI fail?", "CI 어디서 깨졌지?"),
     gh: "gh run view 123456 --log-failed",
     before: t(
       "Read the failed steps’ logs for the workflow run.",
@@ -40,7 +40,7 @@ const examples = [
     ghp: "ghp ci 123456 --summary",
     after: t(
       "Get job names, failed steps and recognized errors in a compact JSON summary.",
-      "실패한 작업과 단계, 감지된 오류를 JSON 요약으로 받습니다.",
+      "실패한 작업과 단계, 찾은 오류만 JSON으로 뽑아줍니다.",
     ),
     result: '"errors": ["command not found"]',
   },
