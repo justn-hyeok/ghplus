@@ -4,7 +4,7 @@
 
 <h1 align="center">Two GitHub accounts. One terminal.</h1>
 
-<p align="center"><b>ghplus</b> uses a different GitHub CLI account in each repo. No more <code>gh auth switch</code>.</p>
+<p align="center">Use multiple GitHub accounts with GitHub CLI (<code>gh</code>). Bind a profile to each repo or Git worktree once. When you <code>cd</code> between projects, <b>ghplus</b> uses the matching account for each <code>ghp</code> command.</p>
 
 <p align="center">
   <a href="https://github.com/justn-hyeok/ghplus/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/justn-hyeok/ghplus?color=9065d4"></a>
@@ -12,9 +12,9 @@
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/github/license/justn-hyeok/ghplus?color=77a849"></a>
 </p>
 
-<p align="center"><a href="#install">Install</a> · <a href="#first-checkout">Quick start</a> · <a href="#agent-workflows">AI agents</a> · <a href="docs/en/guide.md">Docs</a> · <a href="README.ko.md">한국어</a></p>
+<p align="center"><a href="https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4">15s demo (MP4)</a> · <a href="#managing-multiple-github-accounts">Compare</a> · <a href="#install">Install</a> · <a href="#first-checkout">Quick start</a> · <a href="#agent-workflows">AI agents</a> · <a href="docs/en/guide.md">Docs</a> · <a href="README.ko.md">한국어</a></p>
 
-![After cd ../api, ghp whoami changes from personal (alice) to work (alice-dev).](docs/assets/demos/profiles.gif)
+[![After cd ../api, ghp whoami changes from personal (alice) to work (alice-dev).](docs/assets/demos/profiles.gif)](https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4)
 
 ## Install
 
@@ -61,6 +61,19 @@ $ ghp --expect-login alice whoami --json
 Use the same guard on writes, for example `ghp --expect-login alice issue create`. If the login differs, ghplus stops before creating the issue.
 
 GitHub CLI keeps your credentials. ghplus stores aliases and login names locally. Git author identity, SSH and `git push` use separate settings. [How account selection works](docs/en/guide.md#scope)
+
+## Managing multiple GitHub accounts
+
+If you keep work and personal terminals open side by side, what happens when you switch accounts in one of them?
+
+| Tool | How it selects an account | Credentials |
+|---|---|---|
+| [`gh auth switch`](https://cli.github.com/manual/gh_auth_switch) | Changes the active account for a host across shells sharing the same config | GitHub CLI login store |
+| [gh-profile](https://github.com/gabe565/gh-profile) | `gh profile switch` supports `--local-dir` | Its docs note no secure storage support. No longer maintained |
+| [gh-multi-account](https://github.com/matthew-cline/gh-multi-account) | Matches an environment override or the remote host, owner and repo | `tokens.conf` or environment variables |
+| **ghplus** | `ghp use` binds each checkout independently, even two worktrees of the same repo | Reuses saved `gh` logins without a separate token file |
+
+The selection applies to `ghp` commands. It leaves the active `gh` account, Git commit author and SSH keys alone.
 
 ## Shortcuts
 

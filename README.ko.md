@@ -4,7 +4,7 @@
 
 <h1 align="center">GitHub 계정은 두 개, 터미널은 하나.</h1>
 
-<p align="center"><b>ghplus</b>는 저장소마다 지정한 계정으로 GitHub CLI를 실행합니다. 매번 <code>gh auth switch</code>를 할 필요가 없습니다.</p>
+<p align="center"><b>ghplus</b>는 GitHub CLI(<code>gh</code>)로 여러 GitHub 계정을 쓸 때 저장소나 Git 워크트리마다 프로필을 지정할 수 있는 도구입니다. 한 번 연결하면 <code>cd</code>로 폴더를 옮길 때마다 <code>ghp</code>가 해당 계정을 사용합니다.</p>
 
 <p align="center">
   <a href="https://github.com/justn-hyeok/ghplus/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/justn-hyeok/ghplus?color=9065d4"></a>
@@ -12,9 +12,9 @@
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/github/license/justn-hyeok/ghplus?color=77a849"></a>
 </p>
 
-<p align="center"><a href="#설치">설치</a> · <a href="#첫-설정">빠른 시작</a> · <a href="#에이전트-작업-흐름">AI 에이전트</a> · <a href="docs/ko/guide.md">사용 가이드</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4">15초 영상 (MP4)</a> · <a href="#github-계정-관리-방식-비교">비교</a> · <a href="#설치">설치</a> · <a href="#첫-설정">빠른 시작</a> · <a href="#에이전트-작업-흐름">AI 에이전트</a> · <a href="docs/ko/guide.md">사용 가이드</a> · <a href="README.md">English</a></p>
 
-![garden에서 api로 이동하면 ghp whoami 결과가 personal(alice)에서 work(alice-dev)로 바뀝니다.](docs/assets/demos/profiles.gif)
+[![garden에서 api로 이동하면 ghp whoami 결과가 personal(alice)에서 work(alice-dev)로 바뀝니다.](docs/assets/demos/profiles.gif)](https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4)
 
 ## 설치
 
@@ -61,6 +61,19 @@ $ ghp --expect-login alice whoami --json
 글을 쓸 때도 `ghp --expect-login alice issue create`처럼 같은 옵션을 붙이세요. 로그인이 다르면 이슈를 만들기 전에 멈춥니다.
 
 인증 정보는 GitHub CLI가 관리합니다. ghplus는 별칭과 로그인 이름을 로컬에 저장합니다. Git 작성자, SSH, `git push` 인증은 별도입니다. [계정 선택과 인증 범위](docs/ko/guide.md#동작-범위와-인증)
+
+## GitHub 계정 관리 방식 비교
+
+두 터미널에서 개인 계정과 회사 계정을 동시에 사용한다면, 한쪽에서 계정을 바꿀 때 다른 쪽에도 영향을 주는지가 중요합니다.
+
+| 도구 | 계정 선택 방식 | 인증 정보 |
+|---|---|---|
+| [`gh auth switch`](https://cli.github.com/manual/gh_auth_switch) | 같은 설정을 쓰는 터미널에서 호스트의 활성 계정을 변경 | GitHub CLI의 로그인 저장소 |
+| [gh-profile](https://github.com/gabe565/gh-profile) | `gh profile switch`로 프로필 전환, `--local-dir` 지원 | 프로젝트 문서에 따르면 보안 저장소 미지원. 현재 유지보수 종료 |
+| [gh-multi-account](https://github.com/matthew-cline/gh-multi-account) | 환경 변수나 원격 저장소의 호스트·소유자·저장소 이름으로 선택 | `tokens.conf` 또는 환경 변수 |
+| **ghplus** | `ghp use`로 체크아웃마다 연결. 같은 원격 저장소의 워크트리끼리도 구분 | `gh`에 저장된 로그인 재사용. 별도 토큰 파일 없음 |
+
+`ghp`로 실행한 명령에만 적용됩니다. 기존 `gh`의 활성 계정, Git 커밋 작성자와 SSH 키는 그대로입니다.
 
 ## 단축 명령
 

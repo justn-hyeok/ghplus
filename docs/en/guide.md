@@ -29,6 +29,8 @@ For example, on Apple Silicon, verify the archive before extracting it.
     mkdir -p ~/.local/bin
     install -m 755 ghplus_0.3.1_darwin_arm64/ghplus ~/.local/bin/ghplus
 
+Put `~/.local/bin` on your `PATH`. For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
+
 The macOS binaries are not notarized. If your Mac blocks the download, use Homebrew or build from source. You still need Git and an authenticated GitHub CLI account.
 
 ### Build from source

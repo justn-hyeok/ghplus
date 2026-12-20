@@ -29,6 +29,8 @@ Apple Silicon에서는 다음과 같이 체크섬을 확인한 뒤 압축을 풉
     mkdir -p ~/.local/bin
     install -m 755 ghplus_0.3.1_darwin_arm64/ghplus ~/.local/bin/ghplus
 
+`~/.local/bin`을 `PATH`에 추가하세요. `ghp`라는 이름이 비어 있다면 `ln -s ghplus ~/.local/bin/ghp`로 단축 명령을 만들 수 있습니다.
+
 macOS 바이너리는 Apple 공증을 받지 않았습니다. 실행이 차단되면 Homebrew를 사용하거나 소스에서 빌드하세요. Git과 로그인된 GitHub CLI도 필요합니다.
 
 ### 소스에서 빌드
