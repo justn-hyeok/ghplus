@@ -2,22 +2,15 @@ package cli
 
 import (
 	"errors"
-	"net/url"
 	"slices"
-	"strconv"
-	"strings"
 
-	"ghplus/internal/git"
+	"ghplus/internal/gh"
+	"ghplus/internal/pr"
 )
-
-func validID(s string) bool {
-	id, err := strconv.ParseUint(s, 10, 64)
-	return err == nil && id > 0
-}
 
 func shortcut(c command) (command, error) {
 	a := c.args
-	if len(a) >= 2 && validID(a[1]) && (a[0] == "ci" || a[0] == "pr") {
+	if len(a) >= 2 && gh.ValidID(a[1]) && (a[0] == "ci" || a[0] == "pr") {
 		for _, flag := range a[2:] {
 			switch {
 			case flag == "--json":
@@ -68,22 +61,10 @@ func shortcut(c command) (command, error) {
 		c.args = fields([]string{"pr", "status"}, "number,title,url,reviewDecision,statusCheckRollup")
 		return c, nil
 	}
-	hasID := len(a) == 2 && validID(a[1])
+	hasID := len(a) == 2 && gh.ValidID(a[1])
 	switch {
 	case a[0] == "pr" && hasID:
-		cmd := []string{"pr", "view", a[1], "--json", "number,title,url,state,additions,deletions,changedFiles,mergeable,mergeStateStatus,reviewDecision,latestReviews,statusCheckRollup"}
-		if c.compact {
-			cmd[4] = "number,title,url,state,reviewDecision,mergeable,mergeStateStatus"
-		}
-		if !json {
-			cmd = append(cmd, "--jq", `"#\(.number) \(.title) [\(.state)]", .url,
-"\(.changedFiles) files  +\(.additions) -\(.deletions)",
-(if .state == "OPEN" then "Merge: \(.mergeable) / \(.mergeStateStatus)" else empty end),
-(if .reviewDecision != "" and .reviewDecision != null then "Review: \(.reviewDecision)" else empty end),
-(.latestReviews[]? | "  \(.author.login): \(.state)"),
-(.statusCheckRollup[]? | "  \(.name // .context): \(if (.conclusion // "") == "" then (.status // .state) else .conclusion end)")`)
-		}
-		c.args = cmd
+		c.args = pr.ViewArgs(a[1], c.compact, json)
 	case a[0] == "ci" && len(a) == 1:
 		c.action = branchRuns
 		c.json = json
@@ -105,20 +86,4 @@ func shortcut(c command) (command, error) {
 		c.json = false
 	}
 	return c, nil
-}
-
-func branchView(branch string, json bool) ([]string, error) {
-	if branch == "" {
-		out, err := git.Command("branch", "--show-current").Output()
-		branch = strings.TrimSpace(string(out))
-		if err != nil || branch == "" {
-			return nil, errors.New("ci needs a checked-out branch; try ghplus run list")
-		}
-	}
-	if json {
-		// The runs endpoint includes the workflow name, so no workflow lookup is needed.
-		endpoint := "repos/{owner}/{repo}/actions/runs?per_page=20&exclude_pull_requests=true&branch=" + url.QueryEscape(branch)
-		return []string{"api", endpoint, "--jq", `.workflow_runs | map({databaseId:.id,workflowName:(.name // ""),displayTitle:(.display_title // ""),status,conclusion:(.conclusion // ""),url:.html_url})`}, nil
-	}
-	return []string{"run", "list", "--branch", branch}, nil
 }

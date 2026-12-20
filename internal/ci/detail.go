@@ -1,10 +1,12 @@
-package gh
+package ci
 
 import (
 	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
+
+	"ghplus/internal/gh"
 )
 
 const jobFields = `
@@ -14,10 +16,10 @@ def common: {name,status,conclusion:(.conclusion // ""),
 .jobs | map(common + {databaseId:.id,url:.html_url,
   steps:((.steps // []) | map(common + {number}))})`
 
-func WriteRunDetail(out io.Writer, id, token string) error {
+func writeRunDetail(out io.Writer, id, token string) error {
 	path := "repos/{owner}/{repo}/actions/runs/" + id
 	fetch := func(args ...string) ([]byte, error) {
-		c := Command(args...)
+		c := gh.Command(args...)
 		c.Env = append(c.Env, "GH_TOKEN="+token)
 		return c.Output()
 	}

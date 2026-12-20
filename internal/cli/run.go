@@ -10,6 +10,7 @@ import (
 
 	"ghplus/internal/agent"
 	"ghplus/internal/auth"
+	"ghplus/internal/ci"
 	"ghplus/internal/gh"
 	"ghplus/internal/profile"
 )
@@ -96,7 +97,7 @@ func Run(args []string) error {
 	case diagnose:
 		return doctor(c.name, login)
 	case branchRuns:
-		c.args, err = branchView(branch, c.json)
+		c.args, err = ci.BranchArgs(branch, c.json)
 		if err != nil {
 			return err
 		}

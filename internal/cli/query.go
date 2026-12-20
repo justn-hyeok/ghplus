@@ -1,14 +1,14 @@
 package cli
 
 import (
-	"bytes"
-	"encoding/json"
 	"errors"
 	"strings"
 
 	"ghplus/internal/agent"
 	"ghplus/internal/auth"
+	"ghplus/internal/ci"
 	"ghplus/internal/gh"
+	"ghplus/internal/pr"
 	"ghplus/internal/profile"
 )
 
@@ -109,7 +109,7 @@ func query(c command) (any, error) {
 		message, status := auth.AuthorCheck(user, token)
 		return object{"profile": c.name, "login": login, "authenticated": true, "gitAuthor": message, "gitAuthorStatus": status}, nil
 	case branchRuns:
-		c.args, err = branchView(branch, true)
+		c.args, err = ci.BranchArgs(branch, true)
 		if err != nil {
 			return nil, err
 		}
@@ -119,30 +119,10 @@ func query(c command) (any, error) {
 		return nil, err
 	}
 	if c.action == reviewPR || c.action == readyPR {
-		return pullRequest(token, c.args[1], c.action == reviewPR)
+		return pr.Review(token, c.args[1], c.action == reviewPR)
 	}
 	if c.action != runJobs {
 		return gh.Fetch(token, c.args...)
 	}
-	if c.wait {
-		cmd := gh.Command("run", "watch", c.args[1], "--interval", "10", "--compact")
-		cmd.Env = append(cmd.Env, "GH_TOKEN="+token, "GH_PROMPT_DISABLED=1")
-		if err := cmd.Run(); err != nil {
-			return nil, gh.Failure(err, gh.ErrQuery)
-		}
-	}
-	var out bytes.Buffer
-	if err := gh.WriteRunDetail(&out, c.args[1], token); err != nil {
-		return nil, gh.Failure(err, gh.ErrQuery)
-	}
-	if c.wait {
-		var run struct{ Status, Conclusion string }
-		if json.Unmarshal(out.Bytes(), &run) != nil || run.Status != "completed" || run.Conclusion == "" {
-			return nil, gh.ErrData
-		}
-	}
-	if c.failedOnly || c.summary {
-		return filterRun(out.Bytes(), c.summary, token, c.args[1])
-	}
-	return json.RawMessage(out.Bytes()), nil
+	return ci.Run(token, c.args[1], ci.Options{Wait: c.wait, FailedOnly: c.failedOnly, Summary: c.summary})
 }

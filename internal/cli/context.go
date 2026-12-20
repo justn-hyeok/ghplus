@@ -7,8 +7,9 @@ import (
 	"strings"
 
 	"ghplus/internal/auth"
-	"ghplus/internal/gh"
+	"ghplus/internal/ci"
 	"ghplus/internal/git"
+	"ghplus/internal/pr"
 )
 
 // Only expose owner/repo, never credentials embedded in an origin URL.
@@ -49,47 +50,22 @@ func contextQuery(c command) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	first := func(args ...string) (map[string]json.RawMessage, error) {
-		raw, err := gh.Fetch(token, append(args, "--repo", m[1], "--limit", "1")...)
-		if err != nil {
-			return nil, err
-		}
-		var rows []map[string]json.RawMessage
-		if json.Unmarshal(raw, &rows) != nil {
-			return nil, gh.ErrData
-		}
-		if len(rows) == 0 {
-			return nil, nil
-		}
-		return rows[0], nil
-	}
 	// Fetch independent views after verifying the selected login.
-	var pr map[string]json.RawMessage
+	var pull map[string]json.RawMessage
 	var prErr error
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		pr, prErr = first("pr", "list", "--head", branch, "--state", "open", "--json", "number,title,state,url,reviewDecision,mergeable,mergeStateStatus")
+		pull, prErr = pr.ForBranch(token, m[1], branch)
 	}()
-	ci, ciErr := first("run", "list", "--branch", branch, "--json", "databaseId,workflowName,status,conclusion,url")
+	run, ciErr := ci.Latest(token, m[1], branch)
 	<-done
 	if err := errors.Join(prErr, ciErr); err != nil {
 		return nil, err
 	}
-	if ci != nil && string(ci["conclusion"]) == `"failure"` {
-		id := string(ci["databaseId"])
-		if !validID(id) {
-			return nil, gh.ErrData
-		}
-		count, err := gh.Fetch(token, "run", "view", id, "--repo", m[1], "--json", "jobs", "--jq", `[.jobs[] | select(.conclusion == "failure")] | length`)
-		if err != nil {
-			return nil, err
-		}
-		ci["failedJobs"] = count
-	}
 	if c.action == statusView {
 		result["gitAuthor"], result["gitAuthorStatus"] = auth.AuthorCheck(user, token)
 	}
-	result["authenticated"], result["pullRequest"], result["ci"] = true, pr, ci
+	result["authenticated"], result["pullRequest"], result["ci"] = true, pull, run
 	return result, nil
 }

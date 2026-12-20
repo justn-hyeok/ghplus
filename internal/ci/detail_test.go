@@ -1,4 +1,4 @@
-package gh
+package ci
 
 import (
 	"bytes"
@@ -34,23 +34,23 @@ esac`
 	reader, writer := io.Pipe()
 	reader.Close()
 	defer writer.Close()
-	if err := WriteRunDetail(writer, "1", ""); !errors.Is(err, io.ErrClosedPipe) {
+	if err := writeRunDetail(writer, "1", ""); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatal("lost output error", err)
 	}
 	var out bytes.Buffer
-	if err := WriteRunDetail(&out, "1", ""); err != nil {
+	if err := writeRunDetail(&out, "1", ""); err != nil {
 		t.Fatal(err)
 	}
 	if out.String() != `{"databaseId":9007199254740993,"jobs":[{"databaseId":1},{"databaseId":2}]}`+"\n" {
 		t.Fatal(out.String())
 	}
 	out.Reset()
-	if err := WriteRunDetail(&out, "5", ""); err != nil || out.String() != `{"databaseId":9007199254740993,"jobs":[]}`+"\n" {
+	if err := writeRunDetail(&out, "5", ""); err != nil || out.String() != `{"databaseId":9007199254740993,"jobs":[]}`+"\n" {
 		t.Fatal(out.String(), err)
 	}
 	for _, id := range []string{"2", "3", "4", "6", "7"} {
 		out.Reset()
-		if err := WriteRunDetail(&out, id, ""); err == nil || out.Len() != 0 {
+		if err := writeRunDetail(&out, id, ""); err == nil || out.Len() != 0 {
 			t.Fatal("partial result", out.String(), err)
 		}
 	}

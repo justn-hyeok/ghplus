@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"ghplus/internal/gh"
 	"ghplus/internal/profile"
 )
 
@@ -162,7 +163,7 @@ func parseAction(c command, args []string) (command, error) {
 	switch args[0] {
 	case "ready":
 		c.json = true
-		if (len(args) != 2 && !(len(args) == 3 && args[2] == "--json")) || !validID(args[1]) {
+		if (len(args) != 2 && !(len(args) == 3 && args[2] == "--json")) || !gh.ValidID(args[1]) {
 			return c, errors.New("usage: ghplus ready NUMBER [--json]")
 		}
 		c.action = readyPR
@@ -273,7 +274,7 @@ func isShortcut(args []string) bool {
 	case "ready", "switch", "context", "agent", "mcp", "schema", "profile", "init", "use", "unbind", "whoami", "doctor", "ci", "mine", "inbox":
 		return true
 	case "pr":
-		return len(args) > 1 && validID(args[1])
+		return len(args) > 1 && gh.ValidID(args[1])
 	}
 	return false
 }

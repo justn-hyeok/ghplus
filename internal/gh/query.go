@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os/exec"
+	"strconv"
 	"strings"
 )
 
@@ -37,4 +38,24 @@ func Fetch(token string, args ...string) (json.RawMessage, error) {
 		return nil, ErrData
 	}
 	return b, nil
+}
+
+func ValidID(s string) bool {
+	id, err := strconv.ParseUint(s, 10, 64)
+	return err == nil && id > 0
+}
+
+func First(token, repo string, args ...string) (map[string]json.RawMessage, error) {
+	raw, err := Fetch(token, append(args, "--repo", repo, "--limit", "1")...)
+	if err != nil {
+		return nil, err
+	}
+	var rows []map[string]json.RawMessage
+	if json.Unmarshal(raw, &rows) != nil {
+		return nil, ErrData
+	}
+	if len(rows) == 0 {
+		return nil, nil
+	}
+	return rows[0], nil
 }

@@ -1,4 +1,4 @@
-package cli
+package ci
 
 import (
 	"encoding/json"
@@ -33,7 +33,7 @@ func filterRun(data []byte, summary bool, token, id string) (any, error) {
 		return nil, gh.ErrData
 	}
 	filtered := []json.RawMessage{}
-	failures := []object{}
+	failures := []map[string]any{}
 	for _, raw := range jobs {
 		var j job
 		if json.Unmarshal(raw, &j) != nil {
@@ -49,13 +49,13 @@ func filterRun(data []byte, summary bool, token, id string) (any, error) {
 				steps = append(steps, s.Name)
 			}
 		}
-		failures = append(failures, object{"name": j.Name, "conclusion": j.Conclusion, "steps": steps})
+		failures = append(failures, map[string]any{"name": j.Name, "conclusion": j.Conclusion, "steps": steps})
 	}
 	if !summary {
 		run["jobs"], _ = json.Marshal(filtered)
 		return run, nil
 	}
-	result := object{"databaseId": run["databaseId"], "conclusion": run["conclusion"], "status": run["status"], "failedJobs": failures}
+	result := map[string]any{"databaseId": run["databaseId"], "conclusion": run["conclusion"], "status": run["status"], "failedJobs": failures}
 	if len(failures) > 0 {
 		cmd := gh.Command("run", "view", id, "--log-failed")
 		cmd.Env = append(cmd.Env, "GH_TOKEN="+token, "GH_PROMPT_DISABLED=1")

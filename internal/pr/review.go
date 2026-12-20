@@ -1,4 +1,4 @@
-package cli
+package pr
 
 import (
 	"encoding/json"
@@ -55,7 +55,7 @@ type reviewSnapshot struct {
 	}
 }
 
-func pullRequest(token, id string, details bool) (any, error) {
+func Review(token, id string, details bool) (any, error) {
 	raw, err := gh.Fetch(token, "api", "graphql", "-f", "query="+reviewQuery,
 		"-F", "owner={owner}", "-F", "name={repo}", "-F", "number="+id,
 		"-F", "details="+strconv.FormatBool(details), "--jq", ".data.repository.pullRequest")
@@ -69,7 +69,7 @@ func pullRequest(token, id string, details bool) (any, error) {
 	return p.result(details), nil
 }
 
-func (p *reviewSnapshot) result(details bool) object {
+func (p *reviewSnapshot) result(details bool) map[string]any {
 	blockers := []string{}
 	unknown := []string{}
 	if p.State != "OPEN" {
@@ -130,7 +130,7 @@ func (p *reviewSnapshot) result(details bool) object {
 	if len(threads) > 0 {
 		blockers = append(blockers, "UNRESOLVED_REVIEW")
 	}
-	result := object{
+	result := map[string]any{
 		"number": p.Number, "headRefOid": p.HeadRefOid, "ci": ci,
 		"mergeStateStatus": p.MergeStateStatus, "reviewDecision": p.ReviewDecision,
 		"approvals": approvals, "unresolvedThreads": len(threads),

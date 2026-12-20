@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"ghplus/internal/gh"
 )
 
 func FuzzCommand(f *testing.F) {
@@ -33,7 +35,7 @@ func FuzzCommand(f *testing.F) {
 				t.Fatal("changed literal arguments")
 			}
 		case runJobs:
-			if len(c.args) != 3 || c.args[0] != "ci" || !validID(c.args[1]) || c.args[2] != "--json" {
+			if len(c.args) != 3 || c.args[0] != "ci" || !gh.ValidID(c.args[1]) || c.args[2] != "--json" {
 				t.Fatalf("invalid run: %+v", c)
 			}
 		}

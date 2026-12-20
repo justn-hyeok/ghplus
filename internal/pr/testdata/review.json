@@ -1,0 +1,7 @@
+{
+ "number":42,"headRefOid":"abc","state":"OPEN","isDraft":false,
+ "mergeable":"MERGEABLE","mergeStateStatus":"CLEAN","reviewDecision":"APPROVED",
+ "commits":{"nodes":[{"commit":{"oid":"abc","statusCheckRollup":{"state":"SUCCESS"}}}]},
+ "latestOpinionatedReviews":{"totalCount":1,"nodes":[{"state":"APPROVED"}]},
+ "reviewThreads":{"totalCount":1,"nodes":[{"isResolved":true}]}
+}
