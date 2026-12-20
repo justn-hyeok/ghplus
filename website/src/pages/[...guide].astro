@@ -1,6 +1,6 @@
 ---
 import Head from "../components/Head.astro";
-import { guides, home, languages, repo } from "../guides";
+import { guides, home, languages, source, release, maintainer, profile } from "../guides";
 import "../style.css";
 import mark from "../mark.svg?url";
 export function getStaticPaths() {
@@ -16,12 +16,20 @@ const ko = lang === "ko";
 const other = ko ? "en" : "ko";
 const path = guide.slug + "/";
 const root = home(lang);
+const manual = source + "docs/" + lang + "/guide.md";
+const implementation = source + guide.implementation;
 ---
 
 <!doctype html>
 <html lang={lang}>
   <head>
-    <Head {lang} {path} title={guide.title + " | ghplus"} description={guide.description} />
+    <Head
+      citations={[manual, implementation, guide.reference]}
+      {lang}
+      {path}
+      title={guide.title + " | ghplus"}
+      description={guide.description}
+    />
   </head>
   <body>
     <div class="guide">
@@ -36,6 +44,9 @@ const root = home(lang);
       </header>
       <main>
         <h1>{guide.title}</h1>
+        <p class="byline">
+          <a href={root}>ghplus</a> {release} · <a href={profile}>@{maintainer}</a>
+        </p>
         <p>{guide.description}</p>
         {guide.steps.map(([heading, code, body]) => (
           <section>
@@ -45,10 +56,9 @@ const root = home(lang);
           </section>
         ))}
         <p class="sources">
-          <a href={repo + "/blob/main/docs/" + lang + "/guide.md"}>
-            {ko ? "ghplus 사용법" : "ghplus manual"} ↗
-          </a>
-          <a href={"https://cli.github.com/manual/" + guide.reference}>GitHub CLI ↗</a>
+          <a href={manual}>{ko ? "ghplus 사용법" : "ghplus manual"} ↗</a>
+          <a href={implementation}>{ko ? "구현 코드" : "Source code"} ↗</a>
+          <a href={guide.reference}>{new URL(guide.reference).hostname} ↗</a>
         </p>
 
         <ul class="guide-links">
@@ -117,6 +127,10 @@ const root = home(lang);
     font-size: clamp(0.83rem, 2vw, 1rem);
     border-radius: 12px;
     padding: 1rem;
+  }
+  .byline {
+    font: 500 0.9rem var(--mono);
+    color: var(--purple);
   }
   .sources {
     display: flex;

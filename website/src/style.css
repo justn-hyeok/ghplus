@@ -454,7 +454,10 @@ h3 {
 }
 footer {
   justify-content: center;
-  gap: 30px;
+  gap: 0 clamp(12px, 3vw, 30px);
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 92px;
 }
 #toast {
   position: fixed;

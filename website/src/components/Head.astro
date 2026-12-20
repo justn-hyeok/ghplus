@@ -1,13 +1,16 @@
 ---
-import { home, repo } from "../guides";
-const { lang, title, description, path = "" } = Astro.props;
+import { home, repo, maintainer, profile } from "../guides";
+const { lang, title, description, path = "", citations } = Astro.props;
 const ko = lang === "ko";
 const t = (en: string, kr: string) => (ko ? kr : en);
 const root = home("en");
 const canonical = new URL(home(lang) + path, Astro.site);
 const image =
   "https://raw.githubusercontent.com/justn-hyeok/ghplus/main/docs/assets/brand/social.png";
+const softwareId = new URL(root + "#software", Astro.site).href;
 const schema = {
+  "@id": path ? canonical.href + "#article" : softwareId,
+  author: { "@type": "Person", "@id": profile + "#person", name: maintainer, url: profile },
   "@context": "https://schema.org",
   url: canonical.href,
   description,
@@ -17,8 +20,10 @@ const schema = {
     ? {
         "@type": "TechArticle",
         headline: title,
+        citation: citations,
         mainEntityOfPage: canonical.href,
         about: {
+          "@id": softwareId,
           "@type": "SoftwareApplication",
           name: "ghplus",
           url: new URL(home(lang), Astro.site).href,
@@ -28,7 +33,9 @@ const schema = {
     : {
         "@type": ["SoftwareApplication", "SoftwareSourceCode"],
         name: "ghplus",
-        alternateName: "ghp",
+        alternateName: ["ghp", "gh+"],
+        isAccessibleForFree: true,
+        sameAs: repo,
         codeRepository: repo,
         programmingLanguage: "Go",
         operatingSystem: "macOS, Linux",

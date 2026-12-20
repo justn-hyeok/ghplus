@@ -1,7 +1,7 @@
 ---
 import "../style.css";
 import Head from "./Head.astro";
-import { guides, home, repo } from "../guides";
+import { guides, home, repo, maintainer, profile } from "../guides";
 import CommandGuide from "./CommandGuide.astro";
 import markURL from "../mark.svg?url";
 const { lang } = Astro.props;
@@ -210,8 +210,8 @@ const features = [
         <h2>{t("gh vs. ghp", "gh랑 뭐가 달라요?")}</h2>
         <p>
           {t(
-            "ghp selects the account for gh commands only. Your Git author, SSH keys and git push authentication stay the same.",
-            "ghp는 gh 명령에 쓸 계정만 고릅니다. 커밋 작성자, SSH 키, git push 인증은 건드리지 않아요.",
+            "ghplus (ghp) is an open-source GitHub CLI wrapper. It selects an account per repo or worktree without changing your Git author, SSH keys or git push authentication.",
+            "ghplus(ghp)는 저장소나 워크트리마다 다른 계정으로 gh를 실행하는 오픈소스 GitHub CLI 래퍼입니다. 커밋 작성자, SSH 키, git push 인증은 건드리지 않아요.",
           )}
         </p>
         <CommandGuide ko={ko} />
@@ -272,6 +272,7 @@ const features = [
     </main>
     <footer>
       <a href="#top">ghplus ↑</a>
+      <a href={profile}>@{maintainer}</a>
       <a href={repo + "/blob/main/LICENSE"}>MIT</a>
       <a href={repo}>GitHub ↗</a>
     </footer>

@@ -18,6 +18,9 @@ for (const lang of ["en", "ko"]) {
     const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     assert.equal(data.url, url);
     assert.equal(data.name, "ghplus");
+    assert.equal(data["@id"], root + "#software");
+    assert.equal(data.codeRepository, data.author.url + "/ghplus");
+    assert.ok(html.includes('href="' + data.author.url + '"'));
     assert.equal(html.match(/<details /g).length, 3);
     for (const [, href] of html.matchAll(/(?:src|href)="(\/[^"]+)"/g)) {
       const path = new URL(href, root).pathname;
@@ -64,7 +67,7 @@ test("Every guide is linked, localized and readable without JavaScript", () => {
   );
   const index = readFileSync("dist/llms.txt", "utf8");
   const titles = new Set();
-  assert.equal(new Set(urls).size, 8);
+  assert.equal(new Set(urls).size, 12);
   for (const url of urls) {
     assert.ok(url.startsWith(root) && index.includes("(" + url + ")"), url);
     const path = url.slice(root.length);
@@ -91,6 +94,18 @@ test("Every guide is linked, localized and readable without JavaScript", () => {
     assert.equal(article["@type"], "TechArticle");
     assert.equal(article.inLanguage, ko ? "ko" : "en");
     assert.equal(article.url, url);
+    assert.equal(article.about["@id"], root + "#software");
+    assert.equal(article.author.name, "justn-hyeok");
+    assert.equal(article.citation.length, 3);
+    for (const link of article.citation) assert.ok(html.includes('href="' + link + '"'), link);
+    assert.ok(article.description.includes("ghplus"));
+    if (slug === "read-only-github-mcp/") {
+      const samples = [...html.matchAll(/<code[^>]*>({.*?})<\/code>/gs)].map((m) =>
+        JSON.parse(m[1].replaceAll("&quot;", '"')),
+      );
+      assert.deepEqual(samples[0].mcpServers.ghplus.args, ["--profile", "work", "mcp"]);
+      assert.equal(samples[1].name, "ghplus_ready");
+    }
     assert.match(html, /<code[^>]*>ghp /);
   }
 });
