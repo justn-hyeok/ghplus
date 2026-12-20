@@ -53,7 +53,7 @@ ghp doctor
 > [!TIP]
 > 계정이 여러 개라면 `ghp profile import --dry-run`으로 목록을 확인한 뒤 `ghp profile import`로 한꺼번에 등록하세요. 로그인 이름이 별칭이 됩니다. [프로필 관리](docs/ko/guide.md#프로필과-저장소-관리)
 
-### 조직별 자동 선택 · 소스 빌드
+### 조직별 자동 선택
 
 `ghp profile route acme work`를 한 번 실행하면 acme의 새 저장소도 work를 씁니다. `ghp profile route acme/sandbox personal`로 예외를 두세요. 직접 지정한 계정이 우선입니다. [규칙 확인과 해제](docs/ko/guide.md#조직과-저장소별-기본-계정)
 
@@ -109,7 +109,7 @@ $ ghp --expect-login alice whoami --json
 | `ghp pr 42 --compact` | 261 → 49 | 2 → 2 |
 | `ghp ci 7 --summary` | 457 → 48 | 3 → 4 |
 
-PR은 개별 검사와 리뷰를 생략합니다. CI는 성공한 작업을 빼고 실패 로그를 한 번 더 읽습니다. 실제 비용이나 속도는 측정하지 않았습니다. [벤치마크 재현 방법과 전체 결과](docs/benchmarks.md)
+PR은 개별 검사와 리뷰를 생략합니다. CI는 성공한 작업을 빼고 실패 로그를 한 번 더 읽습니다. 실제 비용이나 속도는 측정하지 않았습니다. [벤치마크 재현 방법과 전체 결과](https://github.com/justn-hyeok/ghplus/blob/v0.4.0/docs/benchmarks.md)
 
 ### 리뷰와 CI 대기
 

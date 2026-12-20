@@ -24,10 +24,10 @@ Download the archive for your OS and CPU from [Releases](https://github.com/just
 
 For example, on Apple Silicon, verify the archive before extracting it.
 
-    grep '  ghplus_0.3.1_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-    tar -xzf ghplus_0.3.1_darwin_arm64.tar.gz
+    grep '  ghplus_0.4.0_darwin_arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+    tar -xzf ghplus_0.4.0_darwin_arm64.tar.gz
     mkdir -p ~/.local/bin
-    install -m 755 ghplus_0.3.1_darwin_arm64/ghplus ~/.local/bin/ghplus
+    install -m 755 ghplus_0.4.0_darwin_arm64/ghplus ~/.local/bin/ghplus
 
 Put `~/.local/bin` on your `PATH`. For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
 
@@ -93,7 +93,7 @@ Local commands such as `ghplus --help`, `ghplus version`, `ghplus completion`, `
 
 ## Defaults by owner and repository
 
-Check for support with `ghp schema profile route` in a source build. Register profiles first. These defaults apply to new clones too. This example selects personal for acme/sandbox and work for other acme repositories.
+Check for support with `ghp schema profile route` on ghplus v0.4.0 or later. Register profiles first. These defaults apply to new clones too. This example selects personal for acme/sandbox and work for other acme repositories.
 
     ghp profile route acme work
     ghp profile route acme/sandbox personal

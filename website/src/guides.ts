@@ -1,7 +1,7 @@
 export const maintainer = "justn-hyeok";
 export const profile = "https://github.com/" + maintainer;
 export const repo = profile + "/ghplus";
-export const release = "v0.3.1";
+export const release = "v0.4.0";
 export const source = repo + "/blob/" + release + "/";
 export const languages = ["en", "ko"] as const;
 export type Language = (typeof languages)[number];
