@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"strings"
 
+	"ghplus/internal/auth"
 	"ghplus/internal/profile"
 )
 
@@ -31,24 +31,18 @@ func profileCommand(args []string) error {
 		if err := profile.CheckAvailable(args[1]); err != nil {
 			return err
 		}
-		var login, token string
+		var user auth.User
+		var err error
 		if len(args) == 3 {
-			login = args[2]
-			if !profile.ValidLogin(login) {
+			if !profile.ValidLogin(args[2]) {
 				return errors.New("invalid GitHub login")
 			}
-			var err error
-			token, err = account(login)
-			if err != nil {
-				return err
-			}
+			user, _, err = auth.Verify(args[2])
+		} else {
+			user, err = auth.Identity("")
 		}
-		user, err := identity(token)
 		if err != nil {
 			return err
-		}
-		if login != "" && !strings.EqualFold(login, user.Login) {
-			return errMismatch
 		}
 		if err := profile.Add(args[1], user.Login); err != nil {
 			return err

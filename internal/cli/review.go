@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strconv"
 	"strings"
+
+	"ghplus/internal/gh"
 )
 
 // Keep checks, reviews and files on the same PR snapshot.
@@ -54,7 +56,7 @@ type reviewSnapshot struct {
 }
 
 func pullRequest(token, id string, details bool) (any, error) {
-	raw, err := fetch(token, "api", "graphql", "-f", "query="+reviewQuery,
+	raw, err := gh.Fetch(token, "api", "graphql", "-f", "query="+reviewQuery,
 		"-F", "owner={owner}", "-F", "name={repo}", "-F", "number="+id,
 		"-F", "details="+strconv.FormatBool(details), "--jq", ".data.repository.pullRequest")
 	if err != nil {
@@ -62,7 +64,7 @@ func pullRequest(token, id string, details bool) (any, error) {
 	}
 	var p reviewSnapshot
 	if json.Unmarshal(raw, &p) != nil || p.Number <= 0 || strconv.Itoa(p.Number) != strings.TrimLeft(id, "0") || p.HeadRefOid == "" {
-		return nil, errData
+		return nil, gh.ErrData
 	}
 	return p.result(details), nil
 }

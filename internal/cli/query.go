@@ -4,34 +4,17 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"os/exec"
 	"strings"
 
 	"ghplus/internal/agent"
+	"ghplus/internal/auth"
 	"ghplus/internal/gh"
 	"ghplus/internal/profile"
 )
 
 type object = map[string]any
 
-var errRate = errors.New("GitHub rate limit reached; wait for reset")
 var errRepo = errors.New("not in a Git repository")
-var errQuery = errors.New("GitHub query failed")
-var errData = errors.New("invalid GitHub response")
-
-func ghFailure(err, fallback error) error {
-	var exit *exec.ExitError
-	if errors.As(err, &exit) {
-		text := strings.ToLower(string(exit.Stderr))
-		switch {
-		case strings.Contains(text, "rate limit"), strings.Contains(text, "http 429"):
-			return errRate
-		case strings.Contains(text, "http 401"):
-			return errAuth
-		}
-	}
-	return fallback
-}
 
 func problem(err error) any {
 	var many *profileErrors
@@ -48,9 +31,9 @@ func errorDetail(err error) object {
 		code = "PROFILE_NOT_BOUND"
 	case errors.Is(err, profile.ErrNotFound):
 		code = "PROFILE_NOT_FOUND"
-	case errors.Is(err, errMismatch), errors.Is(err, profile.ErrMismatch):
+	case errors.Is(err, auth.ErrMismatch), errors.Is(err, profile.ErrMismatch):
 		code = "LOGIN_MISMATCH"
-	case errors.Is(err, errAuth):
+	case errors.Is(err, gh.ErrAuth):
 		code = "AUTH_REQUIRED"
 	case errors.Is(err, profile.ErrNoPin):
 		code = "PROFILE_NOT_PINNED"
@@ -58,27 +41,14 @@ func errorDetail(err error) object {
 		code = "PROFILE_AMBIGUOUS"
 	case errors.Is(err, errRepo), errors.Is(err, profile.ErrNoRepo):
 		code = "NOT_IN_REPOSITORY"
-	case errors.Is(err, errRate):
+	case errors.Is(err, gh.ErrRate):
 		code = "RATE_LIMITED"
-	case errors.Is(err, errQuery), errors.Is(err, errVerify):
+	case errors.Is(err, gh.ErrQuery), errors.Is(err, auth.ErrVerify):
 		code = "GITHUB_ERROR"
-	case errors.Is(err, errData):
+	case errors.Is(err, gh.ErrData):
 		code = "INVALID_RESPONSE"
 	}
 	return object{"code": code, "message": err.Error(), "retryable": code == "RATE_LIMITED"}
-}
-
-func fetch(token string, args ...string) (json.RawMessage, error) {
-	cmd := gh.Command(args...)
-	cmd.Env = append(cmd.Env, "GH_TOKEN="+token, "GH_PROMPT_DISABLED=1")
-	b, err := cmd.Output()
-	if err != nil {
-		return nil, ghFailure(err, errQuery)
-	}
-	if !json.Valid(b) {
-		return nil, errData
-	}
-	return b, nil
 }
 
 func profilesJSON(verify bool) (any, error) {
@@ -87,7 +57,7 @@ func profilesJSON(verify bool) (any, error) {
 	err := profile.Each(func(name, login string, err error) error {
 		row := object{"profile": name, "login": login}
 		if verify && err == nil {
-			_, _, err = verifiedAccount(login)
+			_, _, err = auth.Verify(login)
 		}
 		if verify {
 			row["authenticated"] = err == nil
@@ -132,11 +102,11 @@ func query(c command) (any, error) {
 	case who:
 		return object{"profile": c.name, "login": login}, nil
 	case diagnose:
-		user, token, err := verifiedAccount(login)
+		user, token, err := auth.Verify(login)
 		if err != nil {
 			return nil, err
 		}
-		message, status := authorCheck(user, token)
+		message, status := auth.AuthorCheck(user, token)
 		return object{"profile": c.name, "login": login, "authenticated": true, "gitAuthor": message, "gitAuthorStatus": status}, nil
 	case branchRuns:
 		c.args, err = branchView(branch, true)
@@ -144,7 +114,7 @@ func query(c command) (any, error) {
 			return nil, err
 		}
 	}
-	token, err := c.commandToken(login)
+	token, err := auth.Token(login, c.expected != "")
 	if err != nil {
 		return nil, err
 	}
@@ -152,23 +122,23 @@ func query(c command) (any, error) {
 		return pullRequest(token, c.args[1], c.action == reviewPR)
 	}
 	if c.action != runJobs {
-		return fetch(token, c.args...)
+		return gh.Fetch(token, c.args...)
 	}
 	if c.wait {
 		cmd := gh.Command("run", "watch", c.args[1], "--interval", "10", "--compact")
 		cmd.Env = append(cmd.Env, "GH_TOKEN="+token, "GH_PROMPT_DISABLED=1")
 		if err := cmd.Run(); err != nil {
-			return nil, ghFailure(err, errQuery)
+			return nil, gh.Failure(err, gh.ErrQuery)
 		}
 	}
 	var out bytes.Buffer
 	if err := gh.WriteRunDetail(&out, c.args[1], token); err != nil {
-		return nil, ghFailure(err, errQuery)
+		return nil, gh.Failure(err, gh.ErrQuery)
 	}
 	if c.wait {
 		var run struct{ Status, Conclusion string }
 		if json.Unmarshal(out.Bytes(), &run) != nil || run.Status != "completed" || run.Conclusion == "" {
-			return nil, errData
+			return nil, gh.ErrData
 		}
 	}
 	if c.failedOnly || c.summary {

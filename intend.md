@@ -29,7 +29,7 @@ AGENTS.md  CONTRIBUTING.md  LICENSE  README.md  README.ko.md  SECURITY.md  go.mo
 
 Baseline `234f3c5` has one executable and 1,375 lines of production code in `internal/cli`. Keep the CLI contract stable throughout the migration.
 
-- [ ] Extract authentication. Check the expected and actual login before guarded online commands. Never persist credentials.
+- [x] Extract authentication. Check the expected and actual login before guarded online commands. Never persist credentials.
 - [ ] Move PR queries and readiness decisions into `internal/pr`. Missing evidence must never produce a positive readiness result.
 - [ ] Move CI queries, waiting and failure summaries into `internal/ci`. Preserve pagination, large IDs and redaction.
 - [ ] Move guides, brand assets, demos and packaging. Update both READMEs, cross-links, workflows and archive contents together.

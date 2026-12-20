@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"ghplus/internal/agent"
+	"ghplus/internal/auth"
 	"ghplus/internal/gh"
 	"ghplus/internal/profile"
 )
@@ -100,7 +101,7 @@ func Run(args []string) error {
 			return err
 		}
 	}
-	token, err := c.commandToken(login)
+	token, err := auth.Token(login, c.expected != "")
 	if err != nil {
 		return err
 	}
@@ -121,7 +122,7 @@ func (c *command) resolve() (login, branch string, err error) {
 		}
 	}
 	if err == nil && c.expected != "" && !strings.EqualFold(c.expected, login) {
-		err = errMismatch
+		err = auth.ErrMismatch
 	}
 	return
 }

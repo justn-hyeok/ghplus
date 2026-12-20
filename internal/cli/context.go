@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strings"
 
+	"ghplus/internal/auth"
+	"ghplus/internal/gh"
 	"ghplus/internal/git"
 )
 
@@ -43,18 +45,18 @@ func contextQuery(c command) (any, error) {
 	if branch == "" {
 		return nil, errors.New("context needs a checked-out branch")
 	}
-	user, token, err := verifiedAccount(login)
+	user, token, err := auth.Verify(login)
 	if err != nil {
 		return nil, err
 	}
 	first := func(args ...string) (map[string]json.RawMessage, error) {
-		raw, err := fetch(token, append(args, "--repo", m[1], "--limit", "1")...)
+		raw, err := gh.Fetch(token, append(args, "--repo", m[1], "--limit", "1")...)
 		if err != nil {
 			return nil, err
 		}
 		var rows []map[string]json.RawMessage
 		if json.Unmarshal(raw, &rows) != nil {
-			return nil, errData
+			return nil, gh.ErrData
 		}
 		if len(rows) == 0 {
 			return nil, nil
@@ -77,16 +79,16 @@ func contextQuery(c command) (any, error) {
 	if ci != nil && string(ci["conclusion"]) == `"failure"` {
 		id := string(ci["databaseId"])
 		if !validID(id) {
-			return nil, errData
+			return nil, gh.ErrData
 		}
-		count, err := fetch(token, "run", "view", id, "--repo", m[1], "--json", "jobs", "--jq", `[.jobs[] | select(.conclusion == "failure")] | length`)
+		count, err := gh.Fetch(token, "run", "view", id, "--repo", m[1], "--json", "jobs", "--jq", `[.jobs[] | select(.conclusion == "failure")] | length`)
 		if err != nil {
 			return nil, err
 		}
 		ci["failedJobs"] = count
 	}
 	if c.action == statusView {
-		result["gitAuthor"], result["gitAuthorStatus"] = authorCheck(user, token)
+		result["gitAuthor"], result["gitAuthorStatus"] = auth.AuthorCheck(user, token)
 	}
 	result["authenticated"], result["pullRequest"], result["ci"] = true, pr, ci
 	return result, nil

@@ -2,12 +2,11 @@ package cli
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"strings"
 
-	"ghplus/internal/gh"
+	"ghplus/internal/auth"
 	"ghplus/internal/profile"
 )
 
@@ -28,10 +27,9 @@ func importProfiles(preview, asJSON bool) error {
 		return err
 	}
 
-	data, err := gh.Command("auth", "status", "--hostname", "github.com", "--json", "hosts", "--jq", `[.hosts["github.com"][] | {login,state}]`).Output()
-	var accounts []struct{ Login, State string }
-	if err != nil || json.Unmarshal(data, &accounts) != nil || len(accounts) == 0 {
-		return ghFailure(err, errors.New("cannot list saved accounts; check gh auth status --hostname github.com --json hosts"))
+	accounts, err := auth.SavedLogins()
+	if err != nil {
+		return err
 	}
 	rows := make([]importResult, 0, len(accounts))
 	for _, a := range accounts {

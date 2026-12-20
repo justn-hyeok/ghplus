@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"ghplus/internal/gh"
 	"ghplus/internal/profile"
 )
 
@@ -79,7 +80,7 @@ func TestAgentQueries(t *testing.T) {
 	check("whoami --json", "alice", false)
 	check("context --local", "org/demo", false)
 	check("context --local", `"authenticated":null`, false)
-	if err := Run([]string{"mine"}); err != errAuth {
+	if err := Run([]string{"mine"}); err != gh.ErrAuth {
 		t.Fatalf("expected authentication error, got %v", err)
 	}
 	check("doctor --json", "AUTH_REQUIRED", true)
@@ -197,6 +198,7 @@ func TestAgentCLI(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
 func TestInvalidJobs(t *testing.T) {
 	for _, data := range []string{`{}`, `{"jobs":[5]}`} {
 		if _, err := filterRun([]byte(data), true, "", "1"); err == nil {

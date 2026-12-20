@@ -30,14 +30,14 @@ func filterRun(data []byte, summary bool, token, id string) (any, error) {
 	var run map[string]json.RawMessage
 	var jobs []json.RawMessage
 	if json.Unmarshal(data, &run) != nil || json.Unmarshal(run["jobs"], &jobs) != nil {
-		return nil, errData
+		return nil, gh.ErrData
 	}
 	filtered := []json.RawMessage{}
 	failures := []object{}
 	for _, raw := range jobs {
 		var j job
 		if json.Unmarshal(raw, &j) != nil {
-			return nil, errData
+			return nil, gh.ErrData
 		}
 		if !failed(j.Conclusion) {
 			continue
