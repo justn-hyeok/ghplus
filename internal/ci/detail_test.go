@@ -1,9 +1,8 @@
 package ci
 
 import (
-	"bytes"
-	"errors"
-	"io"
+	"encoding/json"
+
 	"os"
 	"path/filepath"
 	"testing"
@@ -31,27 +30,19 @@ esac`
 	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte(fake), 0700); err != nil {
 		t.Fatal(err)
 	}
-	reader, writer := io.Pipe()
-	reader.Close()
-	defer writer.Close()
-	if err := writeRunDetail(writer, "1", ""); !errors.Is(err, io.ErrClosedPipe) {
-		t.Fatal("lost output error", err)
-	}
-	var out bytes.Buffer
-	if err := writeRunDetail(&out, "1", ""); err != nil {
-		t.Fatal(err)
-	}
-	if out.String() != `{"databaseId":9007199254740993,"jobs":[{"databaseId":1},{"databaseId":2}]}`+"\n" {
-		t.Fatal(out.String())
-	}
-	out.Reset()
-	if err := writeRunDetail(&out, "5", ""); err != nil || out.String() != `{"databaseId":9007199254740993,"jobs":[]}`+"\n" {
-		t.Fatal(out.String(), err)
+	for id, want := range map[string]string{
+		"1": `{"databaseId":9007199254740993,"jobs":[{"databaseId":1},{"databaseId":2}]}`,
+		"5": `{"databaseId":9007199254740993,"jobs":[]}`,
+	} {
+		v, err := Run("", id, Options{})
+		out, e := json.Marshal(v)
+		if err != nil || e != nil || string(out) != want {
+			t.Fatal(id, string(out), err, e)
+		}
 	}
 	for _, id := range []string{"2", "3", "4", "6", "7"} {
-		out.Reset()
-		if err := writeRunDetail(&out, id, ""); err == nil || out.Len() != 0 {
-			t.Fatal("partial result", out.String(), err)
+		if v, err := Run("", id, Options{}); err == nil || v != nil {
+			t.Fatal("partial result", v, err)
 		}
 	}
 }

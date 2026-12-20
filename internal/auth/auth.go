@@ -15,7 +15,7 @@ var ErrMismatch = errors.New("GitHub login mismatch")
 var ErrVerify = errors.New("cannot verify GitHub login; check authentication and network")
 
 func account(login string) (string, error) {
-	b, err := gh.Command("auth", "token", "--hostname", "github.com", "--user", login).Output()
+	b, err := gh.AuthenticatedCommand("", "auth", "token", "--hostname", "github.com", "--user", login).Output()
 	token := strings.TrimSpace(string(b))
 	if err != nil || token == "" {
 		return "", gh.ErrAuth
@@ -39,10 +39,7 @@ type User struct {
 
 func Identity(token string) (User, error) {
 	var user User
-	c := gh.Command("api", "user", "--hostname", "github.com", "--jq", "{login,id,email}")
-	if token != "" {
-		c.Env = append(c.Env, "GH_TOKEN="+token)
-	}
+	c := gh.AuthenticatedCommand(token, "api", "user", "--hostname", "github.com", "--jq", "{login,id,email}")
 	b, err := c.Output()
 	if err != nil || json.Unmarshal(b, &user) != nil || !profile.ValidLogin(user.Login) {
 		return User{}, gh.Failure(err, ErrVerify)
@@ -90,8 +87,7 @@ func AuthorCheck(user User, token string) (message, status string) {
 	if strings.EqualFold(email, user.Email) {
 		return "matches the selected GitHub profile email", "match"
 	}
-	cmd := gh.Command("api", "user/emails", "--hostname", "github.com", "--paginate", "--jq", ".[] | select(.verified == true) | .email")
-	cmd.Env = append(cmd.Env, "GH_TOKEN="+token)
+	cmd := gh.AuthenticatedCommand(token, "api", "user/emails", "--hostname", "github.com", "--paginate", "--jq", ".[] | select(.verified == true) | .email")
 	data, err := cmd.Output()
 	if err != nil || len(strings.TrimSpace(string(data))) == 0 {
 		return unknown, "unknown"
@@ -107,7 +103,7 @@ func AuthorCheck(user User, token string) (message, status string) {
 type SavedLogin struct{ Login, State string }
 
 func SavedLogins() ([]SavedLogin, error) {
-	data, err := gh.Command("auth", "status", "--hostname", "github.com", "--json", "hosts", "--jq", `[.hosts["github.com"][] | {login,state}]`).Output()
+	data, err := gh.AuthenticatedCommand("", "auth", "status", "--hostname", "github.com", "--json", "hosts", "--jq", `[.hosts["github.com"][] | {login,state}]`).Output()
 	var accounts []SavedLogin
 	if err != nil || json.Unmarshal(data, &accounts) != nil || len(accounts) == 0 {
 		return nil, gh.Failure(err, errors.New("cannot list saved accounts; check gh auth status --hostname github.com --json hosts"))

@@ -26,23 +26,35 @@ func failed(conclusion string) bool {
 }
 
 // Retain raw job objects in failed-only mode so large IDs and timestamps survive.
-func filterRun(data []byte, summary bool, token, id string) (any, error) {
-	var run map[string]json.RawMessage
+func (r *runDetail) failedOnly() (any, error) {
 	var jobs []json.RawMessage
-	if json.Unmarshal(data, &run) != nil || json.Unmarshal(run["jobs"], &jobs) != nil {
+	if json.Unmarshal(r.jobs, &jobs) != nil {
 		return nil, gh.ErrData
 	}
-	filtered := []json.RawMessage{}
-	failures := []map[string]any{}
+	filtered := jobs[:0]
 	for _, raw := range jobs {
 		var j job
 		if json.Unmarshal(raw, &j) != nil {
 			return nil, gh.ErrData
 		}
+		if failed(j.Conclusion) {
+			filtered = append(filtered, raw)
+		}
+	}
+	r.fields["jobs"], _ = json.Marshal(filtered)
+	return r.fields, nil
+}
+
+func (r *runDetail) summary(token, id string) (any, error) {
+	var jobs []job
+	if json.Unmarshal(r.jobs, &jobs) != nil {
+		return nil, gh.ErrData
+	}
+	failures := []map[string]any{}
+	for _, j := range jobs {
 		if !failed(j.Conclusion) {
 			continue
 		}
-		filtered = append(filtered, raw)
 		steps := []string{}
 		for _, s := range j.Steps {
 			if failed(s.Conclusion) {
@@ -51,14 +63,10 @@ func filterRun(data []byte, summary bool, token, id string) (any, error) {
 		}
 		failures = append(failures, map[string]any{"name": j.Name, "conclusion": j.Conclusion, "steps": steps})
 	}
-	if !summary {
-		run["jobs"], _ = json.Marshal(filtered)
-		return run, nil
-	}
+	run := r.fields
 	result := map[string]any{"databaseId": run["databaseId"], "conclusion": run["conclusion"], "status": run["status"], "failedJobs": failures}
 	if len(failures) > 0 {
-		cmd := gh.Command("run", "view", id, "--log-failed")
-		cmd.Env = append(cmd.Env, "GH_TOKEN="+token, "GH_PROMPT_DISABLED=1")
+		cmd := gh.AuthenticatedCommand(token, "run", "view", id, "--log-failed")
 		var hints failureHints
 		cmd.Stdout = &hints
 		result["logsAvailable"] = cmd.Run() == nil

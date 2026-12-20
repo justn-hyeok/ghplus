@@ -19,6 +19,12 @@ Use the total from `go tool cover` for the combined result. CI checks that every
     go test -run '^$' -fuzz '^FuzzCommand$' -fuzztime=10s ./internal/cli
     go test -run '^$' -fuzz '^FuzzNames$' -fuzztime=10s ./internal/profile
 
+## Measure local changes
+
+    go test -run '^$' -bench 'Benchmark(LocalContext|FilterRun)$' -benchmem -count=5 ./internal/cli ./internal/ci
+
+Compare the same machine and Go version. The local context benchmark uses a temporary checkout and real Git processes. The CI benchmark filters 200 successful jobs and encodes the result, excluding network and log retrieval. Neither benchmark uses a GitHub login.
+
 ## Find the right code
 
 See [the repository layout](intend.md) for the migration checks.

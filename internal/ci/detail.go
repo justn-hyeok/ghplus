@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"io"
 
 	"ghplus/internal/gh"
 )
@@ -16,11 +15,16 @@ def common: {name,status,conclusion:(.conclusion // ""),
 .jobs | map(common + {databaseId:.id,url:.html_url,
   steps:((.steps // []) | map(common + {number}))})`
 
-func writeRunDetail(out io.Writer, id, token string) error {
+type runDetail struct {
+	header json.RawMessage
+	fields map[string]json.RawMessage
+	jobs   json.RawMessage
+}
+
+func fetchRun(id, token string) (*runDetail, error) {
 	path := "repos/{owner}/{repo}/actions/runs/" + id
 	fetch := func(args ...string) ([]byte, error) {
-		c := gh.Command(args...)
-		c.Env = append(c.Env, "GH_TOKEN="+token)
+		c := gh.AuthenticatedCommand(token, args...)
 		return c.Output()
 	}
 	var pages []byte
@@ -33,44 +37,37 @@ func writeRunDetail(out io.Writer, id, token string) error {
 	data, err := fetch("run", "view", id, "--json", "databaseId,workflowName,status,conclusion,url")
 	<-done
 	if err != nil || jobsErr != nil {
-		return errors.Join(err, jobsErr)
+		return nil, errors.Join(err, jobsErr)
 	}
 	var run map[string]json.RawMessage
 	if err := json.Unmarshal(data, &run); err != nil {
-		return err
+		return nil, err
 	}
 	if id := run["databaseId"]; id == nil || string(id) == "null" {
-		return errors.New("missing workflow run ID")
+		return nil, errors.New("missing workflow run ID")
 	}
 
-	// gh --paginate --jq emits one compact array per line. Join in place before writing anything.
+	// gh --paginate --jq emits one compact array per line. Reuse the first opening bracket and join pages in place.
 	pages = bytes.TrimSpace(pages)
 	if len(pages) == 0 {
-		return errors.New("missing jobs response")
+		return nil, errors.New("missing jobs response")
 	}
-	jobs := pages[:0]
+	jobs := pages[:1]
 	for len(pages) > 0 {
 		page, rest, _ := bytes.Cut(pages, []byte("\n"))
 		pages = rest
 		page = bytes.TrimSpace(page)
 		if len(page) < 2 || page[0] != '[' || !json.Valid(page) {
-			return errors.New("invalid jobs page")
+			return nil, errors.New("invalid jobs page")
 		}
 		body := bytes.TrimSpace(page[1 : len(page)-1])
 		if len(body) == 0 {
 			continue
 		}
-		if len(jobs) > 0 {
+		if len(jobs) > 1 {
 			jobs = append(jobs, ',')
 		}
 		jobs = append(jobs, body...)
 	}
-	data = bytes.TrimSpace(data)
-	header := append(data[:len(data)-1], `,"jobs":[`...)
-	for _, part := range [][]byte{header, jobs, []byte("]}\n")} {
-		if _, err := bytes.NewReader(part).WriteTo(out); err != nil {
-			return err
-		}
-	}
-	return nil
+	return &runDetail{header: bytes.TrimSpace(data), fields: run, jobs: append(jobs, ']')}, nil
 }

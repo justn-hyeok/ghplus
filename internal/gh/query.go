@@ -28,8 +28,7 @@ func Failure(err, fallback error) error {
 }
 
 func Fetch(token string, args ...string) (json.RawMessage, error) {
-	cmd := Command(args...)
-	cmd.Env = append(cmd.Env, "GH_TOKEN="+token, "GH_PROMPT_DISABLED=1")
+	cmd := AuthenticatedCommand(token, args...)
 	b, err := cmd.Output()
 	if err != nil {
 		return nil, Failure(err, ErrQuery)

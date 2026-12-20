@@ -1,12 +1,27 @@
 package ci
 
-import "testing"
+import (
+	"encoding/json"
+	"testing"
+)
 
 func TestInvalidJobs(t *testing.T) {
-	for _, data := range []string{`{}`, `{"jobs":[5]}`} {
-		if _, err := filterRun([]byte(data), true, "", "1"); err == nil {
+	for _, data := range []string{`{}`, `[5]`} {
+		run := runDetail{jobs: json.RawMessage(data)}
+		if _, err := run.failedOnly(); err == nil {
 			t.Fatal("invalid job accepted")
 		}
+		if _, err := run.summary("", "1"); err == nil {
+			t.Fatal("invalid job accepted")
+		}
+	}
+}
+
+func TestFailedOnlyRetainsJob(t *testing.T) {
+	const failedJob = `{"databaseId":9007199254740993,"conclusion":"failure","extra":true}`
+	run := runDetail{fields: map[string]json.RawMessage{}, jobs: json.RawMessage(`[{"conclusion":"success"},` + failedJob + "]")}
+	if _, err := run.failedOnly(); err != nil || string(run.fields["jobs"]) != "["+failedJob+"]" {
+		t.Fatal(run.fields, err)
 	}
 }
 
