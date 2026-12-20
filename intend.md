@@ -32,8 +32,8 @@ Baseline `234f3c5` has one executable and 1,375 lines of production code in `int
 - [x] Extract authentication. Check the expected and actual login before guarded online commands. Never persist credentials.
 - [x] Move PR queries and readiness decisions into `internal/pr`. Missing evidence must never produce a positive readiness result.
 - [x] Move CI queries, waiting and failure summaries into `internal/ci`. Preserve pagination, large IDs and redaction.
-- [ ] Move guides, brand assets, demos and packaging. Update both READMEs, cross-links, workflows and archive contents together.
-- [ ] Move the executable and its tests to `cmd/ghplus`. Update all source builds and support both the previous and new layouts in the Homebrew tap.
+- [x] Move guides, brand assets, demos and packaging. Update both READMEs, cross-links, workflows and archive contents together.
+- [x] Move the executable and its tests to `cmd/ghplus`. Update all source builds and support both the previous and new layouts in the Homebrew tap.
 - [ ] Verify the final tree and record evidence below.
 
 ## Acceptance checks

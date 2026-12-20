@@ -1,4 +1,4 @@
-[← ghplus](../README.md) · [한국어](guide.ko.md)
+[← ghplus](../../README.md) · [한국어](../ko/guide.md)
 
 # ghplus guide
 
@@ -38,7 +38,7 @@ Requires macOS or Linux, Git, Go 1.23+ and a recent `gh` that supports `gh auth 
     git clone https://github.com/justn-hyeok/ghplus.git
     cd ghplus
     mkdir -p ~/.local/bin
-    go build -o ~/.local/bin/ghplus .
+    go build -o ~/.local/bin/ghplus ./cmd/ghplus
 
 Put `~/.local/bin` on your `PATH`. For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
 
@@ -123,7 +123,7 @@ Append `--json` to a dashboard or query shortcut. Other commands such as `ghplus
 
 ## Set up with an AI agent
 
-Replace the three placeholders and paste this into your coding agent. The [agent guide](../AGENTS.md) covers installation, existing profiles and account verification.
+Replace the three placeholders and paste this into your coding agent. The [agent guide](../../AGENTS.md) covers installation, existing profiles and account verification.
 
 ```text
 Read https://raw.githubusercontent.com/justn-hyeok/ghplus/main/AGENTS.md
@@ -132,7 +132,7 @@ login <username>. Ask before replacing a different binding. Verify the
 result with ghplus whoami and ghplus doctor.
 ```
 
-Already configured? Run `ghplus agent install` to install the [reusable skill](../internal/agent/SKILL.md), or [connect an MCP client](#read-only-mcp-server).
+Already configured? Run `ghplus agent install` to install the [reusable skill](../../internal/agent/SKILL.md), or [connect an MCP client](#read-only-mcp-server).
 
 ## Agent workflows
 
@@ -140,7 +140,7 @@ The profile import, switch, repair, status, review, readiness, login guard and C
 
 ### Install the skill
 
-Run one command for your agent. Each installs the embedded [SKILL.md](../internal/agent/SKILL.md) locally without contacting GitHub.
+Run one command for your agent. Each installs the embedded [SKILL.md](../../internal/agent/SKILL.md) locally without contacting GitHub.
 
 | Command | Destination |
 | --- | --- |
@@ -276,6 +276,6 @@ For a manual installation, remove the optional shortcut only if it points to `gh
 
 ## Contribute
 
-ghplus is actively developed. Start with the [development guide](../CONTRIBUTING.md) or [open an issue](https://github.com/justn-hyeok/ghplus/issues/new/choose). Use [private reporting](../SECURITY.md) for security concerns.
+ghplus is actively developed. Start with the [development guide](../../CONTRIBUTING.md) or [open an issue](https://github.com/justn-hyeok/ghplus/issues/new/choose). Use [private reporting](../../SECURITY.md) for security concerns.
 
-[MIT license](../LICENSE)
+[MIT license](../../LICENSE)

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="docs/assets/ghplus.svg"><img src="docs/assets/banner.svg" width="100%" alt="gh+ · ghplus"></a>
+  <a href="docs/assets/brand/ghplus.svg"><img src="docs/assets/brand/banner.svg" width="100%" alt="gh+ · ghplus"></a>
 </p>
 
 <h1 align="center">GitHub 계정은 두 개, 터미널은 하나.</h1>
@@ -12,9 +12,9 @@
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/github/license/justn-hyeok/ghplus?color=77a849"></a>
 </p>
 
-<p align="center"><a href="#설치">설치</a> · <a href="#첫-설정">빠른 시작</a> · <a href="#에이전트-작업-흐름">AI 에이전트</a> · <a href="docs/guide.ko.md">사용 가이드</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="#설치">설치</a> · <a href="#첫-설정">빠른 시작</a> · <a href="#에이전트-작업-흐름">AI 에이전트</a> · <a href="docs/ko/guide.md">사용 가이드</a> · <a href="README.md">English</a></p>
 
-![garden에서 api로 이동하면 ghp whoami 결과가 personal(alice)에서 work(alice-dev)로 바뀝니다.](docs/assets/profiles.gif)
+![garden에서 api로 이동하면 ghp whoami 결과가 personal(alice)에서 work(alice-dev)로 바뀝니다.](docs/assets/demos/profiles.gif)
 
 ## 설치
 
@@ -24,7 +24,7 @@ brew install justn-hyeok/tap/ghplus
 
 Homebrew로 설치하면 `ghplus`와 단축 명령 `ghp`를 모두 쓸 수 있습니다. 이미 `gh`에 로그인했다면 바로 설정하세요. 처음이라면 `gh auth login`부터 실행하세요.
 
-[macOS·Linux 바이너리](https://github.com/justn-hyeok/ghplus/releases/latest) · [다운로드 검증](docs/guide.ko.md#바이너리-다운로드) · [소스에서 빌드](#소스에서-빌드)
+[macOS·Linux 바이너리](https://github.com/justn-hyeok/ghplus/releases/latest) · [다운로드 검증](docs/ko/guide.md#바이너리-다운로드) · [소스에서 빌드](#소스에서-빌드)
 
 ## 첫 설정
 
@@ -47,7 +47,7 @@ ghp doctor
 터미널 두 개를 열어 두고 각각 `ghp pr list`를 실행해 보세요. `gh auth switch`를 매번 실행할 필요 없이 각 폴더에 연결된 계정으로 PR을 조회합니다. 같은 저장소에서 만든 워크트리마다 다른 계정을 쓸 수도 있습니다.
 
 > [!TIP]
-> 계정이 여러 개라면 `ghp profile import --dry-run`으로 목록을 확인한 뒤 `ghp profile import`로 한꺼번에 등록하세요. 로그인 이름이 별칭이 됩니다. [프로필 관리](docs/guide.ko.md#프로필과-저장소-관리)
+> 계정이 여러 개라면 `ghp profile import --dry-run`으로 목록을 확인한 뒤 `ghp profile import`로 한꺼번에 등록하세요. 로그인 이름이 별칭이 됩니다. [프로필 관리](docs/ko/guide.md#프로필과-저장소-관리)
 
 ## 잘못된 계정으로 글을 올리기 전에
 
@@ -60,7 +60,7 @@ $ ghp --expect-login alice whoami --json
 
 글을 쓸 때도 `ghp --expect-login alice issue create`처럼 같은 옵션을 붙이세요. 로그인이 다르면 이슈를 만들기 전에 멈춥니다.
 
-인증 정보는 GitHub CLI가 관리합니다. ghplus는 별칭과 로그인 이름을 로컬에 저장합니다. Git 작성자, SSH, `git push` 인증은 별도입니다. [계정 선택과 인증 범위](docs/guide.ko.md#동작-범위와-인증)
+인증 정보는 GitHub CLI가 관리합니다. ghplus는 별칭과 로그인 이름을 로컬에 저장합니다. Git 작성자, SSH, `git push` 인증은 별도입니다. [계정 선택과 인증 범위](docs/ko/guide.md#동작-범위와-인증)
 
 ## 단축 명령
 
@@ -73,7 +73,7 @@ $ ghp --expect-login alice whoami --json
 | 어느 CI 단계가 실패했을까? | `ghp ci 123456 --summary` |
 | 내가 열어 둔 PR은 어디 있을까? | `ghp mine` |
 
-다른 명령은 `gh`로 전달됩니다. 원래 명령을 실행하려면 `ghp -- pr status`를, 한 번만 다른 프로필을 쓰려면 `ghp --profile work mine`을 사용하세요. [전체 단축 명령](docs/guide.ko.md#단축-명령)
+다른 명령은 `gh`로 전달됩니다. 원래 명령을 실행하려면 `ghp -- pr status`를, 한 번만 다른 프로필을 쓰려면 `ghp --profile work mine`을 사용하세요. [전체 단축 명령](docs/ko/guide.md#단축-명령)
 
 ## 에이전트 작업 흐름
 
@@ -87,7 +87,7 @@ ghp ci 123456 --wait --summary   # 실행이 끝나면 JSON 하나로 결과 반
 
 `ready`는 머지를 실행하지 않습니다. 검사 결과나 리뷰 결정이 빠져 있으면 `ready: true`를 반환하지 않습니다. CI는 명령이 성공해도 `conclusion`을 확인하세요.
 
-[머지 준비 상태와 리뷰 조회 한도, CI 대기 방법](docs/guide.ko.md#리뷰와-ci-대기)에서 각 명령의 결과를 해석하는 방법을 확인하세요.
+[머지 준비 상태와 리뷰 조회 한도, CI 대기 방법](docs/ko/guide.md#리뷰와-ci-대기)에서 각 명령의 결과를 해석하는 방법을 확인하세요.
 
 ### AI 에이전트로 설정하기
 
@@ -109,7 +109,7 @@ https://raw.githubusercontent.com/justn-hyeok/ghplus/main/AGENTS.md 문서를 �
 
 ### 읽기 전용 MCP 서버
 
-작업 폴더에서 `ghp mcp`를 실행하면 표준 입출력으로 읽기 전용 조회를 할 수 있습니다. [클라이언트 설정과 도구](docs/guide.ko.md#읽기-전용-mcp-서버) · [JSON 오류](docs/guide.ko.md#json과-오류)
+작업 폴더에서 `ghp mcp`를 실행하면 표준 입출력으로 읽기 전용 조회를 할 수 있습니다. [클라이언트 설정과 도구](docs/ko/guide.md#읽기-전용-mcp-서버) · [JSON 오류](docs/ko/guide.md#json과-오류)
 
 ## 소스에서 빌드
 
@@ -118,7 +118,7 @@ macOS 또는 Linux에서 Git, Go 1.23 이상, `gh auth token --user`를 지원�
     git clone https://github.com/justn-hyeok/ghplus.git
     cd ghplus
     mkdir -p ~/.local/bin
-    go build -o ~/.local/bin/ghplus .
+    go build -o ~/.local/bin/ghplus ./cmd/ghplus
 
 `~/.local/bin`을 `PATH`에 추가하세요. `ghp`라는 이름이 비어 있다면 `ln -s ghplus ~/.local/bin/ghp`로 단축 명령을 만들 수 있습니다.
 
@@ -126,4 +126,4 @@ macOS 또는 Linux에서 Git, Go 1.23 이상, `gh auth token --user`를 지원�
 
 ghplus는 활발히 개발 중입니다. [테스트 실행](CONTRIBUTING.md#run-locally) · [버그 제보](https://github.com/justn-hyeok/ghplus/issues/new/choose) · [보안 문제 비공개 제보](SECURITY.md)
 
-[업데이트](docs/guide.ko.md#homebrew) · [제거](docs/guide.ko.md#제거) · [MIT 라이선스](LICENSE)
+[업데이트](docs/ko/guide.md#homebrew) · [제거](docs/ko/guide.md#제거) · [MIT 라이선스](LICENSE)

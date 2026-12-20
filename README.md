@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="docs/assets/ghplus.svg"><img src="docs/assets/banner.svg" width="100%" alt="gh+ · ghplus"></a>
+  <a href="docs/assets/brand/ghplus.svg"><img src="docs/assets/brand/banner.svg" width="100%" alt="gh+ · ghplus"></a>
 </p>
 
 <h1 align="center">Two GitHub accounts. One terminal.</h1>
@@ -12,9 +12,9 @@
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/github/license/justn-hyeok/ghplus?color=77a849"></a>
 </p>
 
-<p align="center"><a href="#install">Install</a> · <a href="#first-checkout">Quick start</a> · <a href="#agent-workflows">AI agents</a> · <a href="docs/guide.md">Docs</a> · <a href="README.ko.md">한국어</a></p>
+<p align="center"><a href="#install">Install</a> · <a href="#first-checkout">Quick start</a> · <a href="#agent-workflows">AI agents</a> · <a href="docs/en/guide.md">Docs</a> · <a href="README.ko.md">한국어</a></p>
 
-![After cd ../api, ghp whoami changes from personal (alice) to work (alice-dev).](docs/assets/profiles.gif)
+![After cd ../api, ghp whoami changes from personal (alice) to work (alice-dev).](docs/assets/demos/profiles.gif)
 
 ## Install
 
@@ -24,7 +24,7 @@ brew install justn-hyeok/tap/ghplus
 
 Homebrew installs both `ghplus` and its shortcut `ghp`. Already signed in with `gh`? Skip straight to setup. Otherwise, run `gh auth login` first.
 
-[macOS and Linux binaries](https://github.com/justn-hyeok/ghplus/releases/latest) · [Verify a download](docs/guide.md#download-a-binary) · [Build from source](#build-from-source)
+[macOS and Linux binaries](https://github.com/justn-hyeok/ghplus/releases/latest) · [Verify a download](docs/en/guide.md#download-a-binary) · [Build from source](#build-from-source)
 
 ## First checkout
 
@@ -47,7 +47,7 @@ ghp doctor
 Keep both terminals open. Run `ghp pr list` in either one. Each uses its own login without `gh auth switch`. Linked worktrees can use different accounts too.
 
 > [!TIP]
-> Have several logins? Preview `ghp profile import --dry-run`, then use `ghp profile import` to register them by login name. [Manage profiles](docs/guide.md#manage-profiles-and-checkouts)
+> Have several logins? Preview `ghp profile import --dry-run`, then use `ghp profile import` to register them by login name. [Manage profiles](docs/en/guide.md#manage-profiles-and-checkouts)
 
 ## Catch the wrong account before posting
 
@@ -60,7 +60,7 @@ $ ghp --expect-login alice whoami --json
 
 Use the same guard on writes, for example `ghp --expect-login alice issue create`. If the login differs, ghplus stops before creating the issue.
 
-GitHub CLI keeps your credentials. ghplus stores aliases and login names locally. Git author identity, SSH and `git push` use separate settings. [How account selection works](docs/guide.md#scope)
+GitHub CLI keeps your credentials. ghplus stores aliases and login names locally. Git author identity, SSH and `git push` use separate settings. [How account selection works](docs/en/guide.md#scope)
 
 ## Shortcuts
 
@@ -73,7 +73,7 @@ GitHub CLI keeps your credentials. ghplus stores aliases and login names locally
 | Which CI steps failed? | `ghp ci 123456 --summary` |
 | Where are my open PRs? | `ghp mine` |
 
-Other commands pass through to `gh`. Use `ghp -- pr status` for the original command or `ghp --profile work mine` for a one-off profile. [All shortcuts](docs/guide.md#shortcuts)
+Other commands pass through to `gh`. Use `ghp -- pr status` for the original command or `ghp --profile work mine` for a one-off profile. [All shortcuts](docs/en/guide.md#shortcuts)
 
 ## Agent workflows
 
@@ -87,7 +87,7 @@ ghp ci 123456 --wait --summary   # One JSON result when the run ends
 
 `ready` never merges. A missing check or review decision cannot produce `ready: true`. For CI, read `conclusion` even when the command exits successfully.
 
-See [PR readiness, review limits and CI waiting](docs/guide.md#review-and-wait) for the full output contract.
+See [PR readiness, review limits and CI waiting](docs/en/guide.md#review-and-wait) for the full output contract.
 
 ### Set up with an AI agent
 
@@ -109,7 +109,7 @@ Already configured? Run `ghp agent install` for the [agent skill](internal/agent
 
 ### Read-only MCP server
 
-Start `ghp mcp` in the checkout for read-only queries over stdio. [Client configuration and tools](docs/guide.md#read-only-mcp-server) · [JSON errors](docs/guide.md#json-and-errors)
+Start `ghp mcp` in the checkout for read-only queries over stdio. [Client configuration and tools](docs/en/guide.md#read-only-mcp-server) · [JSON errors](docs/en/guide.md#json-and-errors)
 
 ## Build from source
 
@@ -118,7 +118,7 @@ Requires macOS or Linux, Git, Go 1.23+ and a recent `gh` that supports `gh auth 
     git clone https://github.com/justn-hyeok/ghplus.git
     cd ghplus
     mkdir -p ~/.local/bin
-    go build -o ~/.local/bin/ghplus .
+    go build -o ~/.local/bin/ghplus ./cmd/ghplus
 
 Put `~/.local/bin` on your `PATH`. For the optional short command, run `ln -s ghplus ~/.local/bin/ghp` if the name is available.
 
@@ -126,4 +126,4 @@ Put `~/.local/bin` on your `PATH`. For the optional short command, run `ln -s gh
 
 ghplus is actively developed. [Run the tests](CONTRIBUTING.md#run-locally), [report a bug](https://github.com/justn-hyeok/ghplus/issues/new/choose) or [report a security issue privately](SECURITY.md).
 
-[Upgrade](docs/guide.md#homebrew) · [Uninstall](docs/guide.md#uninstall) · [MIT license](LICENSE)
+[Upgrade](docs/en/guide.md#homebrew) · [Uninstall](docs/en/guide.md#uninstall) · [MIT license](LICENSE)

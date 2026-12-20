@@ -1,4 +1,4 @@
-[← ghplus](../README.ko.md) · [English](guide.md)
+[← ghplus](../../README.ko.md) · [English](../en/guide.md)
 
 # ghplus 사용 가이드
 
@@ -38,7 +38,7 @@ macOS 또는 Linux에서 Git, Go 1.23 이상, `gh auth token --user`를 지원�
     git clone https://github.com/justn-hyeok/ghplus.git
     cd ghplus
     mkdir -p ~/.local/bin
-    go build -o ~/.local/bin/ghplus .
+    go build -o ~/.local/bin/ghplus ./cmd/ghplus
 
 `~/.local/bin`을 `PATH`에 추가하세요. `ghp`라는 이름이 비어 있다면 `ln -s ghplus ~/.local/bin/ghp`로 단축 명령을 만들 수 있습니다.
 
@@ -123,7 +123,7 @@ Review: APPROVED
 
 ## AI 에이전트로 설정하기
 
-아래 세 자리표시자를 바꿔 코딩 에이전트에 붙여 넣으세요. [에이전트 가이드](../AGENTS.md)에 설치와 기존 프로필 확인, 계정 검증 절차가 있습니다.
+아래 세 자리표시자를 바꿔 코딩 에이전트에 붙여 넣으세요. [에이전트 가이드](../../AGENTS.md)에 설치와 기존 프로필 확인, 계정 검증 절차가 있습니다.
 
 ```text
 https://raw.githubusercontent.com/justn-hyeok/ghplus/main/AGENTS.md 문서를 읽고
@@ -132,7 +132,7 @@ https://raw.githubusercontent.com/justn-hyeok/ghplus/main/AGENTS.md 문서를 �
 설정 후 ghplus whoami와 ghplus doctor로 확인해 줘.
 ```
 
-이미 설정했다면 `ghplus agent install`로 [스킬](../internal/agent/SKILL.md)을 설치하거나 [MCP 클라이언트](#읽기-전용-mcp-서버)를 연결하세요.
+이미 설정했다면 `ghplus agent install`로 [스킬](../../internal/agent/SKILL.md)을 설치하거나 [MCP 클라이언트](#읽기-전용-mcp-서버)를 연결하세요.
 
 ## 에이전트 작업 흐름
 
@@ -140,7 +140,7 @@ https://raw.githubusercontent.com/justn-hyeok/ghplus/main/AGENTS.md 문서를 �
 
 ### 스킬 설치
 
-에이전트에 맞는 명령 하나를 실행하세요. GitHub에 접속하지 않고 내장된 [SKILL.md](../internal/agent/SKILL.md)를 설치합니다.
+에이전트에 맞는 명령 하나를 실행하세요. GitHub에 접속하지 않고 내장된 [SKILL.md](../../internal/agent/SKILL.md)를 설치합니다.
 
 | 명령 | 설치 위치 |
 | --- | --- |
@@ -276,6 +276,6 @@ Homebrew 설치본은 `brew uninstall ghplus`로 제거합니다. 두 명령이 
 
 ## 기여
 
-ghplus는 활발히 개발 중입니다. [개발 가이드](../CONTRIBUTING.md)를 읽거나 [이슈](https://github.com/justn-hyeok/ghplus/issues/new/choose)를 열어 주세요. 보안 문제는 [비공개로 제보](../SECURITY.md)해 주세요.
+ghplus는 활발히 개발 중입니다. [개발 가이드](../../CONTRIBUTING.md)를 읽거나 [이슈](https://github.com/justn-hyeok/ghplus/issues/new/choose)를 열어 주세요. 보안 문제는 [비공개로 제보](../../SECURITY.md)해 주세요.
 
-[MIT 라이선스](../LICENSE)
+[MIT 라이선스](../../LICENSE)

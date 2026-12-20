@@ -68,7 +68,7 @@ jobs:
             git merge-base --is-ancestor HEAD origin/main
             tag=$GITHUB_REF_NAME
           fi
-          bash .github/scripts/package.sh "$tag" "$RUNNER_TEMP/dist"
+          bash scripts/package.sh "$tag" "$RUNNER_TEMP/dist"
           cd "$RUNNER_TEMP/dist"
           tar -xzf ghplus_*_linux_amd64.tar.gz
           cd ghplus_*_linux_amd64
