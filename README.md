@@ -1,21 +1,14 @@
+[![gh+ — ghplus routes GitHub CLI commands to personal and work profiles](docs/assets/banner.svg)](docs/assets/ghplus.svg)
+
+**English** · [한국어](README.ko.md) · [Install](#install) · [First checkout](#first-checkout) · [Shortcuts](#shortcuts) · [Agent setup](#set-up-with-an-ai-agent) · [MCP](#read-only-mcp-server)
+
 # ghplus
 
-Run GitHub CLI with a different GitHub.com login per checkout. Each command runs with its own account, so two terminals can use different profiles at the same time.
+**Use a different GitHub CLI account in each checkout.** Bind a profile once, then run `ghp` in any terminal. Your active `gh` login stays the same, and credentials stay with GitHub CLI.
 
-**Actively developed.** See the [latest release](https://github.com/justn-hyeok/ghplus/releases/latest) for downloads and checksums. [Report a bug](https://github.com/justn-hyeok/ghplus/issues/new/choose) or [run your first local test](CONTRIBUTING.md#run-locally).
+![Running ghp whoami in two checkouts shows personal in garden and work in api](docs/assets/profiles.gif)
 
-## Set up with an AI agent
-
-Replace the three placeholders and paste this into your coding agent. The [agent guide](AGENTS.md) covers installation, existing profiles and account verification.
-
-```text
-Read https://raw.githubusercontent.com/justn-hyeok/ghplus/main/AGENTS.md
-and set up ghplus for <checkout-path> using profile <alias> and GitHub.com
-login <username>. Ask before replacing a different binding. Verify the
-result with ghplus whoami and ghplus doctor.
-```
-
-Already configured? Run `ghplus agent install` to install the [reusable skill](internal/agent/SKILL.md), or [connect an MCP client](#read-only-mcp-server).
+`ghplus` and `ghp` run the same commands. Review pull requests, check CI and get JSON for coding agents. For example, `ghp --expect-login alice pr 42 --review` checks the login before fetching the review.
 
 ## Install
 
@@ -108,8 +101,12 @@ Local commands such as `ghplus --help`, `ghplus version`, `ghplus completion`, `
 | --- | --- |
 | `ghplus` | PR status for this repository |
 | `ghplus pr 42` | Change size, reviews, checks and merge state |
+| `ghp pr 42 --review` | Changed files, unresolved review threads and merge checks |
+| `ghp ready 42` | Readiness, blockers and missing evidence. Never merges |
+| `ghp status --json` | Profile, Git author check, current PR and latest CI |
 | `ghplus ci` | Recent workflow runs on this branch |
 | `ghplus ci 123456` | Failed step logs. With `--json`, run and job details |
+| `ghp ci 123456 --wait --summary` | Wait for a run and summarize failed steps |
 | `ghplus mine` | Open PRs authored by the selected account |
 | `ghplus inbox` | First page of unread notifications |
 | `ghplus whoami` | Show the locally configured profile and login, even offline |
@@ -129,6 +126,19 @@ Review: APPROVED
 ```
 
 Append `--json` to a dashboard or query shortcut. Other commands such as `ghplus pr list` pass through to `gh`. Use `ghplus -- pr status` to bypass shortcuts. Run `gh auth` directly to manage sign-ins.
+
+## Set up with an AI agent
+
+Replace the three placeholders and paste this into your coding agent. The [agent guide](AGENTS.md) covers installation, existing profiles and account verification.
+
+```text
+Read https://raw.githubusercontent.com/justn-hyeok/ghplus/main/AGENTS.md
+and set up ghplus for <checkout-path> using profile <alias> and GitHub.com
+login <username>. Ask before replacing a different binding. Verify the
+result with ghplus whoami and ghplus doctor.
+```
+
+Already configured? Run `ghplus agent install` to install the [reusable skill](internal/agent/SKILL.md), or [connect an MCP client](#read-only-mcp-server).
 
 ## Agent workflows
 
@@ -272,6 +282,6 @@ For a manual installation, remove the optional shortcut only if it points to `gh
 
 ## Contribute
 
-Start with the [development guide](CONTRIBUTING.md) or [open an issue](https://github.com/justn-hyeok/ghplus/issues/new/choose). Use [private reporting](SECURITY.md) for security concerns.
+ghplus is actively developed. Start with the [development guide](CONTRIBUTING.md) or [open an issue](https://github.com/justn-hyeok/ghplus/issues/new/choose). Use [private reporting](SECURITY.md) for security concerns.
 
 [MIT license](LICENSE)

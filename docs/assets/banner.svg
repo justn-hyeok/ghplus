@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 272" width="1100" height="272" role="img" aria-label="gh+ · ghplus · personal and work profiles">
+<title>gh+ · ghplus · personal and work profiles</title>
+<defs>
+  <linearGradient id="ink"><stop stop-color="#0D1020"/><stop offset="1" stop-color="#191D36"/></linearGradient>
+  <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.15" fill="#9199C6" opacity=".29"/></pattern>
+  <linearGradient id="fade"><stop offset=".28" stop-color="white" stop-opacity="0"/><stop offset=".58" stop-color="white"/></linearGradient>
+  <mask id="dots"><rect width="1100" height="272" fill="url(#fade)"/></mask>
+</defs>
+<rect width="1100" height="272" rx="24" fill="url(#ink)"/>
+<rect width="1100" height="272" rx="24" fill="url(#grid)" mask="url(#dots)"/>
+<g transform="translate(78 45) scale(1.25)"><g fill="#F6F8FF">
+  <path fill-rule="evenodd" d="M60 32H82V104C82 130 65 146 39 146C21 146 8 140 0 129L15 114C21 121 29 125 39 125C52 125 60 118 60 105V98C54 105 45 108 35 108C14 108 0 91 0 69C0 47 15 30 36 30C46 30 54 34 60 41ZM41 51A19 19 0 1 0 41 89A19 19 0 1 0 41 51Z"/>
+  <path d="M96 0H119V41C125 34 133 30 144 30C163 30 174 43 174 64V108H151V68C151 57 146 51 136 51C126 51 119 59 119 70V108H96Z"/>
+  <path fill="#BBF953" d="M204 0H222V21H243V39H222V60H204V39H183V21H204Z"/>
+</g></g>
+<g fill="none" stroke-width="4">
+  <path d="M559 136H622C678 136 657 76 712 76H784" stroke="#BBF953"/>
+  <path d="M622 136C678 136 657 196 712 196H784" stroke="#AC9AFF"/>
+  <circle cx="622" cy="136" r="8" stroke="#ECF0FF" fill="#121529"/>
+  <rect x="457" y="98" width="104" height="76" rx="16" stroke="#8D96BB" stroke-width="2.5" fill="#20253F"/>
+  <path d="M481 122L496 136L481 150M508 150H531" stroke="#F6F8FF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="translate(762 40)">
+  <rect width="259" height="72" rx="36" fill="#13182E" stroke="#BBF953" stroke-width="2"/>
+  <circle cx="37" cy="36" r="24" fill="#BBF953"/>
+  <path fill="#13182E" d="M22 21h6v6h-6ZM46 21h6v6h-6ZM28 27h6v6h-6ZM34 27h6v6h-6ZM40 27h6v6h-6ZM22 33h6v6h-6ZM28 33h6v6h-6ZM40 33h6v6h-6ZM46 33h6v6h-6ZM28 39h6v6h-6ZM34 39h6v6h-6ZM40 39h6v6h-6ZM22 45h6v6h-6ZM46 45h6v6h-6Z"/>
+  <text x="82" y="45" font-family="Menlo,Consolas,monospace" font-weight="bold" font-size="25" fill="#F6F8FF">personal</text>
+</g>
+<g transform="translate(762 160)">
+  <rect width="259" height="72" rx="36" fill="#13182E" stroke="#AC9AFF" stroke-width="2"/>
+  <circle cx="37" cy="36" r="24" fill="#AC9AFF"/>
+  <path fill="#13182E" d="M28 21h6v6h-6ZM34 21h6v6h-6ZM40 21h6v6h-6ZM22 27h6v6h-6ZM28 27h6v6h-6ZM40 27h6v6h-6ZM46 27h6v6h-6ZM22 33h6v6h-6ZM28 33h6v6h-6ZM34 33h6v6h-6ZM40 33h6v6h-6ZM46 33h6v6h-6ZM28 39h6v6h-6ZM40 39h6v6h-6ZM22 45h6v6h-6ZM28 45h6v6h-6ZM40 45h6v6h-6ZM46 45h6v6h-6Z"/>
+  <text x="82" y="45" font-family="Menlo,Consolas,monospace" font-weight="bold" font-size="25" fill="#F6F8FF">work</text>
+</g>
+</svg>

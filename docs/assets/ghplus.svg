@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="gh+">
+<title>gh+</title>
+<rect width="320" height="320" rx="72" fill="#111425"/>
+<g transform="translate(39 87)"><g fill="#F6F8FF">
+  <path fill-rule="evenodd" d="M60 32H82V104C82 130 65 146 39 146C21 146 8 140 0 129L15 114C21 121 29 125 39 125C52 125 60 118 60 105V98C54 105 45 108 35 108C14 108 0 91 0 69C0 47 15 30 36 30C46 30 54 34 60 41ZM41 51A19 19 0 1 0 41 89A19 19 0 1 0 41 51Z"/>
+  <path d="M96 0H119V41C125 34 133 30 144 30C163 30 174 43 174 64V108H151V68C151 57 146 51 136 51C126 51 119 59 119 70V108H96Z"/>
+  <path fill="#BBF953" d="M204 0H222V21H243V39H222V60H204V39H183V21H204Z"/>
+</g></g>
+</svg>
