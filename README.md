@@ -12,7 +12,7 @@
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/github/license/justn-hyeok/ghplus?color=77a849"></a>
 </p>
 
-<p align="center"><a href="https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4">15s demo (MP4)</a> · <a href="#managing-multiple-github-accounts">Compare</a> · <a href="#install">Install</a> · <a href="#first-checkout">Quick start</a> · <a href="#agent-workflows">AI agents</a> · <a href="docs/en/guide.md">Docs</a> · <a href="README.ko.md">한국어</a></p>
+<p align="center"><a href="https://justn-hyeok.github.io/ghplus/#demo">Live demo</a> · <a href="https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4">15s demo (MP4)</a> · <a href="#managing-multiple-github-accounts">Compare</a> · <a href="#install">Install</a> · <a href="#first-checkout">Quick start</a> · <a href="#agent-workflows">AI agents</a> · <a href="docs/en/guide.md">Docs</a> · <a href="README.ko.md">한국어</a></p>
 
 [![After cd ../api, ghp whoami changes from personal (alice) to work (alice-dev).](docs/assets/demos/profiles.gif)](https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4)
 

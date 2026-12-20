@@ -12,7 +12,7 @@
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/github/license/justn-hyeok/ghplus?color=77a849"></a>
 </p>
 
-<p align="center"><a href="https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4">15초 영상 (MP4)</a> · <a href="#github-계정-관리-방식-비교">비교</a> · <a href="#설치">설치</a> · <a href="#첫-설정">빠른 시작</a> · <a href="#에이전트-작업-흐름">AI 에이전트</a> · <a href="docs/ko/guide.md">사용 가이드</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://justn-hyeok.github.io/ghplus/ko/#demo">데모 체험</a> · <a href="https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4">15초 영상 (MP4)</a> · <a href="#github-계정-관리-방식-비교">비교</a> · <a href="#설치">설치</a> · <a href="#첫-설정">빠른 시작</a> · <a href="#에이전트-작업-흐름">AI 에이전트</a> · <a href="docs/ko/guide.md">사용 가이드</a> · <a href="README.md">English</a></p>
 
 [![garden에서 api로 이동하면 ghp whoami 결과가 personal(alice)에서 work(alice-dev)로 바뀝니다.](docs/assets/demos/profiles.gif)](https://github.com/justn-hyeok/ghplus/blob/main/docs/assets/demos/ghplus.mp4)
 

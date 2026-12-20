@@ -1,0 +1,285 @@
+---
+import "../style.css";
+import markURL from "../mark.svg?url";
+const { lang } = Astro.props;
+const ko = lang === "ko";
+const t = (a: string, b: string) => (ko ? b : a);
+const root = "/ghplus/";
+const repo = "https://github.com/justn-hyeok/ghplus";
+const docs = repo + "/blob/main/docs/" + lang + "/guide.md";
+const title = t(
+  "ghplus — Multiple GitHub accounts, one terminal",
+  "ghplus — GitHub 계정은 여러 개, 터미널은 하나",
+);
+const description = t(
+  "Extend GitHub CLI with a profile per repo or worktree, login checks, pull request reviews and CI shortcuts. Try the interactive ghplus demo.",
+  "GitHub CLI에 저장소별 계정 선택과 로그인 확인, PR·CI 단축 명령을 더하세요. 설치 없이 ghplus 데모를 체험할 수 있습니다.",
+);
+const canonical = new URL(root + (ko ? "ko/" : ""), Astro.site);
+const install = "brew install justn-hyeok/tap/ghplus";
+const features = [
+  [
+    "ghp use work",
+    t("One profile per checkout", "저장소별 프로필"),
+    t(
+      "Keep work and personal terminals open side by side. Even linked worktrees can use different logins.",
+      "터미널 두 개에서 각각 다른 계정을 쓰세요. 같은 저장소의 워크트리마다 다른 계정을 지정할 수도 있습니다.",
+    ),
+  ],
+  [
+    "ghp --expect-login alice whoami",
+    t("Check before writing", "실행 전 계정 확인"),
+    t(
+      "Add --expect-login to a command to stop it if the account differs. GitHub CLI keeps your credentials.",
+      "명령에 --expect-login을 붙이면 계정이 다를 때 실행을 멈춥니다. 인증 정보는 기존 GitHub CLI가 관리합니다.",
+    ),
+  ],
+  [
+    "ghp ready 42",
+    t("See merge blockers", "머지 조건 확인"),
+    t(
+      "Check reviews, conflicts and CI in one read-only command. Missing evidence stays unknown.",
+      "리뷰, 충돌, CI를 함께 확인합니다. 근거가 부족하면 확인되지 않은 상태로 표시합니다.",
+    ),
+  ],
+  [
+    "ghp ci 123456 --summary",
+    t("Find the failed step", "실패한 단계 찾기"),
+    t(
+      "Get the failing jobs, steps and recognized diagnostics without pasting a full log into chat.",
+      "전체 로그를 붙여 넣지 않고 실패한 작업과 단계, 주요 오류를 확인하세요.",
+    ),
+  ],
+  [
+    "ghp status --local --json",
+    t("Give agents context", "에이전트에 맥락 제공"),
+    t(
+      "Let a coding agent inspect the checkout, branch and selected profile as JSON without a network request.",
+      "네트워크 요청 없이 현재 저장소와 브랜치, 선택한 계정을 JSON으로 전달합니다.",
+    ),
+  ],
+  [
+    "ghp mcp",
+    t("Read-only MCP", "읽기 전용 MCP"),
+    t(
+      "Connect your MCP client over stdio to inspect GitHub activity without giving it write tools.",
+      "표준 입출력으로 MCP 클라이언트를 연결해 쓰기 도구 없이 GitHub 활동을 조회하세요.",
+    ),
+  ],
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={root + "icon.svg"} />
+    <link rel="alternate" hreflang="en" href={new URL(root, Astro.site)} />
+    <link rel="alternate" hreflang="ko" href={new URL(root + "ko/", Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/justn-hyeok/ghplus/main/docs/assets/brand/social.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M5 12h14m-6-6 6 6-6 6" />
+        </symbol>
+        <symbol id="copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="13" height="13" rx="2" />
+          <path d="M15 5V3H3v12h2" />
+        </symbol>
+      </defs>
+    </svg>
+    <main>
+      <div class="journey" id="top">
+        <div class="stage" aria-hidden="true">
+          <div class="sky" style={{ backgroundImage: "url(" + root + "sky.png)" }}></div>
+          <div class="glow"></div>
+          <div id="world">
+            <img class="still personal" src={root + "personal.webp"} alt="" />
+            <img class="still work" src={root + "work.webp"} alt="" />
+          </div>
+          <div id="mark">
+            <img src={markURL} alt="" />
+          </div>
+        </div>
+        <header>
+          <a class="brand" href="#top">
+            <img src={markURL} alt="ghplus" />
+          </a>
+          <nav>
+            <a href="#demo">{t("Live demo", "데모")}</a>
+            <a href="#features">{t("Features", "기능")}</a>
+            <a href="#install">{t("Install", "설치")}</a>
+            <a href={docs}>{t("Docs", "문서")} ↗</a>
+          </nav>
+          <div class="right">
+            <a class="language" href={ko ? root : root + "ko/"} hreflang={ko ? "en" : "ko"}>
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <ellipse cx="12" cy="12" rx="4" ry="9" />
+                <path d="M3 12h18" />
+              </svg>
+              {ko ? "EN" : "한국어"}
+            </a>
+            <a class="github" href={repo}>
+              <svg viewBox="0 0 16 16" style="fill:currentColor;stroke:none">
+                <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.13 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.52-1.04 2.19-.82 2.19-.82.44 1.11.16 1.93.08 2.13.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.54.74.54 1.49v2.19c0 .22.15.46.55.39A8 8 0 0 0 8 0Z" />
+              </svg>
+              GitHub ↗
+            </a>
+          </div>
+        </header>
+        <section class="hero">
+          <div class="intro">
+            <h1>
+              Keep gh. <em>Add more.</em>
+            </h1>
+            <p>
+              {t(
+                "Multiple GitHub accounts. One terminal.",
+                "GitHub 계정은 여러 개, 터미널은 하나.",
+              )}
+              <br />
+              {t(
+                "A GitHub CLI profile for every repo.",
+                "저장소마다 다른 GitHub CLI 프로필을 쓰세요.",
+              )}
+            </p>
+            <div class="actions">
+              <a class="primary" href="#demo">
+                <svg viewBox="0 0 24 24">
+                  <path d="m4 6 6 6-6 6m9 0h7" />
+                </svg>
+                {t("Try demo", "데모 체험")}
+              </a>
+              <button class="copy" data-copy={install}>
+                <span>$</span>
+                {install}
+                <svg>
+                  <use href="#copy" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <a class="explore" href="#demo">
+            {t("Scroll to explore", "스크롤해서 둘러보기")}
+            <svg viewBox="0 0 24 24">
+              <path d="m5 8 7 7 7-7" />
+            </svg>
+          </a>
+        </section>
+        <section id="demo">
+          <div class="play">
+            <small>{t("Interactive demo", "인터랙티브 데모")}</small>
+            <h2>
+              {t("Switch repos.", "폴더를 바꾸면")}
+              <br />
+              {t("See the account change.", "계정도 바뀝니다.")}
+            </h2>
+            <p>
+              {t(
+                "Both repos are already linked. Switch folders, then check which account ghp would use.",
+                "두 저장소에 계정을 미리 연결했습니다. 폴더를 바꿔 ghp가 사용할 계정을 확인하세요.",
+              )}
+            </p>
+            <div class="terminal">
+              <div class="bar">
+                <i></i>
+                <i></i>
+                <i></i>
+                <span id="path">~/garden</span>
+              </div>
+              <pre aria-live="polite"><code id="command">$ ghp whoami</code><br/><b id="result">personal → github.com/alice</b></pre>
+              <div class="tools">
+                <button id="switch">cd ../api</button>
+                <button id="who">ghp whoami</button>
+                <button id="guard">{t("Try wrong login", "계정 불일치 체험")}</button>
+              </div>
+            </div>
+            <p class="note">
+              {t(
+                "Simulation only. No GitHub sign-in or shell access.",
+                "실행 예시입니다. GitHub에 로그인하거나 실제 터미널에 접근하지 않습니다.",
+              )}
+            </p>
+          </div>
+        </section>
+        <button
+          id="motion"
+          aria-label={t("Pause animation", "애니메이션 일시정지")}
+          title={t("Pause animation", "애니메이션 일시정지")}
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M8 5v14m8-14v14" />
+          </svg>
+        </button>
+      </div>
+      <section id="features" class="wrap">
+        <small>{t("Features", "기능")}</small>
+        <h2>{t("What ghplus adds to gh", "ghplus가 gh에 더하는 기능")}</h2>
+        <div class="grid">
+          {features.map(([cmd, name, info]) => (
+            <article>
+              <h3>{name}</h3>
+              <p>{info}</p>
+              <code>{cmd}</code>
+            </article>
+          ))}
+        </div>
+        <a class="link" href={docs}>
+          {t("Read the guide", "가이드 읽기")} ↗
+        </a>
+      </section>
+      <section id="install">
+        <div class="wrap">
+          <img id="endmark" src={markURL} alt="ghplus" width="150" />
+          <h2>{t("Get started with ghplus", "ghplus 시작하기")}</h2>
+          <p>
+            {t(
+              "Install with Homebrew. Sign in with gh auth login, then run these commands inside a Git repo.",
+              "Homebrew로 설치한 뒤 gh auth login으로 로그인하고 Git 저장소에서 다음 명령을 실행하세요.",
+            )}
+          </p>
+          <button class="copy" data-copy={install}>
+            <span>$</span>
+            {install}
+            <svg>
+              <use href="#copy" />
+            </svg>
+          </button>
+          <pre><code>ghp profile add personal<br/>ghp use personal<br/>ghp whoami</code></pre>
+          <p>
+            {t(
+              "Your Git author, SSH keys and git push settings stay unchanged.",
+              "Git 작성자, SSH 키와 git push 설정은 그대로 유지됩니다.",
+            )}
+          </p>
+          <a class="link" href={repo + "/releases/latest"}>
+            {t("macOS and Linux downloads", "macOS 및 Linux 다운로드")} ↗
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="#top">ghplus ↑</a>
+      <a href={repo + "/blob/main/LICENSE"}>MIT</a>
+      <a href={repo}>GitHub ↗</a>
+    </footer>
+    <div id="toast" role="status"></div>
+    <script>
+      import "../app.ts";
+    </script>
+  </body>
+</html>
