@@ -4,7 +4,7 @@
 
 <h1 align="center">GitHub 계정은 두 개, 터미널은 하나.</h1>
 
-<p align="center"><b>ghplus</b>는 GitHub CLI(<code>gh</code>)로 여러 GitHub 계정을 쓸 때 저장소나 Git 워크트리마다 프로필을 지정할 수 있는 도구입니다. 한 번 연결하면 <code>cd</code>로 폴더를 옮길 때마다 <code>ghp</code>가 해당 계정을 사용합니다.</p>
+<p align="center"><b>ghplus</b>는 GitHub CLI(<code>gh</code>)에 저장소별 계정 선택과 PR·CI 단축 명령을 더하는 래퍼입니다. Git 워크트리마다 프로필을 연결하면 <code>ghp</code>가 현재 폴더에 맞는 계정으로 실행됩니다.</p>
 
 <p align="center">
   <a href="https://github.com/justn-hyeok/ghplus/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/justn-hyeok/ghplus?color=9065d4"></a>
@@ -21,6 +21,8 @@
 ```sh
 brew install justn-hyeok/tap/ghplus
 ```
+
+`ghplus`는 별도 실행 파일로 설치하고 기존 `gh`를 호출합니다. `gh extension install`은 필요하지 않습니다.
 
 Homebrew로 설치하면 `ghplus`와 단축 명령 `ghp`를 모두 쓸 수 있습니다. 이미 `gh`에 로그인했다면 바로 설정하세요. 처음이라면 `gh auth login`부터 실행하세요.
 
@@ -76,6 +78,8 @@ $ ghp --expect-login alice whoami --json
 `ghp`로 실행한 명령에만 적용됩니다. 기존 `gh`의 활성 계정, Git 커밋 작성자와 SSH 키는 그대로입니다.
 
 ## 단축 명령
+
+기존 `gh` 명령은 어떻게 쓸까요? `gh pr list`를 `ghp pr list`로 실행하면 이 저장소에 연결한 계정으로 PR 목록을 봅니다. `ghp ready 42`를 실행하면 42번 PR의 리뷰와 CI 결과를 함께 확인할 수 있습니다.
 
 | 궁금한 점 | 명령 |
 | --- | --- |

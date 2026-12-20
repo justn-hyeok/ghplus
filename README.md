@@ -4,7 +4,7 @@
 
 <h1 align="center">Two GitHub accounts. One terminal.</h1>
 
-<p align="center">Use multiple GitHub accounts with GitHub CLI (<code>gh</code>). Bind a profile to each repo or Git worktree once. When you <code>cd</code> between projects, <b>ghplus</b> uses the matching account for each <code>ghp</code> command.</p>
+<p align="center"><b>ghplus</b> is a GitHub CLI wrapper that extends <code>gh</code> with per-repo profiles and shortcuts for pull requests and CI. Use multiple GitHub accounts side by side, even in separate worktrees of the same repo.</p>
 
 <p align="center">
   <a href="https://github.com/justn-hyeok/ghplus/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/justn-hyeok/ghplus?color=9065d4"></a>
@@ -21,6 +21,8 @@
 ```sh
 brew install justn-hyeok/tap/ghplus
 ```
+
+Install ghplus alongside `gh`. It calls your existing GitHub CLI, so there’s no `gh extension install` step.
 
 Homebrew installs both `ghplus` and its shortcut `ghp`. Already signed in with `gh`? Skip straight to setup. Otherwise, run `gh auth login` first.
 
@@ -76,6 +78,8 @@ If you keep work and personal terminals open side by side, what happens when you
 The selection applies to `ghp` commands. It leaves the active `gh` account, Git commit author and SSH keys alone.
 
 ## Shortcuts
+
+Keep your usual `gh` commands. Change `gh pr list` to `ghp pr list` to use this checkout’s account. Then run `ghp ready 42` to check whether reviews or CI are blocking the merge.
 
 | You want to know… | Run |
 | --- | --- |
