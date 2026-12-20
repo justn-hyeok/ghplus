@@ -176,6 +176,7 @@ export function buildIsland(city: boolean) {
     w: "#fffbea",
     o: city ? "#ffd091" : "#c2ff69",
   };
+  const robotStart = blocks.length;
   pixels.forEach((line, y) =>
     [...line].forEach((p, x) => {
       if (p !== " ")
@@ -190,11 +191,16 @@ export function buildIsland(city: boolean) {
         );
     }),
   );
-  const mesh = new T.InstancedMesh(cube, material, blocks.length);
-  blocks.forEach(({ matrix, color }, i) => {
-    mesh.setMatrixAt(i, matrix);
-    mesh.setColorAt(i, color);
-  });
-  group.add(mesh);
-  return group;
+  function batch(parts: typeof blocks) {
+    const mesh = new T.InstancedMesh(cube, material, parts.length);
+    parts.forEach(({ matrix, color }, i) => {
+      mesh.setMatrixAt(i, matrix);
+      mesh.setColorAt(i, color);
+    });
+    group.add(mesh);
+    return mesh;
+  }
+  batch(blocks.slice(0, robotStart));
+  const robot = batch(blocks.slice(robotStart));
+  return { group, robot };
 }

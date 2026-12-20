@@ -371,6 +371,8 @@ pre {
   overflow-wrap: anywhere;
 }
 #result {
+  display: inline-block;
+  max-width: 100%;
   color: var(--accent);
   font-weight: 500;
 }

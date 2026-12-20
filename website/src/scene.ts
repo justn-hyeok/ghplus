@@ -22,12 +22,32 @@ export function mount(
   sun.position.set(-0.5, 1, 0.57);
   const rim = new T.DirectionalLight("#b99bff", 1.6);
   rim.position.set(0.4, 0.2, -1);
-  scene.add(...islands, sun, rim, new T.HemisphereLight("#fff8ff", "#7651c9", 1.75));
+  scene.add(
+    ...islands.map(({ group }) => group),
+    sun,
+    rim,
+    new T.HemisphereLight("#fff8ff", "#7651c9", 1.75),
+  );
   const shield = new T.Mesh(
     new T.IcosahedronGeometry(1, 2),
     new T.MeshBasicMaterial({ color: "#ff685e", wireframe: true, transparent: true, opacity: 0.5 }),
   );
   scene.add(shield);
+  const meteor = new T.InstancedMesh(
+    new T.PlaneGeometry(),
+    new T.MeshBasicMaterial({ transparent: true, depthWrite: false }),
+    18,
+  );
+  for (let i = 0; i < meteor.count; i++) {
+    const size = 4 * (1 - i / meteor.count);
+    meteor.setMatrixAt(i, new T.Matrix4().makeScale(size, size, 1).setPosition(i * 4, i * 2, 0));
+    meteor.setColorAt(
+      i,
+      new T.Color(i < 2 ? "#fffefa" : "#bda7ff").multiplyScalar((size / 4) ** 2),
+    );
+  }
+  scene.add(meteor);
+  let reactionStart = -Infinity;
   const hover = { x: 0, y: 0 };
   const pose = { shift: Number(state.work) };
   const mark = document.getElementById("mark")!;
@@ -57,7 +77,25 @@ export function mount(
     let px = 0,
       py = 0,
       scale = 1;
-    islands.forEach((obj, i) => {
+    const flight = (time + 5.5) % 8;
+    meteor.visible = !state.paused && u < 0.3 && flight < 1;
+    if (meteor.visible) {
+      const side = Math.floor((time + 5.5) / 8) % 2;
+      const distance = Math.min(w * 0.26, 360);
+      meteor.position.set(
+        w * (side ? -0.16 : 0.41) - distance * flight,
+        h * 0.38 - (distance * flight) / 2,
+        -900,
+      );
+      meteor.material.opacity = Math.sin(Math.PI * flight) * (1 - u / 0.3);
+    }
+    const elapsed = time - reactionStart;
+    const t = Math.min(1, Math.max(0, elapsed / 0.52));
+    const hop = 4 * t * (1 - t);
+    islands.forEach(({ group: obj, robot }, i) => {
+      const active = i === Number(state.work);
+      robot.position.y = active && !state.guard ? hop * 1.65 : 0;
+      robot.position.x = active && state.guard ? Math.sin(t * Math.PI * 6) * hop * 0.33 : 0;
       const dir = i === 0 ? -1 : 1;
       const step = i - pose.shift;
       const side = dir * w * (mobile ? 0.29 : 0.392);
@@ -79,7 +117,7 @@ export function mount(
         "XYZ",
       );
       obj.scale.setScalar(s);
-      if (i === Number(state.work)) {
+      if (active) {
         px = x;
         py = y;
         scale = s;
@@ -87,7 +125,7 @@ export function mount(
     });
     shield.visible = state.guard && p > 0.55;
     shield.position.set(px, py, 0);
-    shield.scale.setScalar(scale * 11.5);
+    shield.scale.setScalar(scale * 11.5 * (1 - (1 - t) ** 4 + hop * 0.08));
     shield.rotation.y = time * 0.27;
     const amount = state.paused ? 0 : Math.min(1, u * 2.4);
     if (amount !== spread) {
@@ -145,14 +183,18 @@ export function mount(
       overwrite: true,
     });
   });
-  addEventListener("scenechange", () => {
-    gsap.to(pose, {
-      shift: Number(state.work),
-      duration: state.paused ? 0 : 0.85,
-      ease: "power3.inOut",
-      overwrite: true,
-      onUpdate: start,
-    });
+  addEventListener("scenechange", (event) => {
+    const action = (event as CustomEvent<string>).detail;
+    reactionStart = state.paused || !action ? -Infinity : time + (action === "switch" ? 0.55 : 0);
+    if (state.paused) gsap.killTweensOf(hover);
+    if (action === "switch" || state.paused)
+      gsap.to(pose, {
+        shift: Number(state.work),
+        duration: state.paused ? 0 : 0.85,
+        ease: "power3.inOut",
+        overwrite: true,
+        onUpdate: start,
+      });
     start();
   });
   document.addEventListener("visibilitychange", start);

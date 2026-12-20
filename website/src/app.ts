@@ -32,10 +32,13 @@ nav.addEventListener("focusout", (event) => {
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 export const state = { work: false, guard: false, paused: motion.matches };
-const redraw = () => window.dispatchEvent(new Event("scenechange"));
+const redraw = (action = "") =>
+  window.dispatchEvent(new CustomEvent("scenechange", { detail: action }));
 const world = $("world");
 let started = false;
+let feedback: Animation | undefined;
 function controls() {
+  if (state.paused) feedback?.cancel();
   if (!started && !state.paused) {
     started = true;
 
@@ -91,7 +94,16 @@ function simulate(action: string) {
   );
   world.classList.toggle("is-work", work);
   world.classList.toggle("blocked", guard);
-  redraw();
+  feedback?.cancel();
+  if (!state.paused && !$("motion").hidden) {
+    feedback = $("result").animate(
+      guard
+        ? { translate: ["0", "-5px", "4px", "-2px", "0"] }
+        : { translate: ["0 6px", "0"], opacity: [0.8, 1] },
+      { duration: guard ? 300 : 380, easing: "ease-out" },
+    );
+  }
+  redraw(action);
 }
 for (const action of ["who", "guard", "switch"]) $(action).onclick = () => simulate(action);
 let timeout: number;
