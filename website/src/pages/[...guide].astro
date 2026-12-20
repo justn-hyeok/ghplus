@@ -1,6 +1,6 @@
 ---
 import Head from "../components/Head.astro";
-import { guides, home, languages, source, release, maintainer, profile } from "../guides";
+import { guides, home, languages, repo, source, release, maintainer, profile } from "../guides";
 import "../style.css";
 import mark from "../mark.svg?url";
 export function getStaticPaths() {
@@ -56,6 +56,11 @@ const implementation = source + guide.implementation;
           </section>
         ))}
         <p class="sources">
+          {guide.benchmark && (
+            <a href={repo + "/blob/main/docs/benchmarks.md"}>
+              {ko ? "벤치마크 재현" : "Reproduce benchmark"} ↗
+            </a>
+          )}
           <a href={manual}>{ko ? "ghplus 사용법" : "ghplus manual"} ↗</a>
           <a href={implementation}>{ko ? "구현 코드" : "Source code"} ↗</a>
           <a href={guide.reference}>{new URL(guide.reference).hostname} ↗</a>

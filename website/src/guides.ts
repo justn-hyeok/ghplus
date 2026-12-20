@@ -94,7 +94,16 @@ export function guides(lang: Language) {
             "첫 명령은 gh 기본 계정으로 검사 목록을 보여줍니다. 두 번째 결과의 headRefOid가 검토한 커밋인지 확인하세요. ready여도 저장소 보호 규칙에 따라 머지가 제한될 수 있습니다.",
           ),
         ],
+        [
+          t("How much output reaches the agent?", "에이전트에 몇 토큰이 넘어갈까?"),
+          "ghp pr 42 --json\nghp pr 42 --compact",
+          t(
+            "With 10 synthetic checks and one failure, compact output dropped from 261 to 49 tokens (o200k_base). Both commands called gh twice. Compact omits individual checks and reviews.",
+            "합성 검사 10개 중 하나가 실패한 예시에서 261토큰이 49토큰으로 줄었습니다(o200k_base). gh는 둘 다 두 번 실행합니다. 축약하면 개별 검사와 리뷰는 빠집니다.",
+          ),
+        ],
       ],
+      benchmark: true,
       reference: "https://cli.github.com/manual/gh_pr_checks",
       implementation: "internal/pr/review.go",
     },
@@ -134,7 +143,16 @@ export function guides(lang: Language) {
             "logsAvailable이 false면 로그를 가져오지 못한 겁니다. ghp doctor로 인증을 확인하세요. gh 기본 계정으로 보려면 gh run view 123456 --log-failed를 쓰세요. 로그를 공유하기 전에는 민감한 값을 지우세요.",
           ),
         ],
+        [
+          t("How much output reaches the agent?", "에이전트에 몇 토큰이 넘어갈까?"),
+          "ghp ci 7 --json\nghp ci 7 --summary",
+          t(
+            "With 10 synthetic jobs and one failure, output dropped from 457 to 48 tokens (o200k_base). Summary skips successful jobs and reads failed logs, increasing gh calls from three to four.",
+            "합성 작업 10개 중 하나가 실패한 예시에서 457토큰이 48토큰으로 줄었습니다(o200k_base). 성공한 작업은 빼고 실패 로그를 추가로 읽어서 gh 실행은 3회에서 4회로 늘어납니다.",
+          ),
+        ],
       ],
+      benchmark: true,
       reference: "https://cli.github.com/manual/gh_run_view",
       implementation: "internal/ci/summary.go",
     },

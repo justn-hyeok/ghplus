@@ -100,6 +100,17 @@ Other commands pass through to `gh`. Use `ghp -- pr status` for the original com
 
 ## Agent workflows
 
+### How much output reaches the agent?
+
+Synthetic inputs with 10 PR checks or 10 CI jobs, one failure each. Counts compare default ghplus JSON with the shorter view using `o200k_base`.
+
+| Command | Output tokens | gh processes |
+|---|---:|---:|
+| `ghp pr 42 --compact` | 261 → 49 | 2 → 2 |
+| `ghp ci 7 --summary` | 457 → 48 | 3 → 4 |
+
+Compact drops individual checks and reviews. CI omits successful jobs and fetches failed logs once more. [Reproduce the benchmark and see all sizes](docs/benchmarks.md).
+
 ### Review and wait
 
 ```sh
