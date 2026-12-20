@@ -51,13 +51,15 @@ printf '%s\n' "$ROOT" "$ROOT" refs/heads/fix/ci`
 	}
 	t.Setenv("PATH", dir)
 	t.Setenv("ROOT", dir)
-	var branch string
+
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	if err := profile.Add("home", "alice"); err != nil {
 		t.Fatal(err)
 	}
-	if name, _, err := profile.ResolveBinding(&branch); err != nil || name != "home" {
-		t.Fatal(name, err)
+	c := command{action: branchRuns}
+	login, branch, err := c.resolve()
+	if err != nil || c.name != "home" || login != "alice" {
+		t.Fatal(c.name, login, err)
 	}
 	got, err := ci.BranchArgs(branch, false)
 	if err != nil || !slices.Equal(got, []string{"run", "list", "--branch", "fix/ci"}) {

@@ -37,6 +37,7 @@ func TestAgentQueries(t *testing.T) {
 	}
 	fake("git", `case "$1" in
  rev-parse)
+ if test -n "$TRACE_GIT"; then echo rev >> "$TRACE_GIT"; fi
  case "$MODE" in
  outside) echo 'not a git repository' >&2; exit 128 ;;
  giterror) exit 128 ;;
@@ -78,7 +79,14 @@ func TestAgentQueries(t *testing.T) {
 		t.Fatal(err)
 	}
 	check("whoami --json", "alice", false)
+	trace := filepath.Join(dir, "trace")
+	t.Setenv("TRACE_GIT", trace)
 	check("context --local", "org/demo", false)
+	check("status --local --json", "org/demo", false)
+	t.Setenv("TRACE_GIT", "")
+	if data, err := os.ReadFile(trace); err != nil || string(data) != "rev\nrev\n" {
+		t.Fatal(string(data), err)
+	}
 	check("context --local", `"authenticated":null`, false)
 	if err := Run([]string{"mine"}); err != gh.ErrAuth {
 		t.Fatalf("expected authentication error, got %v", err)
@@ -98,6 +106,7 @@ func TestAgentQueries(t *testing.T) {
 	t.Setenv("BRANCH", "refs/heads/main")
 	t.Setenv("MODE", "outside")
 	check("context", "NOT_IN_REPOSITORY", true)
+	check("ci --json", "PROFILE_NOT_BOUND", true)
 	t.Setenv("MODE", "giterror")
 	check("context", "cannot locate", true)
 	t.Setenv("MODE", "")

@@ -33,7 +33,8 @@ func readBinding(path string) (name, login string, err error) {
 }
 
 func localBindingName() (string, error) {
-	_, dir, err := git.RepoPaths(nil)
+	repo, err := git.Discover(false)
+	dir := repo.Dir
 	if err != nil || dir == "" {
 		return "", err
 	}
@@ -41,11 +42,8 @@ func localBindingName() (string, error) {
 	return name, err
 }
 
-func binding(branch *string) (string, string, error) {
-	root, dir, err := git.RepoPaths(branch)
-	if err != nil || root == "" {
-		return "", "", err
-	}
+func binding(repo git.Repository) (string, string, error) {
+	root, dir := repo.Root, repo.Dir
 	name, pinned, err := readBinding(filepath.Join(dir, "ghplus-profile"))
 	if err != nil || pinned != "" {
 		return name, pinned, err
@@ -61,8 +59,15 @@ func binding(branch *string) (string, string, error) {
 	return name, "", nil
 }
 
-func ResolveBinding(branch *string) (string, string, error) {
-	name, pinned, err := binding(branch)
+func ResolveBinding(repo *git.Repository) (string, string, error) {
+	if repo == nil {
+		current, err := git.Discover(false)
+		if err != nil || current.Root == "" {
+			return "", "", err
+		}
+		repo = &current
+	}
+	name, pinned, err := binding(*repo)
 	if err != nil || name == "" {
 		return "", "", err
 	}
@@ -108,7 +113,8 @@ func Repair(dryRun bool) (BindingChange, error) {
 }
 
 func updateBinding(change BindingChange) (BindingChange, error) {
-	_, dir, err := git.RepoPaths(nil)
+	repo, err := git.Discover(false)
+	dir := repo.Dir
 	if err != nil {
 		return change, err
 	}
@@ -164,7 +170,8 @@ func matchingAlias(old, pinned string) (string, string, error) {
 }
 
 func Unbind() error {
-	_, dir, err := git.RepoPaths(nil)
+	repo, err := git.Discover(false)
+	dir := repo.Dir
 	if err != nil {
 		return err
 	}

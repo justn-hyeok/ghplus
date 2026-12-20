@@ -12,6 +12,7 @@ import (
 	"ghplus/internal/auth"
 	"ghplus/internal/ci"
 	"ghplus/internal/gh"
+	"ghplus/internal/git"
 	"ghplus/internal/profile"
 )
 
@@ -110,14 +111,26 @@ func Run(args []string) error {
 }
 
 func (c *command) resolve() (login, branch string, err error) {
+	var repo *git.Repository
+	context := c.action == inspect || c.action == statusView
+	if context || c.action == branchRuns && c.name == "" {
+		current, e := git.Discover(true)
+		if e != nil {
+			return "", "", e
+		}
+		if current.Root == "" {
+			if context {
+				return "", "", errRepo
+			}
+			return "", "", errUnbound
+		}
+		repo = &current
+		branch = current.Branch
+	}
 	if c.name != "" {
 		login, err = profile.Login(c.name)
 	} else {
-		var lookup *string
-		if c.action == branchRuns {
-			lookup = &branch
-		}
-		c.name, login, err = profile.ResolveBinding(lookup)
+		c.name, login, err = profile.ResolveBinding(repo)
 		if err == nil && c.name == "" {
 			err = errUnbound
 		}

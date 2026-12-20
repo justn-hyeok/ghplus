@@ -13,30 +13,7 @@ import (
 
 // Exercise the CLI against a real checkout without using the developer's gh login.
 func TestCheckoutCommands(t *testing.T) {
-	dir := t.TempDir()
-	cwd, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = os.Chdir(dir); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if err := os.Chdir(cwd); err != nil {
-			t.Error(err)
-		}
-	})
-	t.Setenv("HOME", dir)
-	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(dir))
-	git, err := exec.LookPath("git")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = os.Symlink(git, filepath.Join(dir, "git")); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("PATH", dir)
+	dir := checkoutDir(t)
 	output, err := os.CreateTemp(dir, "stdout")
 	if err != nil {
 		t.Fatal(err)
@@ -155,5 +132,58 @@ func TestGitDiscoveryFailures(t *testing.T) {
 	}
 	if err := Run([]string{"--profile", "work", "ci"}); err == nil || !strings.Contains(err.Error(), "checked-out branch") {
 		t.Fatal("missing branch", err)
+	}
+}
+
+func checkoutDir(t testing.TB) string {
+	t.Helper()
+	dir := t.TempDir()
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Chdir(cwd); err != nil {
+			t.Error(err)
+		}
+	})
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", "")
+	t.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(dir))
+	git, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Symlink(git, filepath.Join(dir, "git")); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+	return dir
+}
+
+func BenchmarkLocalContext(b *testing.B) {
+	checkoutDir(b)
+	if err := exec.Command("git", "init", "-q").Run(); err != nil {
+		b.Fatal(err)
+	}
+	if err := profile.Add("home", "alice"); err != nil {
+		b.Fatal(err)
+	}
+	if err := profile.Bind("home"); err != nil {
+		b.Fatal(err)
+	}
+	c, err := parseCommand([]string{"context", "--local"})
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		result, err := query(c)
+		if err != nil || result.(object)["login"] != "alice" {
+			b.Fatal(result, err)
+		}
 	}
 }

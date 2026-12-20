@@ -5,6 +5,7 @@ import (
 	"errors"
 	"regexp"
 	"strings"
+	"sync"
 
 	"ghplus/internal/auth"
 	"ghplus/internal/ci"
@@ -16,15 +17,7 @@ import (
 var githubOrigin = regexp.MustCompile(`(?i)^(?:https?://(?:[^/]*@)?github\.com/|(?:ssh://)?git@github\.com[:/])([a-z0-9_.-]+/[a-z0-9_.-]+?)(?:\.git)?/?$`)
 
 func contextQuery(c command) (any, error) {
-	var branch string
-	root, _, err := git.RepoPaths(&branch)
-	if err != nil {
-		return nil, err
-	}
-	if root == "" {
-		return nil, errRepo
-	}
-	login, _, err := c.resolve()
+	login, branch, err := c.resolve()
 	if err != nil {
 		return nil, err
 	}
@@ -53,18 +46,23 @@ func contextQuery(c command) (any, error) {
 	// Fetch independent views after verifying the selected login.
 	var pull map[string]json.RawMessage
 	var prErr error
-	done := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(1)
 	go func() {
-		defer close(done)
+		defer wg.Done()
 		pull, prErr = pr.ForBranch(token, m[1], branch)
 	}()
+	if c.action == statusView {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			result["gitAuthor"], result["gitAuthorStatus"] = auth.AuthorCheck(user, token)
+		}()
+	}
 	run, ciErr := ci.Latest(token, m[1], branch)
-	<-done
+	wg.Wait()
 	if err := errors.Join(prErr, ciErr); err != nil {
 		return nil, err
-	}
-	if c.action == statusView {
-		result["gitAuthor"], result["gitAuthorStatus"] = auth.AuthorCheck(user, token)
 	}
 	result["authenticated"], result["pullRequest"], result["ci"] = true, pull, run
 	return result, nil
