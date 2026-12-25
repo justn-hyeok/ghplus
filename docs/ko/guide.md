@@ -117,7 +117,7 @@ Git이 해석한 단일 `origin`의 github.com HTTPS 또는 SSH URL만 씁니다
 | `ghp status --json` | 프로필, Git 작성자 확인 결과, 현재 PR과 최신 CI |
 | `ghplus ci` | 현재 브랜치에서 최근 실행한 워크플로 |
 | `ghplus ci 123456` | 실패한 단계의 로그. `--json`을 붙이면 실행 및 작업 상세 정보 |
-| `ghp ci 123456 --wait --summary` | CI가 끝날 때까지 기다린 뒤 실패한 단계 요약 |
+| `ghp ci 123456 --wait --timeout 1800 --summary` | CI가 끝날 때까지 최대 30분 기다린 뒤 실패한 단계 요약 |
 | `ghplus mine` | 선택한 계정이 작성한 열린 PR |
 | `ghplus inbox` | 읽지 않은 알림의 첫 페이지 |
 | `ghplus whoami` | 오프라인에서도 현재 프로필과 로그인 확인 |
@@ -215,7 +215,7 @@ ghplus ci 123456 --json --failed-only
 
     ghp --profile work --expect-login alice pr 42 --review
     ghp ready 42
-    ghp ci 123456 --wait --summary
+    ghp ci 123456 --wait --timeout 1800 --summary
 
 프로필 하나를 쓰는 명령 앞에 `--expect-login LOGIN`을 붙이면 대소문자 구분 없이 로그인 이름을 확인합니다. 온라인 명령은 GitHub.com의 실제 계정도 검증한 뒤 같은 인증 정보로 실행합니다. 불일치하면 중단합니다. 오프라인 조회는 저장된 연결만 확인합니다. Git 푸시, SSH, 다른 GitHub 호스트에는 적용되지 않습니다.
 
@@ -231,7 +231,9 @@ GitHub의 머지 상태, 리뷰 결정, 검사 종합 결과를 토대로 보수
 
 `--review`는 파일별 통계, 미해결 스레드 위치와 마지막 댓글 링크를 추가합니다. 파일, 리뷰 스레드, 최근 승인·변경 요청 리뷰를 각각 최대 100개까지 조회합니다. `filesTruncated`를 확인하세요. `unknown`에 `THREADS`나 `REVIEWS`가 있으면 실제 개수가 표시된 수보다 많을 수 있습니다. `--review`와 `--compact` 중 하나만 선택하세요.
 
-`ci RUN_ID --wait`는 `gh run watch`로 종료까지 기다린 뒤 JSON 하나를 출력합니다. 종료 코드가 0이어도 `conclusion`을 확인하세요. `--summary`나 `--failed-only`로 출력을 줄일 수 있습니다. 필요하면 호출 측에 제한 시간을 설정하세요. GitHub CLI의 대기 기능은 세분화된 개인 액세스 토큰을 지원하지 않습니다.
+`ci RUN_ID --wait`는 끝날 때까지 10초마다 실행 상태를 확인한 뒤 JSON 하나를 출력합니다. 종료 코드가 0이어도 `conclusion`을 확인하세요. `--summary`나 `--failed-only`로 출력을 줄일 수 있습니다. 기다리는 동안 실행 상태만 읽으므로 `gh run watch`에 필요한 `checks:read` 권한이 없어도 됩니다. 세분화된 개인 액세스 토큰에는 이 권한을 줄 수 없습니다.
+
+`--timeout SECONDS`로 기다릴 시간을 초 단위로 제한하세요. 그때까지 실행이 끝나지 않으면 표준 출력은 비어 있고, 표준 오류에 `WAIT_TIMEOUT` 오류가 나오며, 종료 코드는 124입니다. 워크플로 실행은 취소하지 않습니다. 계정 확인과 실행 종료 후 결과를 가져오는 시간은 제한에 포함하지 않습니다. 이 옵션이 없으면 실행이 끝날 때까지 기다립니다.
 
 ### JSON과 오류
 
@@ -241,7 +243,7 @@ GitHub의 머지 상태, 리뷰 결정, 검사 종합 결과를 토대로 보수
 {"error":{"code":"PROFILE_NOT_BOUND","message":"no profile selected; run ghplus init NAME or pass --profile NAME","retryable":false}}
 ```
 
-`PROFILE_NOT_BOUND`나 `PROFILE_NOT_FOUND`가 나오면 사용할 프로필을 물어보세요. `LOGIN_MISMATCH`에서는 중단합니다. `AUTH_REQUIRED`에서는 GitHub CLI 로그인을 요청합니다. `RATE_LIMITED`에서는 제한이 풀릴 때까지 기다리세요. 다른 계정으로 재시도하지 마세요.
+`PROFILE_NOT_BOUND`나 `PROFILE_NOT_FOUND`가 나오면 사용할 프로필을 물어보세요. `LOGIN_MISMATCH`에서는 중단합니다. `AUTH_REQUIRED`에서는 GitHub CLI 로그인을 요청합니다. `RATE_LIMITED`에서는 제한이 풀릴 때까지 기다리세요. `WAIT_TIMEOUT`은 아직 실행 결과가 없다는 뜻입니다. 다시 기다리거나 끝나지 않았다고 알리세요. 다른 계정으로 재시도하지 마세요.
 
 ### 읽기 전용 MCP 서버
 
@@ -262,7 +264,7 @@ GitHub의 머지 상태, 리뷰 결정, 검사 종합 결과를 토대로 보수
 | `ghplus_context`, `ghplus_status` | 선택 사항인 `local` 불리언 |
 | `ghplus_pr` | 양의 정수 `number`와 선택 사항인 `compact` 또는 `review` 불리언 |
 | `ghplus_ready` | 양의 정수 `number` |
-| `ghplus_ci` | 양의 정수 `runId`는 선택 사항. ID를 지정하면 `wait`를 설정하거나 `summary`와 `failed-only` 중 하나를 선택할 수 있음 |
+| `ghplus_ci` | 양의 정수 `runId`는 선택 사항. ID를 지정하면 `wait`와 초 단위 양의 정수 `timeout`을 설정하거나 `summary`와 `failed-only` 중 하나를 선택할 수 있음 |
 | `ghplus_dashboard`, `ghplus_mine`, `ghplus_inbox` | 없음 |
 | `ghplus_whoami`, `ghplus_doctor`, `ghplus_profile_list` | 없음 |
 

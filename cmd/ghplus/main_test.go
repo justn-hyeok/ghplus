@@ -32,6 +32,8 @@ func TestLocalCommands(t *testing.T) {
 	fake := `#!/bin/sh
 case "$1" in
   help|version|--version|config|alias|completion) echo "$@" ;;
+  auth) echo token ;;
+  api) echo '{"status":"in_progress"}' ;;
   *) exit 3 ;;
 esac`
 	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte(fake), 0700); err != nil {
@@ -43,7 +45,7 @@ esac`
 		"alias list":                  "alias list",
 		"alias set custom status":     "",
 		"completion -s zsh":           "completion -s zsh",
-		"-- api user":                 "",
+		"-- run list":                 "",
 		"config list":                 "config list",
 		"config get editor":           "config get editor",
 		"config set editor vim":       "",
@@ -55,12 +57,19 @@ esac`
 		"pr list --help":              "help pr list",
 		"--profile one doctor":        "",
 		"issue create --title --help": "",
-		"api user":                    "",
+		"run list":                    "",
 	} {
 		cmd := exec.Command(os.Args[0], append([]string{"-test.run=^TestLocalCommands$", "--"}, strings.Fields(input)...)...)
 		out, err := cmd.Output()
 		if (err != nil) != (want == "") || strings.TrimSpace(string(out)) != want {
 			t.Errorf("%s: %q, %v", input, out, err)
 		}
+	}
+	cmd := exec.Command(os.Args[0], "-test.run=^TestLocalCommands$", "--", "--profile", "one", "ci", "7", "--wait", "--timeout", "1")
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	out, _ := cmd.Output()
+	if cmd.ProcessState.ExitCode() != 124 || len(out) != 0 || !strings.Contains(stderr.String(), "WAIT_TIMEOUT") {
+		t.Errorf("timeout: exit %d, stdout %q, stderr %q", cmd.ProcessState.ExitCode(), out, stderr.String())
 	}
 }

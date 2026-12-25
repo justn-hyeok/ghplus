@@ -115,8 +115,9 @@ func TestAgentQueries(t *testing.T) {
  "api user") echo '{"login":"alice"}';exit 0 ;;
  esac
  case "$MODE:$1:$2" in
- watchfail:run:watch) exit 1 ;;
- pending:run:view) echo '{"databaseId":42,"status":"queued"}';exit 0 ;;
+ pollfail:api:*/runs/42) echo "HTTP 429 private-data" >&2;exit 1 ;;
+ pending:api:*/runs/42) echo '{"status":"queued"}';exit 0 ;;
+ rerun:run:view) echo '{"databaseId":42,"status":"queued"}';exit 0 ;;
  brokenid:run:list) echo '[{"conclusion":"failure"}]';exit 0 ;;
  counts*:run:list) echo '[{"conclusion":"failure","databaseId":123}]';exit 0 ;;
  counts:run:view) echo 2;exit 0 ;;
@@ -134,6 +135,7 @@ func TestAgentQueries(t *testing.T) {
  "run list") echo '[]' ;;
  "pr view") echo '{"title":"demo"}' ;;
  "run view") if test "$4" = "--log-failed";then echo 'private-data Expected 42, got 1';else echo '{"databaseId":42,"status":"completed","conclusion":"failure"}';fi ;;
+ "api "*/runs/42) echo '{"status":"completed"}' ;;
  "api "*/jobs*) echo '[{"name":"build","conclusion":"failure","steps":[{"name":"test","conclusion":"failure"},{"name":"checkout","conclusion":"success"}]},{"name":"private-data","conclusion":"success"}]' ;;
  *) echo '[]' ;;
  esac`)
@@ -151,9 +153,12 @@ func TestAgentQueries(t *testing.T) {
 	check("--expect-login ALICE --profile home pr 42 --compact", "demo", false)
 	check("--profile home --expect-login bob whoami --json", "LOGIN_MISMATCH", true)
 	check("ready 42", "INVALID_RESPONSE", true)
-	t.Setenv("MODE", "watchfail")
-	check("ci 42 --wait", "GITHUB_ERROR", true)
+	check("ci 42 --wait --timeout 60 --failed-only", `"conclusion":"failure"`, false)
+	t.Setenv("MODE", "pollfail")
+	check("ci 42 --wait", "RATE_LIMITED", true)
 	t.Setenv("MODE", "pending")
+	check("ci 42 --wait --timeout 1", `"code":"WAIT_TIMEOUT","message":"timed out before the workflow run completed","retryable":true`, true)
+	t.Setenv("MODE", "rerun")
 	check("ci 42 --wait", "INVALID_RESPONSE", true)
 	t.Setenv("MODE", "counts")
 	check("context", `"failedJobs":2`, false)

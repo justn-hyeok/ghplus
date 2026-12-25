@@ -114,12 +114,12 @@ PR은 개별 검사와 리뷰를 생략합니다. CI는 성공한 작업을 빼�
 ### 리뷰와 CI 대기
 
 ```sh
-ghp status --json                # 계정, Git 작성자, PR, CI
-ghp ready 42                     # ready, blocked, unknown 중 하나
-ghp ci 123456 --wait --summary   # 실행이 끝나면 JSON 하나로 결과 반환
+ghp status --json                               # 계정, Git 작성자, PR, CI
+ghp ready 42                                    # ready, blocked, unknown 중 하나
+ghp ci 123456 --wait --timeout 1800 --summary   # 30분 안에 끝나면 JSON 하나, 아니면 종료 코드 124
 ```
 
-`ready`는 머지를 실행하지 않습니다. 검사 결과나 리뷰 결정이 빠져 있으면 `ready: true`를 반환하지 않습니다. CI는 명령이 성공해도 `conclusion`을 확인하세요.
+`ready`는 머지를 실행하지 않습니다. 검사 결과나 리뷰 결정이 빠져 있으면 `ready: true`를 반환하지 않습니다. CI는 명령이 성공해도 `conclusion`을 확인하세요. 종료 코드 124는 `--timeout`에 지정한 초 안에 실행이 끝나지 않았다는 뜻입니다.
 
 [머지 준비 상태와 리뷰 조회 한도, CI 대기 방법](docs/ko/guide.md#리뷰와-ci-대기)에서 각 명령의 결과를 해석하는 방법을 확인하세요.
 

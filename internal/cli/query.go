@@ -47,8 +47,10 @@ func errorDetail(err error) object {
 		code = "GITHUB_ERROR"
 	case errors.Is(err, gh.ErrData):
 		code = "INVALID_RESPONSE"
+	case errors.Is(err, ci.ErrTimeout):
+		code = "WAIT_TIMEOUT"
 	}
-	return object{"code": code, "message": err.Error(), "retryable": code == "RATE_LIMITED"}
+	return object{"code": code, "message": err.Error(), "retryable": code == "RATE_LIMITED" || code == "WAIT_TIMEOUT"}
 }
 
 func profilesJSON(verify bool) (any, error) {
@@ -118,5 +120,5 @@ func query(c command) (any, error) {
 	if c.action != runJobs {
 		return gh.Fetch(token, c.args...)
 	}
-	return ci.Run(token, c.args[1], ci.Options{Wait: c.wait, FailedOnly: c.failedOnly, Summary: c.summary})
+	return ci.Run(token, c.args[1], ci.Options{Wait: c.wait, FailedOnly: c.failedOnly, Summary: c.summary, Timeout: c.timeout})
 }
