@@ -4,6 +4,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"time"
 
 	"ghplus/internal/gh"
 	"ghplus/internal/profile"
@@ -29,7 +30,7 @@ const Help = `ghplus — use a GitHub.com account per repository
   ghplus [--profile NAME] [--expect-login LOGIN] [COMMAND]
   ghplus pr NUMBER --review         Files, open threads and merge checks as JSON
   ghplus ready NUMBER               Conservative PR readiness as JSON
-  ghplus ci RUN_ID --wait           Wait for completion and return JSON
+  ghplus ci RUN_ID --wait [--timeout SECONDS]  Wait for completion and return JSON
 
   (no command)   PR dashboard
   pr NUMBER      PR overview
@@ -116,6 +117,7 @@ type command struct {
 	name       string
 	expected   string
 	wait       bool
+	timeout    time.Duration
 	args       []string
 	json       bool
 	local      bool

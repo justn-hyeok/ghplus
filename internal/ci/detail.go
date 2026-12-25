@@ -15,6 +15,8 @@ def common: {name,status,conclusion:(.conclusion // ""),
 .jobs | map(common + {databaseId:.id,url:.html_url,
   steps:((.steps // []) | map(common + {number}))})`
 
+const runsPath = "repos/{owner}/{repo}/actions/runs/"
+
 type runDetail struct {
 	header json.RawMessage
 	fields map[string]json.RawMessage
@@ -22,7 +24,7 @@ type runDetail struct {
 }
 
 func fetchRun(id, token string) (*runDetail, error) {
-	path := "repos/{owner}/{repo}/actions/runs/" + id
+	path := runsPath + id
 	fetch := func(args ...string) ([]byte, error) {
 		c := gh.AuthenticatedCommand(token, args...)
 		return c.Output()

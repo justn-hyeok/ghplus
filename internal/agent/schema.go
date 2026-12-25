@@ -30,7 +30,7 @@ var commands = []Spec{
 	{"profile list", "Registered profile aliases and logins", nil, []string{"--json"}, true, false, true},
 	{"ready", "Assess a PR without merging. Check status, blockers and unknown.", []Argument{{"number", "integer", true}}, []string{"--json"}, true, true, true},
 	{"pr", "Inspect a pull request", []Argument{{"number", "integer", true}}, []string{"--json", "--compact", "--review"}, true, true, true},
-	{"ci", "List branch runs or inspect a run by ID", []Argument{{"runId", "integer", false}}, []string{"--json", "--failed-only", "--summary", "--wait"}, true, true, true},
+	{"ci", "List branch runs or inspect a run by ID", []Argument{{"runId", "integer", false}}, []string{"--json", "--failed-only", "--summary", "--wait", "--timeout SECONDS"}, true, true, true},
 	{"mine", "Open pull requests by the selected login", nil, []string{"--json"}, true, true, true},
 	{"inbox", "Unread notifications (first page)", nil, []string{"--json"}, true, true, true},
 	{"schema", "Describe all commands or one command", []Argument{{"command", "string", false}}, nil, true, false, true},

@@ -1,11 +1,13 @@
 package gh
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"os/exec"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var ErrAuth = errors.New("no saved github.com login available for this account; check gh auth status")
@@ -28,7 +30,14 @@ func Failure(err, fallback error) error {
 }
 
 func Fetch(token string, args ...string) (json.RawMessage, error) {
-	cmd := AuthenticatedCommand(token, args...)
+	return FetchContext(context.Background(), token, args...)
+}
+
+func FetchContext(ctx context.Context, token string, args ...string) (json.RawMessage, error) {
+	cmd := authenticatedCommand(ctx, token, args...)
+	if ctx.Done() != nil {
+		cmd.WaitDelay = time.Second // A killed gh wrapper can leave a child holding the output pipe.
+	}
 	b, err := cmd.Output()
 	if err != nil {
 		return nil, Failure(err, ErrQuery)

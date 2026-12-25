@@ -117,7 +117,7 @@ Matching uses the single effective GitHub.com HTTPS or SSH fetch URL for `origin
 | `ghp status --json` | Profile, Git author check, current PR and latest CI |
 | `ghplus ci` | Recent workflow runs on this branch |
 | `ghplus ci 123456` | Failed step logs. With `--json`, run and job details |
-| `ghp ci 123456 --wait --summary` | Wait for a run and summarize failed steps |
+| `ghp ci 123456 --wait --timeout 1800 --summary` | Wait up to 30 minutes for a run and summarize failed steps |
 | `ghplus mine` | Open PRs authored by the selected account |
 | `ghplus inbox` | First page of unread notifications |
 | `ghplus whoami` | Show the locally configured profile and login, even offline |
@@ -215,7 +215,7 @@ ghplus ci 123456 --json --failed-only
 
     ghp --profile work --expect-login alice pr 42 --review
     ghp ready 42
-    ghp ci 123456 --wait --summary
+    ghp ci 123456 --wait --timeout 1800 --summary
 
 Place `--expect-login LOGIN` before a single-profile command. It checks the selected login case-insensitively. Online commands also verify the GitHub.com identity before using the same credential for the requested operation. A mismatch stops execution. Offline queries check only the saved mapping. The guard does not cover Git pushes, SSH or a different GitHub host.
 
@@ -231,7 +231,9 @@ This is a conservative assessment based on GitHub's merge state, review decision
 
 `--review` adds file statistics and unresolved thread locations with links to the latest comments. The query takes up to 100 files, 100 review threads and 100 latest opinionated reviews. Check `filesTruncated` and treat counts as lower bounds when `unknown` includes `THREADS` or `REVIEWS`. Choose either `--review` or `--compact`.
 
-`ci RUN_ID --wait` uses `gh run watch` until completion and prints a single JSON result. Check `conclusion` even on exit code zero. Add `--summary` or `--failed-only` for less output. Set a timeout in the caller if needed. GitHub CLI's watcher does not support fine-grained personal access tokens.
+`ci RUN_ID --wait` checks the run every 10 seconds until completion and prints a single JSON result. Check `conclusion` even on exit code zero. Add `--summary` or `--failed-only` for less output. Waiting reads only the run status, so it does not need the `checks:read` permission that `gh run watch` requires and fine-grained personal access tokens cannot have.
+
+Add `--timeout SECONDS` to limit the wait. If the run is still going, stdout stays empty, stderr contains a `WAIT_TIMEOUT` error and the exit code is 124. The workflow run is not cancelled. The limit does not cover account checks or fetching the result after completion. Without it, the command waits until the run ends.
 
 ### JSON and errors
 
@@ -241,7 +243,7 @@ This is a conservative assessment based on GitHub's merge state, review decision
 {"error":{"code":"PROFILE_NOT_BOUND","message":"no profile selected; run ghplus init NAME or pass --profile NAME","retryable":false}}
 ```
 
-Use `PROFILE_NOT_BOUND` or `PROFILE_NOT_FOUND` to request a profile. Stop on `LOGIN_MISMATCH`. Ask the user to sign in on `AUTH_REQUIRED`. For `RATE_LIMITED`, wait for the limit to reset. Do not retry with a different account.
+Use `PROFILE_NOT_BOUND` or `PROFILE_NOT_FOUND` to request a profile. Stop on `LOGIN_MISMATCH`. Ask the user to sign in on `AUTH_REQUIRED`. For `RATE_LIMITED`, wait for the limit to reset. On `WAIT_TIMEOUT`, the run has no result yet. Wait again or report it as unfinished. Do not retry with a different account.
 
 ### Read-only MCP server
 
@@ -262,7 +264,7 @@ Use `["--profile", "work", "mcp"]` to pin a profile for a session. Individual ca
 | `ghplus_context`, `ghplus_status` | Optional `local` boolean |
 | `ghplus_pr` | Positive integer `number`, optional `compact` or `review` boolean |
 | `ghplus_ready` | Positive integer `number` |
-| `ghplus_ci` | Optional positive integer `runId`. With an ID, optionally set `wait` and choose `summary` or `failed-only` |
+| `ghplus_ci` | Optional positive integer `runId`. With an ID, optionally set `wait` with a positive integer `timeout` in seconds and choose `summary` or `failed-only` |
 | `ghplus_dashboard`, `ghplus_mine`, `ghplus_inbox` | None |
 | `ghplus_whoami`, `ghplus_doctor`, `ghplus_profile_list` | None |
 

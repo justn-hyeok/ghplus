@@ -54,16 +54,25 @@ func (t tool) definition() obj {
 		}
 	}
 	for _, flag := range t.flags {
-		props[flag] = obj{"type": "boolean"}
+		if name, ok := strings.CutSuffix(flag, " SECONDS"); ok {
+			props[name] = obj{"type": "integer", "minimum": 1}
+		} else {
+			props[flag] = obj{"type": "boolean"}
+		}
 	}
 	return obj{"name": t.name, "description": t.description, "inputSchema": schema, "annotations": obj{"readOnlyHint": true}}
+}
+
+func positive(raw json.RawMessage) bool {
+	n, err := strconv.ParseUint(string(raw), 10, 64)
+	return err == nil && n > 0
 }
 
 func (t tool) args(params map[string]json.RawMessage) ([]string, bool) {
 	args := t.words
 	id, ok := params[t.number]
 	if ok {
-		if n, err := strconv.ParseUint(string(id), 10, 64); t.number == "" || err != nil || n == 0 {
+		if t.number == "" || !positive(id) {
 			return nil, false
 		}
 		args = append(args, string(id))
@@ -72,6 +81,10 @@ func (t tool) args(params map[string]json.RawMessage) ([]string, bool) {
 		return nil, false
 	}
 	for k, v := range params {
+		if slices.Contains(t.flags, k+" SECONDS") && positive(v) {
+			args = append(args, "--"+k, string(v))
+			continue
+		}
 		if !slices.Contains(t.flags, k) || string(v) != "true" && string(v) != "false" {
 			return nil, false
 		}

@@ -114,12 +114,12 @@ Compact drops individual checks and reviews. CI omits successful jobs and fetche
 ### Review and wait
 
 ```sh
-ghp status --json                # Account, Git author, PR and CI
-ghp ready 42                     # ready, blocked or unknown
-ghp ci 123456 --wait --summary   # One JSON result when the run ends
+ghp status --json                               # Account, Git author, PR and CI
+ghp ready 42                                    # ready, blocked or unknown
+ghp ci 123456 --wait --timeout 1800 --summary   # One JSON result within 30 minutes, or exit 124
 ```
 
-`ready` never merges. A missing check or review decision cannot produce `ready: true`. For CI, read `conclusion` even when the command exits successfully.
+`ready` never merges. A missing check or review decision cannot produce `ready: true`. For CI, read `conclusion` even when the command exits successfully. Exit code 124 means the run did not finish within `--timeout` seconds.
 
 See [PR readiness, review limits and CI waiting](docs/en/guide.md#review-and-wait) for the full output contract.
 
