@@ -93,6 +93,7 @@ $ ghp --expect-login alice whoami --json
 | Git 작성자가 계정과 일치할까? | `ghp doctor` |
 | 이 PR에서 무엇이 달라졌을까? | `ghp pr 42 --review` |
 | 머지를 막는 항목은 뭘까? | `ghp ready 42` |
+| 현재 커밋의 전체 Actions 실행 결과는? | `ghp ci --head` |
 | 어느 CI 단계가 실패했을까? | `ghp ci 123456 --summary` |
 | 내가 열어 둔 PR은 어디 있을까? | `ghp mine` |
 

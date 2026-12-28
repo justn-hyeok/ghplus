@@ -34,6 +34,7 @@ const Help = `ghplus — use a GitHub.com account per repository
 
   (no command)   PR dashboard
   pr NUMBER      PR overview
+  ci --head      Summarize Actions runs for the checked-out commit as JSON
   ci [RUN_ID]    Branch runs or failed logs
   mine | inbox   My PRs or notifications
 
@@ -102,6 +103,7 @@ const (
 	diagnose
 	diagnoseAll
 	branchRuns
+	headRuns
 	runJobs
 	reviewPR
 	readyPR
@@ -145,7 +147,7 @@ func parseCommand(args []string) (command, error) {
 	c, err := parseAction(c, args)
 	if err == nil && c.expected != "" {
 		switch c.action {
-		case forward, branchRuns, runJobs, reviewPR, readyPR, who, diagnose, inspect, statusView:
+		case forward, branchRuns, headRuns, runJobs, reviewPR, readyPR, who, diagnose, inspect, statusView:
 		default:
 			return c, errors.New("--expect-login requires a single-profile command")
 		}

@@ -70,6 +70,15 @@ func positive(raw json.RawMessage) bool {
 
 func (t tool) args(params map[string]json.RawMessage) ([]string, bool) {
 	args := t.words
+	if head, present := params["head"]; present && t.name == "ghplus_ci" {
+		if len(params) != 1 || string(head) != "true" && string(head) != "false" {
+			return nil, false
+		}
+		if string(head) == "true" {
+			return []string{"ci", "--head", "--json"}, true
+		}
+		delete(params, "head")
+	}
 	id, ok := params[t.number]
 	if ok {
 		if t.number == "" || !positive(id) {
