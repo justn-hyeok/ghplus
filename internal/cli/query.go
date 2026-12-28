@@ -114,6 +114,9 @@ func query(c command) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if c.action == headRuns {
+		return ci.Head(token)
+	}
 	if c.action == reviewPR || c.action == readyPR {
 		return pr.Review(token, c.args[1], c.action == reviewPR)
 	}

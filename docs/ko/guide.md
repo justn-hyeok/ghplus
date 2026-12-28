@@ -231,6 +231,8 @@ GitHub의 머지 상태, 리뷰 결정, 검사 종합 결과를 토대로 보수
 
 `--review`는 파일별 통계, 미해결 스레드 위치와 마지막 댓글 링크를 추가합니다. 파일, 리뷰 스레드, 최근 승인·변경 요청 리뷰를 각각 최대 100개까지 조회합니다. `filesTruncated`를 확인하세요. `unknown`에 `THREADS`나 `REVIEWS`가 있으면 실제 개수가 표시된 수보다 많을 수 있습니다. `--review`와 `--compact` 중 하나만 선택하세요.
 
+`ci --head`는 로컬 HEAD와 SHA가 같은 GitHub Actions 실행을 브랜치와 이벤트에 관계없이 모읍니다. JSON에서 성공, 진행 중, 실패(시간 초과 포함), 기타(취소·건너뜀 등) 건수와 `incomplete`를 확인하세요. GitHub 검색 한도는 1,000건입니다. 실행이 0건이면 성공 여부를 알 수 없습니다. 외부 검사는 포함하지 않습니다.
+
 `ci RUN_ID --wait`는 끝날 때까지 10초마다 실행 상태를 확인한 뒤 JSON 하나를 출력합니다. 종료 코드가 0이어도 `conclusion`을 확인하세요. `--summary`나 `--failed-only`로 출력을 줄일 수 있습니다. 기다리는 동안 실행 상태만 읽으므로 `gh run watch`에 필요한 `checks:read` 권한이 없어도 됩니다. 세분화된 개인 액세스 토큰에는 이 권한을 줄 수 없습니다.
 
 `--timeout SECONDS`로 기다릴 시간을 초 단위로 제한하세요. 그때까지 실행이 끝나지 않으면 표준 출력은 비어 있고, 표준 오류에 `WAIT_TIMEOUT` 오류가 나오며, 종료 코드는 124입니다. 워크플로 실행은 취소하지 않습니다. 계정 확인과 실행 종료 후 결과를 가져오는 시간은 제한에 포함하지 않습니다. 이 옵션이 없으면 실행이 끝날 때까지 기다립니다.
@@ -264,7 +266,7 @@ GitHub의 머지 상태, 리뷰 결정, 검사 종합 결과를 토대로 보수
 | `ghplus_context`, `ghplus_status` | 선택 사항인 `local` 불리언 |
 | `ghplus_pr` | 양의 정수 `number`와 선택 사항인 `compact` 또는 `review` 불리언 |
 | `ghplus_ready` | 양의 정수 `number` |
-| `ghplus_ci` | 양의 정수 `runId`는 선택 사항. ID를 지정하면 `wait`와 초 단위 양의 정수 `timeout`을 설정하거나 `summary`와 `failed-only` 중 하나를 선택할 수 있음 |
+| `ghplus_ci` | 현재 커밋은 `head`만 설정. 양의 정수 `runId`는 선택 사항. ID를 지정하면 `wait`와 초 단위 양의 정수 `timeout`을 설정하거나 `summary`와 `failed-only` 중 하나를 선택할 수 있음 |
 | `ghplus_dashboard`, `ghplus_mine`, `ghplus_inbox` | 없음 |
 | `ghplus_whoami`, `ghplus_doctor`, `ghplus_profile_list` | 없음 |
 

@@ -86,6 +86,8 @@ func shortcut(c command) (command, error) {
 	switch {
 	case a[0] == "pr" && hasID:
 		c.args = pr.ViewArgs(a[1], c.compact, json)
+	case slices.Equal(a, []string{"ci", "--head"}):
+		c.action, c.json = headRuns, true
 	case a[0] == "ci" && len(a) == 1:
 		c.action = branchRuns
 		c.json = json

@@ -93,6 +93,7 @@ Keep your usual `gh` commands. Change `gh pr list` to `ghp pr list` to use this 
 | Does my Git author match? | `ghp doctor` |
 | What changed in this PR? | `ghp pr 42 --review` |
 | What's blocking a merge? | `ghp ready 42` |
+| How did all Actions runs for this commit go? | `ghp ci --head` |
 | Which CI steps failed? | `ghp ci 123456 --summary` |
 | Where are my open PRs? | `ghp mine` |
 
