@@ -42,12 +42,7 @@ func localBindingName() (string, error) {
 	return name, err
 }
 
-func binding(repo git.Repository) (string, string, error) {
-	root, dir := repo.Root, repo.Dir
-	name, pinned, err := readBinding(filepath.Join(dir, "ghplus-profile"))
-	if err != nil || pinned != "" {
-		return name, pinned, err
-	}
+func unpinnedBinding(root, name string) (string, string, error) {
 	// Legacy bindings recorded only a name. A shared hint alone never selects an account.
 	hint, login, err := readBinding(filepath.Join(root, ".ghplus"))
 	if err != nil {
@@ -62,6 +57,14 @@ func binding(repo git.Repository) (string, string, error) {
 	return name, "", nil
 }
 
+// StaleBindingError distinguishes a worktree pin from an origin rule.
+type StaleBindingError struct {
+	error
+	Name string
+}
+
+func (e StaleBindingError) Unwrap() error { return e.error }
+
 func ResolveBinding(repo *git.Repository) (string, string, error) {
 	if repo == nil {
 		current, err := git.Discover(false)
@@ -70,16 +73,23 @@ func ResolveBinding(repo *git.Repository) (string, string, error) {
 		}
 		repo = &current
 	}
-	name, pinned, err := binding(*repo)
+	name, pinned, err := readBinding(filepath.Join(repo.Dir, "ghplus-profile"))
+	localPin := pinned != ""
+	if err == nil && !localPin {
+		name, pinned, err = unpinnedBinding(repo.Root, name)
+	}
 	if err != nil || name == "" {
 		return "", "", err
 	}
 	login, err := bindingLogin(name, pinned == "")
-	if err != nil {
-		return "", "", err
+	if err == nil && pinned != "" && !strings.EqualFold(pinned, login) {
+		err = fmt.Errorf("%w for %q; confirm with ghplus use %s", ErrMismatch, name, name)
 	}
-	if pinned != "" && !strings.EqualFold(pinned, login) {
-		return "", "", fmt.Errorf("%w for %q; confirm with ghplus use %s", ErrMismatch, name, name)
+	if err != nil {
+		if localPin && (errors.Is(err, ErrNotFound) || errors.Is(err, ErrMismatch)) {
+			err = StaleBindingError{err, name}
+		}
+		return "", "", err
 	}
 	return name, login, nil
 }

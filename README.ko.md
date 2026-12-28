@@ -32,15 +32,15 @@ Homebrew로 설치하면 `ghplus`와 단축 명령 `ghp`를 모두 쓸 수 있�
 
 ## 첫 설정
 
-개인 저장소에서 현재 GitHub.com 계정에 별칭을 붙이고 이 작업 폴더에 연결하세요.
+`ghp profile list`가 비어 있으면 `ghp profile add NAME LOGIN`부터 실행하세요. 개인 저장소에서 아래 `alice`를 `gh`에 저장된 GitHub.com 로그인 이름으로 바꿔 주세요.
 
 ```sh
-ghp profile add personal
+ghp profile add personal alice
 ghp use personal
 ghp whoami
 ```
 
-이번에는 업무 저장소를 여세요. 두 번째 계정도 `gh`에 저장돼 있다면 `alice-dev`를 실제 로그인 이름으로 바꿔 실행하세요.
+로그인 이름을 생략하면 `profile add`는 현재 활성 계정을 씁니다. 이번에는 업무 저장소에서 `alice-dev`를 두 번째 계정의 로그인 이름으로 바꿔 실행하세요.
 
 ```sh
 ghp profile add work alice-dev

@@ -32,15 +32,15 @@ Homebrew installs both `ghplus` and its shortcut `ghp`. Already signed in with `
 
 ## First checkout
 
-In a Git repo, give your current GitHub.com login a name and bind it to this checkout.
+If `ghp profile list` is empty, start with `ghp profile add NAME LOGIN`. Replace `alice` with a GitHub.com login saved in `gh`. Run these commands in your personal repo.
 
 ```sh
-ghp profile add personal
+ghp profile add personal alice
 ghp use personal
 ghp whoami
 ```
 
-Now open your work repo. If your second login is already saved in `gh`, substitute its username for `alice-dev` below.
+If you omit the login, `profile add` uses the active account. Now open your work repo and replace `alice-dev` with your second saved login.
 
 ```sh
 ghp profile add work alice-dev

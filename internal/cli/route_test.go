@@ -74,7 +74,7 @@ func TestOriginRoutes(t *testing.T) {
 		t.Fatal("implicit binding persisted")
 	}
 	run("profile remove home")
-	if err := Run([]string{"whoami"}); !errors.Is(err, profile.ErrNotFound) {
+	if err := Run([]string{"whoami"}); !errors.Is(err, profile.ErrNotFound) || strings.Contains(ErrorText([]string{"whoami"}, err), "doctor --fix") {
 		t.Fatal(err)
 	}
 	must(profile.Add("home", "other"))

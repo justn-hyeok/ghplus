@@ -87,7 +87,9 @@ GitHub.com 로그인 이름을 그대로 프로필 이름으로 쓰려면 변경
     ghplus profile remove office
     ghplus unbind
 
-이름 변경과 삭제는 로컬 별칭에만 적용됩니다. 현재 폴더에 연결된 별칭의 이름을 바꾸면 연결도 갱신됩니다. 삭제하면 현재 연결만 해제하고 GitHub CLI 로그인은 유지합니다. 다른 폴더의 연결 기록은 그대로 남습니다. 각 폴더에서 `ghplus use NAME`으로 다시 선택하세요. 같은 별칭을 다른 로그인에 재사용하면 해당 폴더에서 다시 확인해야 합니다.
+현재 폴더에 연결된 별칭의 이름을 바꾸면 연결도 갱신됩니다. 삭제하면 현재 연결만 해제하고 GitHub CLI 로그인은 유지합니다. 다른 워크트리에는 이전 기록이 남습니다. 이름 변경 후 연결이 끊긴 워크트리에서 `ghplus doctor --fix --dry-run --json`으로 복구 내용을 미리 보세요. `login`이 `previousLogin`과 같고 `profile`이 의도한 별칭일 때만 `ghplus doctor --fix`를 적용하고 `ghplus whoami`로 확인하세요.
+
+`whoami`에서 선택한 프로필이 없거나 `init`에서 미등록 별칭이 나오면 `ghplus profile list`를 확인하세요. 목록이 비면 표준 오류에 안내를 표시하고 표준 출력은 비워 둡니다. JSON 모드에서는 `[]`를 반환합니다. 새 별칭은 `ghplus profile add NAME LOGIN`으로 등록한 뒤 `ghplus init NAME`으로 연결하세요.
 
 `ghplus --help`, `ghplus version`, `ghplus completion`, `ghplus alias list`, `ghplus config list`, `ghplus config get`은 로그인이나 연결 없이 실행할 수 있습니다.
 
@@ -209,7 +211,7 @@ ghplus ci 123456 --json --failed-only
 
 `--compact`는 리뷰 목록과 검사 세부 정보를 생략합니다. `--failed-only`는 실패한 작업의 전체 메타데이터를 보존합니다. `--summary`는 실패한 작업과 단계 이름, 실패 로그에서 찾은 진단 정보 최대 8개를 제공합니다. 예를 들어 종료 코드나 디스크 공간 부족을 표시합니다. `logsAvailable: false`는 로그를 가져오지 못했다는 뜻입니다. 임의의 로그 원문은 포함하지 않습니다. 이 옵션들은 JSON을 반환하며 CI 필터는 한 번에 하나만 선택합니다.
 
-`ghplus schema`는 내장 명령, 인자 형식, 옵션, 인증 요구 사항을 보여줍니다. 여러 단어로 된 명령은 `ghplus schema profile list`처럼 조회합니다. 스키마 버전은 ghplus 버전입니다. `ghplus --version`은 `gh`로 전달됩니다.
+`ghplus schema`는 내장 명령, 인자 형식, 옵션, 인증 요구 사항을 보여줍니다. 여러 단어로 된 명령은 `ghplus schema profile list`처럼 조회합니다. CI 옵션과 조합은 `ghplus ci --help`로 확인하세요. `ghplus --ghplus-version`은 오프라인에서 스키마와 같은 ghplus 버전을 표시합니다. `ghplus version`과 `ghplus --version`은 기존대로 `gh`로 전달됩니다.
 
 ### 리뷰와 CI 대기
 

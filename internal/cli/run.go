@@ -72,7 +72,14 @@ func Run(args []string) error {
 			return nil, err
 		}, problem)
 	case showHelp:
-		fmt.Println(Help)
+		if slices.Equal(c.args, []string{"help", "ci"}) {
+			fmt.Println(ciHelp)
+		} else {
+			fmt.Println(Help)
+		}
+		return nil
+	case showVersion:
+		fmt.Println("ghplus", agent.Version)
 		return nil
 	case offline:
 		return gh.Exec(c.args, "")
@@ -143,11 +150,22 @@ func (c *command) resolve() (login, branch string, err error) {
 
 var errUnbound = errors.New("no profile selected; run ghplus init NAME or pass --profile NAME")
 
+const registerHint = "run ghplus profile add NAME LOGIN, then ghplus init NAME"
+
 func ErrorText(args []string, err error) string {
 	c, parseErr := parseCommand(args)
 	if c.json || parseErr != nil && slices.Contains(args, "--json") {
 		data, _ := json.Marshal(problem(err))
 		return string(data)
+	}
+	var stale profile.StaleBindingError
+	switch {
+	case errors.As(err, &stale):
+		return fmt.Sprintf("ghplus: profile %q no longer matches this checkout. If renamed, run ghplus doctor --fix --dry-run --json and verify the pinned login before applying any repair.", stale.Name)
+	case errors.Is(err, errUnbound):
+		return "ghplus: no profile selected; for a new profile, " + registerHint + ". For an existing profile, run ghplus init NAME or pass --profile NAME."
+	case c.action == attach && errors.Is(err, profile.ErrNotFound):
+		return fmt.Sprintf("ghplus: unknown profile %q; %s or choose an existing alias from ghplus profile list", c.args[0], registerHint)
 	}
 	return "ghplus: " + err.Error()
 }

@@ -12,6 +12,7 @@ import (
 
 const Help = `ghplus — use a GitHub.com account per repository
 
+  ghplus --ghplus-version           Show ghplus version (version and --version go to gh)
   ghplus profile add NAME [LOGIN]   Register an existing gh login (default: active)
   ghplus profile import [--dry-run] [--json]  Register saved GitHub.com logins
   ghplus profile rename OLD NEW     Rename a saved profile
@@ -46,6 +47,17 @@ const Help = `ghplus — use a GitHub.com account per repository
 Use --json with shortcuts, profile list, whoami or doctor.
 Use pr NUMBER --compact or ci RUN_ID --summary / --failed-only for less output.
 Other commands go to gh. Use -- to bypass shortcuts.`
+
+const ciHelp = `ghplus ci [--json]                 List runs for the current branch
+ghplus ci --head [--json]          Summarize runs for the current commit as JSON
+ghplus ci RUN_ID                   Show failed logs
+ghplus ci RUN_ID [--json] [--failed-only | --summary] [--wait [--timeout SECONDS]]
+
+  --json          Show run details and jobs as JSON for a run ID
+  --failed-only   Limit JSON to failed jobs
+  --summary       Summarize failures as JSON
+  --wait          Wait for completion and return JSON
+  --timeout       Limit --wait to positive whole seconds (default unlimited, exit 124 on timeout)`
 
 func localGH(args []string) bool {
 	if len(args) == 0 {
@@ -92,6 +104,7 @@ type action int
 const (
 	forward action = iota
 	showHelp
+	showVersion
 	offline
 	manage
 	importLogins
@@ -156,6 +169,10 @@ func parseCommand(args []string) (command, error) {
 }
 
 func parseAction(c command, args []string) (command, error) {
+	if slices.Equal(args, []string{"--ghplus-version"}) {
+		c.action = showVersion
+		return c, nil
+	}
 	if info := infoCommand(args); info != nil {
 		c.action, c.args = offline, info
 		if info[0] == "help" && (len(info) == 1 || isShortcut(info[1:])) {

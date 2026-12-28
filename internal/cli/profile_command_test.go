@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"ghplus/internal/profile"
@@ -49,8 +50,13 @@ func TestProfileLifecycle(t *testing.T) {
 	if _, err := profile.Login("home"); err == nil {
 		t.Fatal("old name still present")
 	}
-	must(profile.Add("home", "bob"))
 	cd(repos[0])
+	args := []string{"whoami"}
+	if err := Run(args); err == nil || !strings.Contains(ErrorText(args, err), "ghplus doctor --fix --dry-run --json") {
+		t.Fatal("missing rename preview", err)
+	}
+	must(Run(strings.Fields("doctor --fix --dry-run --json")))
+	must(profile.Add("home", "bob"))
 	if _, _, err := profile.ResolveBinding(nil); err == nil {
 		t.Fatal("accepted a different login under a reused name")
 	}

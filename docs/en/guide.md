@@ -87,7 +87,9 @@ If you registered `work`, run `ghplus --profile work mine` to list that accountâ
     ghplus profile remove office
     ghplus unbind
 
-Rename and remove operate on local aliases. Rename updates the current checkout if it uses that alias. Remove clears its current binding and leaves GitHub CLI signed in. Other checkouts keep their local records. Run `ghplus use NAME` in each affected checkout to select the intended account. Reusing an alias with a different login requires confirmation there.
+Rename updates the current checkout if it uses that alias. Remove clears its current binding and leaves GitHub CLI signed in. Other worktrees keep their local records. After a rename, run `ghplus doctor --fix --dry-run --json` in each affected worktree. Check that `login` matches `previousLogin` and that `profile` is the intended alias before applying `ghplus doctor --fix`. Verify with `ghplus whoami`.
+
+If `whoami` reports no selection or `init` reports an unknown alias, check `ghplus profile list`. An empty list prints guidance on stderr and leaves stdout empty. JSON mode returns `[]`. Register a new alias with `ghplus profile add NAME LOGIN` before running `ghplus init NAME`.
 
 Local commands such as `ghplus --help`, `ghplus version`, `ghplus completion`, `ghplus alias list`, `ghplus config list` and `ghplus config get` work without a binding or login.
 
@@ -209,7 +211,7 @@ ghplus ci 123456 --json --failed-only
 
 `--compact` skips review lists and check details. `--failed-only` keeps the full metadata of failed jobs. `--summary` returns failed jobs and step names. When jobs fail, it also scans failed logs for up to eight recognized diagnostics such as exit codes or disk space errors. `logsAvailable: false` means log retrieval failed. The summary never includes arbitrary log lines. These options imply JSON. Use only one CI filter at a time.
 
-`ghplus schema` lists built-in commands, argument types, flags and authentication requirements. Use `ghplus schema profile list` for a multi-word command. The schema version identifies ghplus, while `ghplus --version` still forwards to GitHub CLI.
+`ghplus schema` lists built-in commands, argument types, flags and authentication requirements. Use `ghplus schema profile list` for a multi-word command. Run `ghplus ci --help` for CI options and combinations. `ghplus --ghplus-version` prints the same version as the schema offline. Both `ghplus version` and `ghplus --version` still forward to GitHub CLI.
 
 ### Review and wait
 

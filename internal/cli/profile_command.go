@@ -37,7 +37,11 @@ func profileCommand(args []string) error {
 		if err != nil {
 			return err
 		}
-		_, err = os.Stdout.WriteString(list)
+		if list == "" {
+			_, err = fmt.Fprintln(os.Stderr, "No profiles registered;", registerHint)
+		} else {
+			_, err = os.Stdout.WriteString(list)
+		}
 		return err
 	}
 	if (len(args) == 2 || len(args) == 3) && args[0] == "add" {
