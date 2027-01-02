@@ -29,14 +29,14 @@ esac`} {
 	if err != nil || !c.json {
 		t.Fatal(c, err)
 	}
-	t.Setenv("DATA", `[{"total_count":5,"workflow_runs":[{"id":1,"status":"completed","conclusion":"success"},{"id":2,"status":"completed","conclusion":"failure"}]},{"workflow_runs":[{"id":3,"status":"queued"},{"id":4,"status":"completed","conclusion":"cancelled"}]}]`)
+	t.Setenv("DATA", `[{"total_count":6,"workflow_runs":[{"id":1,"status":"completed","conclusion":"success"},{"id":2,"status":"completed","conclusion":"failure"}]},{"workflow_runs":[{"id":3,"status":"queued"},{"id":4,"status":"completed","conclusion":"cancelled"},{"id":5,"status":"completed","conclusion":"startup_failure"}]}]`)
 	v, err := query(c)
 	if err != nil {
 		t.Fatal(err)
 	}
 	got := v.(object)
 	counts := got["counts"].(map[string]int)
-	if got["sha"] != sha || got["incomplete"] != true || counts["success"] != 1 || counts["failure"] != 1 || counts["pending"] != 1 || counts["other"] != 1 {
+	if got["sha"] != sha || got["incomplete"] != true || counts["success"] != 1 || counts["failure"] != 2 || counts["pending"] != 1 || counts["other"] != 1 {
 		t.Fatal(got)
 	}
 	for _, data := range []string{"invalid", "[]", "[{}]", `[{"workflow_runs":[{}]}]`} {

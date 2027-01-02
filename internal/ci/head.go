@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"regexp"
+	"slices"
 	"strings"
 
 	"ghplus/internal/gh"
@@ -55,7 +56,7 @@ func Head(token string) (any, error) {
 				counts["pending"]++
 			case r.Conclusion == "success":
 				counts["success"]++
-			case r.Conclusion == "failure" || r.Conclusion == "timed_out":
+			case slices.Contains([]string{"failure", "timed_out", "startup_failure"}, r.Conclusion):
 				counts["failure"]++
 			default:
 				counts["other"]++

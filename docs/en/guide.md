@@ -233,7 +233,7 @@ This is a conservative assessment based on GitHub's merge state, review decision
 
 `--review` adds file statistics and unresolved thread locations with links to the latest comments. The query takes up to 100 files, 100 review threads and 100 latest opinionated reviews. Check `filesTruncated` and treat counts as lower bounds when `unknown` includes `THREADS` or `REVIEWS`. Choose either `--review` or `--compact`.
 
-`ci --head` lists GitHub Actions runs matching the local HEAD SHA across branches and events. It returns JSON counts for success, pending, failure (including timeouts) and other conclusions such as cancelled or skipped. Check `incomplete` before relying on counts. GitHub limits filtered searches to 1,000 runs. Zero runs does not imply success. External checks are excluded.
+`ci --head` lists GitHub Actions runs matching the local HEAD SHA across branches and events. It returns JSON counts for success, pending, failure (including timeouts and startup failures) and other conclusions such as cancelled or skipped. Check `incomplete` before relying on counts. GitHub limits filtered searches to 1,000 runs. Zero runs does not imply success. External checks are excluded.
 
 `ci RUN_ID --wait` checks the run every 10 seconds until completion and prints a single JSON result. Check `conclusion` even on exit code zero. Add `--summary` or `--failed-only` for less output. Waiting reads only the run status, so it does not need the `checks:read` permission that `gh run watch` requires and fine-grained personal access tokens cannot have.
 
